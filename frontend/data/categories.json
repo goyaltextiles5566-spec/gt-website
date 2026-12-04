@@ -1,0 +1,32 @@
+[
+  {
+    "name": "Suits",
+    "slug": "suits",
+    "description": "Structured fabrics for suits, blazers and occasions.",
+    "image": null
+  },
+  {
+    "name": "Pants",
+    "slug": "pants",
+    "description": "Versatile twills and cloth for tailored trousers.",
+    "image": null
+  },
+  {
+    "name": "Shirts",
+    "slug": "shirts",
+    "description": "Crisp cottons, soft textures and everyday shirting.",
+    "image": null
+  },
+  {
+    "name": "Kurta Pajama",
+    "slug": "kurta-pajama",
+    "description": "Fabrics for everyday kurtas and occasion wear.",
+    "image": null
+  },
+  {
+    "name": "Gifting Boxes",
+    "slug": "gifting-boxes",
+    "description": "Explore fabric gifting options for celebrations and special occasions.",
+    "image": null
+  }
+]

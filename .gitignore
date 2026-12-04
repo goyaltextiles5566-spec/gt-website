@@ -1,0 +1,16 @@
+.venv/
+.npm-cache/
+.python-cache/
+node_modules/
+dist/
+.vite-react-ssg-temp/
+frontend_build/
+staticfiles/
+media/
+*.sqlite3
+*.sqlite3-*
+__pycache__/
+*.py[cod]
+.env
+.env.*
+!.env.example

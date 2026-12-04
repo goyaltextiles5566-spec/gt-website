@@ -1,0 +1,235 @@
+[
+  {
+    "slug": "charcoal-herringbone-suiting",
+    "name": "Charcoal Herringbone Suiting",
+    "categorySlug": "suits",
+    "description": "A small-scale herringbone for tailoring with subtle texture. The charcoal ground keeps the pattern quiet and easy to coordinate.",
+    "material": "Wool blend",
+    "weave": "Herringbone",
+    "width": "150 cm",
+    "weight": "Midweight",
+    "colours": [
+      {
+        "name": "Charcoal",
+        "swatch": "#4A4849"
+      },
+      {
+        "name": "Slate",
+        "swatch": "#69707B"
+      }
+    ],
+    "available": false,
+    "featured": false,
+    "published": true,
+    "sample": true,
+    "festival": false,
+    "images": []
+  },
+  {
+    "slug": "festive-fabric-gift-box",
+    "name": "Festive Fabric Gift Box",
+    "categorySlug": "gifting-boxes",
+    "description": "An example of how a fabric gifting box can be presented for festive or family occasions.",
+    "material": "",
+    "weave": "",
+    "width": "",
+    "weight": "",
+    "colours": [],
+    "available": true,
+    "featured": false,
+    "published": true,
+    "sample": true,
+    "festival": true,
+    "images": []
+  },
+  {
+    "slug": "graphite-stretch-trouser-fabric",
+    "name": "Graphite Stretch Trouser Fabric",
+    "categorySlug": "pants",
+    "description": "A smooth trouser twill with a little give. The deep graphite tone suits both business casual trousers and everyday pants.",
+    "material": "Cotton stretch blend",
+    "weave": "Twill",
+    "width": "150 cm",
+    "weight": "Midweight",
+    "colours": [
+      {
+        "name": "Graphite",
+        "swatch": "#4E4E52"
+      },
+      {
+        "name": "Black",
+        "swatch": "#29282A"
+      }
+    ],
+    "available": false,
+    "featured": false,
+    "published": true,
+    "sample": true,
+    "festival": false,
+    "images": []
+  },
+  {
+    "slug": "indigo-handfeel-kurta-fabric",
+    "name": "Indigo Handfeel Kurta Fabric",
+    "categorySlug": "kurta-pajama",
+    "description": "A lightweight cotton with a soft hand and a deep colour. It hangs naturally in longer, uncomplicated kurta silhouettes.",
+    "material": "Cotton",
+    "weave": "Plain weave",
+    "width": "112 cm",
+    "weight": "Lightweight",
+    "colours": [
+      {
+        "name": "Indigo",
+        "swatch": "#324A68"
+      },
+      {
+        "name": "Clay",
+        "swatch": "#A46C56"
+      }
+    ],
+    "available": true,
+    "featured": false,
+    "published": true,
+    "sample": true,
+    "festival": false,
+    "images": []
+  },
+  {
+    "slug": "ivory-slub-kurta-fabric",
+    "name": "Ivory Slub Kurta Fabric",
+    "categorySlug": "kurta-pajama",
+    "description": "A gently irregular weave that brings quiet texture to a simple kurta. The cloth has an airy feel and a relaxed drape.",
+    "material": "Cotton-linen blend",
+    "weave": "Slub plain weave",
+    "width": "112 cm",
+    "weight": "Lightweight",
+    "colours": [
+      {
+        "name": "Ivory",
+        "swatch": "#E5DAC0"
+      },
+      {
+        "name": "Natural",
+        "swatch": "#C0AF97"
+      },
+      {
+        "name": "Sage",
+        "swatch": "#939D88"
+      }
+    ],
+    "available": true,
+    "featured": true,
+    "published": true,
+    "sample": true,
+    "festival": true,
+    "images": []
+  },
+  {
+    "slug": "midnight-windowpane-suiting",
+    "name": "Midnight Windowpane Suiting",
+    "categorySlug": "suits",
+    "description": "A fine windowpane check over deep navy, with a smooth finish and enough body for a structured suit or a tailored blazer.",
+    "material": "Wool blend",
+    "weave": "Windowpane",
+    "width": "150 cm",
+    "weight": "Midweight",
+    "colours": [
+      {
+        "name": "Midnight Blue",
+        "swatch": "#1C293D"
+      },
+      {
+        "name": "Charcoal",
+        "swatch": "#404044"
+      }
+    ],
+    "available": true,
+    "featured": true,
+    "published": true,
+    "sample": true,
+    "festival": true,
+    "images": []
+  },
+  {
+    "slug": "sky-blue-oxford-shirting",
+    "name": "Sky Blue Oxford Shirting",
+    "categorySlug": "shirts",
+    "description": "A softly textured Oxford weave with a crisp hand. The pale blue works for everyday button-downs as well as more formal shirts.",
+    "material": "Cotton",
+    "weave": "Oxford",
+    "width": "147 cm",
+    "weight": "Midweight",
+    "colours": [
+      {
+        "name": "Sky Blue",
+        "swatch": "#AAC2D7"
+      },
+      {
+        "name": "White",
+        "swatch": "#F4F2EC"
+      }
+    ],
+    "available": true,
+    "featured": true,
+    "published": true,
+    "sample": true,
+    "festival": false,
+    "images": []
+  },
+  {
+    "slug": "stone-cotton-twill",
+    "name": "Stone Cotton Twill",
+    "categorySlug": "pants",
+    "description": "A compact diagonal twill with a clean surface and comfortable body, suited to chinos and straight-cut everyday trousers.",
+    "material": "Cotton",
+    "weave": "Twill",
+    "width": "150 cm",
+    "weight": "Midweight",
+    "colours": [
+      {
+        "name": "Stone",
+        "swatch": "#AEA18D"
+      },
+      {
+        "name": "Sand",
+        "swatch": "#BCAB92"
+      },
+      {
+        "name": "Navy",
+        "swatch": "#273749"
+      }
+    ],
+    "available": true,
+    "featured": true,
+    "published": true,
+    "sample": true,
+    "festival": false,
+    "images": []
+  },
+  {
+    "slug": "white-cotton-poplin",
+    "name": "White Cotton Poplin",
+    "categorySlug": "shirts",
+    "description": "A smooth, closely woven shirting with a crisp finish for classic dress shirts, uniforms and clean everyday cuts.",
+    "material": "Cotton",
+    "weave": "Poplin",
+    "width": "147 cm",
+    "weight": "Lightweight",
+    "colours": [
+      {
+        "name": "White",
+        "swatch": "#F5F2E8"
+      },
+      {
+        "name": "Pale Blue",
+        "swatch": "#C3D5E0"
+      }
+    ],
+    "available": true,
+    "featured": false,
+    "published": true,
+    "sample": true,
+    "festival": false,
+    "images": []
+  }
+]
