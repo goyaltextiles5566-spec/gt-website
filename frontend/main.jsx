@@ -108,6 +108,7 @@ function HeaderSearch({ initialQuery, inputRef, onClose }) {
                         <strong>{product.name}</strong>
                         <span>{product.category}{product.material && ` · ${product.material}`}</span>
                         {product.sample && <span>Sample</span>}
+                        {product.boxContentsNote && <span>{product.boxContentsNote}</span>}
                       </span>
                     </a>
                   </li>
@@ -285,6 +286,7 @@ function Collections({ categories, title = 'Explore the catalogue' }) {
             <div className="collection-content">
               <h3>{category.name}</h3>
               <p>{category.description}</p>
+              {category.boxContentsNote && <p>{category.boxContentsNote}</p>}
             </div>
           </a>
         ))}
@@ -359,6 +361,7 @@ function ProductCard({ product }) {
           </div>
         )}
         <ProductPricing pricing={product.pricing} compact />
+        {product.boxContentsNote && <p className="card-box-note">{product.boxContentsNote}</p>}
       </div>
     </a>
   )
@@ -576,6 +579,7 @@ function Catalogue({ catalogueTitle, category, summary, tabs, path, materials, i
           <Breadcrumb>{category ? <><a href="/catalogue/">Catalogue</a><span aria-hidden="true">/</span><span aria-current="page">{category.name}</span></> : <span aria-current="page">Catalogue</span>}</Breadcrumb>
           <h1>{catalogueTitle}</h1>
           <p>{summary}</p>
+          {category?.boxContentsNote && <p>{category.boxContentsNote}</p>}
         </div>
       </section>
       <section className="container catalogue-body" aria-labelledby="results-heading">
@@ -726,11 +730,11 @@ function ProductGallery({ images, note, tone }) {
   )
 }
 
-function FabricMeasurements({ measurements, fitNote }) {
+function FabricMeasurements({ measurements }) {
   if (!measurements.length) return null
 
   return (
-    <section className="fabric-measurements" aria-labelledby="fabric-measurements-heading">
+    <section aria-labelledby="fabric-measurements-heading">
       <h2 id="fabric-measurements-heading">Fabric measurements</h2>
       <div className="measurement-grid">
         {measurements.map(({ name, length, width }) => (
@@ -750,7 +754,6 @@ function FabricMeasurements({ measurements, fitNote }) {
           </div>
         ))}
       </div>
-      {fitNote && <p className="fabric-fit-note">{fitNote}</p>}
     </section>
   )
 }
@@ -779,7 +782,12 @@ function FabricDetail({ store, product, related }) {
               {product.brand && <span className="product-brand">by {product.brand}</span>}
             </div>
             <ProductPricing pricing={product.pricing} />
-            <FabricMeasurements measurements={product.measurements} fitNote={product.fitNote} />
+            {(product.measurements.length > 0 || product.boxContentsNote) && (
+              <div className="fabric-measurements">
+                <FabricMeasurements measurements={product.measurements} />
+                {product.boxContentsNote && <p className="box-contents-note">{product.boxContentsNote}</p>}
+              </div>
+            )}
             <p className="product-description">{product.description}</p>
             {(product.colourDescription || product.colours.length > 0) && (
               <div className="colour-options">

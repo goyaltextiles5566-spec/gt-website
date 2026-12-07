@@ -31,6 +31,7 @@ export const products = productData
       ...product,
       category: category.name,
       categoryUrl: category.url,
+      boxContentsNote: category.boxContentsNote,
       url: `/fabric/${product.slug}/`,
       image: product.images[0] || null,
       measurements,

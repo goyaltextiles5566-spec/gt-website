@@ -375,6 +375,7 @@ main:focus { outline: 0; }
 .sample-label--inline { position: static; }
 .card-meta { margin-bottom: .42rem; color: var(--blue); font-size: .84rem; font-weight: 700; }
 .card-details { display: flex; flex-wrap: wrap; gap: .2rem .55rem; margin-top: .5rem; color: var(--muted); font-size: .87rem; }
+.card-box-note { margin-top: .65rem; color: var(--muted); font-size: .84rem; line-height: 1.45; }
 .unavailable { color: #775041; }
 .story-preview { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(2rem, 8vw, 8rem); align-items: center; }
 .story-preview-copy .eyebrow { margin-bottom: .64rem; }
@@ -576,7 +577,7 @@ input[type="search"]:focus, select:focus { border-color: var(--blue); box-shadow
 .fabric-cut-axis--length { inset: .15rem .25rem .75rem auto; width: 0; flex-direction: column; border-left: 1px solid; }
 .fabric-cut-axis--length::before { transform: rotate(225deg); }
 .fabric-cut-axis--length::after { transform: rotate(45deg); }
-.fabric-fit-note {
+.box-contents-note {
   margin-top: .7rem;
   padding: .7rem .85rem;
   border-inline-start: 2px solid #a8bcd3;
