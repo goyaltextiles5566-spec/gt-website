@@ -16,10 +16,11 @@ export const products = productData
   .filter((product) => product.published && (store.showDemo || !product.sample))
   .map((product) => {
     const category = categoriesBySlug.get(product.categorySlug)
+    const measurements = [
+      { name: 'Shirt fabric', length: product.shirtLength, width: product.shirtWidth },
+      { name: 'Pant fabric', length: product.pantLength, width: product.pantWidth },
+    ].filter(({ length, width }) => length || width)
     const specs = Object.fromEntries([
-      ['Fabric brand', product.brand],
-      ['Shirt fabric length', product.shirtLength],
-      ['Pant fabric length', product.pantLength],
       ['Material', product.material],
       ['Weave', product.weave],
       ['Width', product.width],
@@ -32,6 +33,7 @@ export const products = productData
       categoryUrl: category.url,
       url: `/fabric/${product.slug}/`,
       image: product.images[0] || null,
+      measurements,
       specs,
       searchText: [
         product.name, product.description, product.brand, product.material, product.weave, product.colourDescription, category.name,

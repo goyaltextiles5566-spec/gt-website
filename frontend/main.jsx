@@ -3,11 +3,11 @@ import { flushSync } from 'react-dom'
 import { ViteReactSSG } from 'vite-react-ssg'
 import {
   cataloguePage, catalogueUrl, categories, emptyFilters, featuredProducts, festivalCategories,
-  festivalProducts, getCatalogueResults, pageMetadata, products, readCatalogueSelection, store,
+  festivalProducts, getCatalogueResults, products, readCatalogueSelection, store,
 } from './catalogue.js'
 import {
   ChevronLeft, ChevronRight, Clock3, Gift, Image as ImageIcon, Layers3, MapPin, Menu, MessageCircle,
-  Phone, Search, Mail, X, Check,
+  Phone, Search, Mail, X, Check, Pause, Play,
 } from 'lucide-react'
 import '@fontsource/cormorant-garamond/latin-500.css'
 import '@fontsource/cormorant-garamond/latin-600.css'
@@ -312,8 +312,14 @@ function ProductPricing({ pricing, compact = false }) {
               <s className="num">{rupees.format(retailMrp)}</s>
             </span>
           )}
-          {discount > 0 && <span className="price-off num">{percentage.format(discount)} off</span>}
         </p>
+        {discount > 0 && (
+          <p className="price-off">
+            <span className="num">{percentage.format(discount)} off</span>
+            <span aria-hidden="true" className="price-off-dot" />
+            <span>Save <span className="num">{rupees.format(difference)}</span></span>
+          </p>
+        )}
       </div>
     )
   }
@@ -396,8 +402,84 @@ function FestivalInvitation() {
   )
 }
 
+function HeroSlideshow({ images }) {
+  const [autoplay, setAutoplay] = useState(null)
+  const [selected, setSelected] = useState(0)
+  const [{ active, previous }, setFrame] = useState({ active: 0, previous: null })
+  const slideImages = useRef([])
+
+  useEffect(() => {
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    setAutoplay(!reducedMotion.matches)
+
+    function stopForReducedMotion(event) {
+      if (event.matches) setAutoplay(false)
+    }
+
+    reducedMotion.addEventListener('change', stopForReducedMotion)
+    return () => reducedMotion.removeEventListener('change', stopForReducedMotion)
+  }, [])
+
+  useEffect(() => {
+    if (!autoplay || images.length < 2 || selected !== active) return
+
+    const timer = window.setInterval(() => {
+      if (!document.hidden) setSelected((active + 1) % images.length)
+    }, 5500)
+
+    return () => window.clearInterval(timer)
+  }, [autoplay, images.length, selected, active])
+
+  useEffect(() => {
+    const image = slideImages.current[selected]
+    if (selected === active || !image) return
+
+    // Decode the incoming photo before covering the current one.
+    let cancelled = false
+    image.decode().then(() => {
+      if (!cancelled) setFrame({ active: selected, previous: active })
+    }).catch(() => {
+      if (!cancelled) setSelected(active)
+    })
+
+    return () => { cancelled = true }
+  }, [selected, active])
+
+  if (images.length < 2) return <Photo photo={images[0]} variant="hero" eager />
+
+  return (
+    <div className="hero-slideshow" role="group" aria-label="Homepage slideshow">
+      <div className="hero-slideshow-stage" data-fading={previous !== null}>
+        {images.map((photo, index) => (
+          <img key={photo.url} src={photo.url} alt={photo.alt} className="hero-slide" data-fit={photo.fit}
+            data-slide={index === active ? 'active' : index === previous ? 'previous' : undefined}
+            aria-hidden={index !== active || undefined} fetchpriority={index === 0 ? 'high' : 'low'} decoding="async"
+            ref={(image) => { slideImages.current[index] = image }} />
+        ))}
+      </div>
+      <div className="hero-slideshow-controls">
+        {autoplay !== null && (
+          <>
+            <button type="button" className="hero-slideshow-playback" aria-label={autoplay ? 'Pause slideshow' : 'Play slideshow'}
+              onClick={() => setAutoplay(!autoplay)}>
+              {autoplay ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
+            </button>
+            <div className="hero-slideshow-selectors" role="group" aria-label="Choose a photo">
+              {images.map((photo, index) => (
+                <button type="button" key={photo.url} className="hero-slide-selector" aria-label={`Show photo ${index + 1}`}
+                  aria-current={index === active || undefined} onClick={() => { setAutoplay(false); setSelected(index) }} />
+              ))}
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  )
+}
+
 function Home({ store, categories, featured }) {
   const { familyTradeSince, firstMarket, shopOpened } = store.history
+  const heroSlides = store.heroSlides ?? (store.heroImage ? [store.heroImage] : [])
 
   return (
     <>
@@ -412,7 +494,7 @@ function Home({ store, categories, featured }) {
               <a className="button button-outline" href="/visit/"><MapPin size={17} /> Plan your visit</a>
             </div>
           </div>
-          <Photo photo={store.heroImage} variant="hero" eager />
+          <HeroSlideshow images={heroSlides} />
         </div>
       </section>
       <Collections categories={categories} />
@@ -644,6 +726,35 @@ function ProductGallery({ images, note, tone }) {
   )
 }
 
+function FabricMeasurements({ measurements, fitNote }) {
+  if (!measurements.length) return null
+
+  return (
+    <section className="fabric-measurements" aria-labelledby="fabric-measurements-heading">
+      <h2 id="fabric-measurements-heading">Fabric measurements</h2>
+      <div className="measurement-grid">
+        {measurements.map(({ name, length, width }) => (
+          <div className="measurement-card" key={name}>
+            <div>
+              <h3>{name}</h3>
+              <dl className="measurement-values">
+                {length && <div><dt>Length</dt><dd><Num>{length}</Num></dd></div>}
+                {width && <div><dt>Width</dt><dd><Num>{width}</Num></dd></div>}
+              </dl>
+            </div>
+            <div className="fabric-cut-diagram" aria-hidden="true">
+              <span className="fabric-cut-swatch" />
+              {length && <span className="fabric-cut-axis fabric-cut-axis--length" />}
+              {width && <span className="fabric-cut-axis fabric-cut-axis--width" />}
+            </div>
+          </div>
+        ))}
+      </div>
+      {fitNote && <p className="fabric-fit-note">{fitNote}</p>}
+    </section>
+  )
+}
+
 function FabricDetail({ store, product, related }) {
   const [colour, setColour] = useState('')
   const specs = Object.entries(product.specs)
@@ -668,6 +779,7 @@ function FabricDetail({ store, product, related }) {
               {product.brand && <span className="product-brand">by {product.brand}</span>}
             </div>
             <ProductPricing pricing={product.pricing} />
+            <FabricMeasurements measurements={product.measurements} fitNote={product.fitNote} />
             <p className="product-description">{product.description}</p>
             {(product.colourDescription || product.colours.length > 0) && (
               <div className="colour-options">
@@ -968,10 +1080,6 @@ const pages = { home: Home, catalogue: Catalogue, product: FabricDetail, story: 
 function App({ page, pathname, ...props }) {
   const Page = pages[page]
   const mainContent = useRef(null)
-
-  useEffect(() => {
-    document.title = pageMetadata(pathname).title
-  }, [pathname])
 
   useEffect(() => {
     if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return

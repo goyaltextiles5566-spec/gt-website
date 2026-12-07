@@ -207,13 +207,68 @@
     "images": []
   },
   {
+    "slug": "siyarams-shirt-and-pant-gifting-set",
+    "name": "Siyaram’s Shirt & Pant Fabric Gifting Set",
+    "categorySlug": "gifting-boxes",
+    "description": "A red Siyaram’s gift box with fabric for tailoring a shirt and pants.",
+    "brand": "Siyaram’s",
+    "shirtLength": "2.25 m",
+    "shirtWidth": "90 cm",
+    "pantLength": "1.2 m",
+    "pantWidth": "1.47 m",
+    "fitNote": "Each box contains fabric for one person to have a shirt and a pair of pants made.",
+    "colourDescription": "The styling examples show pink, cream, pale green and light blue shirts with dark pants. Contact the shop for available fabric colours.",
+    "imageNote": "Images are for illustration only. Actual shirt and pant fabric colours may vary.",
+    "pricing": {
+      "wholesale": 550,
+      "retailMrp": 1188
+    },
+    "phoneEnquiry": true,
+    "colours": [],
+    "available": true,
+    "featured": false,
+    "published": true,
+    "sample": false,
+    "festival": false,
+    "images": [
+      {
+        "url": "/images/siyarams-gifting-set/open-box.webp",
+        "alt": "Open red Siyaram’s gift box with pink shirt fabric and dark pant fabric"
+      },
+      {
+        "url": "/images/siyarams-gifting-set/fabric-pair.webp",
+        "alt": "Folded pink and dark fabrics with Siyaram’s bands"
+      },
+      {
+        "url": "/images/siyarams-gifting-set/outfit-examples.webp",
+        "alt": "Four example outfits with pink, cream, pale green and light blue shirts paired with dark pants"
+      },
+      {
+        "url": "/images/siyarams-gifting-set/closed-box-gold.webp",
+        "alt": "Closed red gift box with gold Siyaram’s Gifting lettering"
+      },
+      {
+        "url": "/images/siyarams-gifting-set/closed-box-white.webp",
+        "alt": "Closed red gift box with white Siyaram’s Gifting lettering"
+      },
+      {
+        "url": "/images/siyarams-gifting-set/branded-side.webp",
+        "alt": "Branded side of the red Siyaram’s gift box"
+      },
+      {
+        "url": "/images/siyarams-gifting-set/side-view.webp",
+        "alt": "Plain red side of the gift box"
+      }
+    ]
+  },
+  {
     "slug": "vimal-shirt-and-pant-gifting-set",
     "name": "Vimal Shirt & Pant Fabric Gifting Set",
     "categorySlug": "gifting-boxes",
     "description": "A boxed set of Vimal fabric for tailoring a shirt and pants.",
     "brand": "Vimal",
-    "shirtLength": "2.25 metres",
-    "pantLength": "1.2 metres",
+    "shirtLength": "2.25 m",
+    "pantLength": "1.2 m",
     "colourDescription": "Assorted colour combinations, mainly plain fabrics in soft, light shades.",
     "imageNote": "Images are for illustration only. Actual shirt and pant fabric colours may vary.",
     "pricing": {

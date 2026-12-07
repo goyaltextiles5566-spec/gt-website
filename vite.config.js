@@ -50,7 +50,6 @@ export default defineConfig(({ mode }) => {
         const image = page.image?.url || page.image || '/images/og-image-1200x630.webp'
         const imageUrl = origin ? new URL(image, origin).href : image
         const tags = [
-          `<title>${escapeHtml(page.title)}</title>`,
           `<meta name="description" content="${escapeHtml(page.description)}">`,
           `<meta property="og:title" content="${escapeHtml(page.title)}">`,
           `<meta property="og:description" content="${escapeHtml(page.description)}">`,
@@ -62,7 +61,7 @@ export default defineConfig(({ mode }) => {
           tags.push(`<meta property="og:url" content="${escapeHtml(canonical)}">`)
         }
         if (!indexingEnabled || page.noindex) tags.push('<meta name="robots" content="noindex,follow">')
-        return html.replace(/<title>[^<]*<\/title>/, () => tags.join('\n    '))
+        return html.replace(/<title>[^<]*<\/title>/, (title) => `${title}\n    ${tags.join('\n    ')}`)
       },
       async onFinished(directory) {
         const notFound = join(directory, '404.html')

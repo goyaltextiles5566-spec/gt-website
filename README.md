@@ -14,7 +14,7 @@ To preview from a phone on the same Wi-Fi, run this in the VS Code PowerShell te
 
 - `frontend/data/products.json` contains products, photos, availability, and featured and festival selections. Keep each product slug unique and use an existing `categorySlug`.
 - `frontend/data/categories.json` controls the categories and their order.
-- `frontend/data/store.json` holds contact details, the Google Maps links, and the `showDemo` switch. Set `showDemo` to `false` when the real catalogue is ready.
+- `frontend/data/store.json` holds contact details, the Google Maps links, and the `showDemo` switch. Set `showDemo` to `false` when the real catalogue is ready. Update `heroSlides` to change the homepage slideshow images and their order.
 - Save compressed product photos as WebP in `public/images/`. Use paths like `/images/navy-suiting.webp` with descriptive `alt` text.
 
 Rebuild and deploy after changing catalogue data or images.
