@@ -534,6 +534,7 @@ function Breadcrumb({ children }) {
 function Catalogue({ catalogueTitle, category, summary, tabs, path, materials, items }) {
   const [selection, setSelection] = useState({ filters: emptyFilters, page: 1 })
   const resultsHeading = useRef(null)
+  const tabList = useRef(null)
   const results = getCatalogueResults(items, selection.filters, selection.page, 12)
   const searchTerm = selection.filters.q.trim()
   const filtered = Object.values(selection.filters).some((value) => value.trim())
@@ -546,6 +547,15 @@ function Catalogue({ catalogueTitle, category, summary, tabs, path, materials, i
     window.addEventListener('popstate', restoreSelection)
     return () => window.removeEventListener('popstate', restoreSelection)
   }, [materials])
+
+  useEffect(() => {
+    // On phones the category tabs scroll sideways; bring the current one into view.
+    const list = tabList.current
+    const current = list?.querySelector('[aria-current]')
+    if (!list || !current || list.scrollWidth <= list.clientWidth) return
+    const offset = current.getBoundingClientRect().left - list.getBoundingClientRect().left + list.scrollLeft
+    list.scrollLeft = offset - (list.clientWidth - current.offsetWidth) / 2
+  }, [category])
 
   function choose(next) {
     setSelection(next)
@@ -583,7 +593,7 @@ function Catalogue({ catalogueTitle, category, summary, tabs, path, materials, i
         </div>
       </section>
       <section className="container catalogue-body" aria-labelledby="results-heading">
-        <nav className="category-tabs" aria-label="Fabric categories">
+        <nav className="category-tabs" aria-label="Fabric categories" ref={tabList}>
           {tabs.map((tab) => (
             <a key={tab.name} href={catalogueUrl(tab.url, { ...selection.filters, material: '' })}
               aria-current={tab.selected ? 'page' : undefined}>{tab.name}</a>
