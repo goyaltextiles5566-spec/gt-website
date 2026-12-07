@@ -17,6 +17,9 @@ export const products = productData
   .map((product) => {
     const category = categoriesBySlug.get(product.categorySlug)
     const specs = Object.fromEntries([
+      ['Fabric brand', product.brand],
+      ['Shirt fabric length', product.shirtLength],
+      ['Pant fabric length', product.pantLength],
       ['Material', product.material],
       ['Weave', product.weave],
       ['Width', product.width],
@@ -31,7 +34,7 @@ export const products = productData
       image: product.images[0] || null,
       specs,
       searchText: [
-        product.name, product.description, product.material, product.weave, category.name,
+        product.name, product.description, product.brand, product.material, product.weave, product.colourDescription, category.name,
         ...product.colours.flatMap(({ name, swatch }) => [name, swatch]),
       ].join(' ').toLowerCase(),
     }
@@ -118,6 +121,7 @@ const pageDetails = new Map([
     `Explore festive fabrics and gifting boxes from ${store.name}. Ask about colours, availability and bulk orders.`]],
   ['/our-story/', ['Our Story', `Meet ${store.name}, a family-run fabric shop serving customers for around 30 years.`]],
   ['/visit/', ['Visit the Shop', `Find the location, opening hours and contact details for ${store.name} and browse fabrics in person.`]],
+  ['/privacy-and-terms/', ['Privacy & Terms', `Read how ${store.name} handles catalogue enquiries and how Google Maps and WhatsApp are used.`]],
   ...categories.map((category) => [category.url, [category.name, category.description, category.image]]),
   ...products.map((product) => [product.url, [product.name, product.description, product.image, product.sample]]),
 ])

@@ -33,6 +33,10 @@ const tones = {
   'gifting-boxes': 'midnight',
 }
 
+const rupees = new Intl.NumberFormat('en-IN', {
+  style: 'currency', currency: 'INR', minimumFractionDigits: 0, maximumFractionDigits: 2,
+})
+
 function displayPhone(phone) {
   return phone.replace(/^(\+91)(\d{5})(\d{5})$/, '$1 $2 $3')
 }
@@ -76,12 +80,12 @@ function HeaderSearch({ initialQuery, inputRef, onClose }) {
           </span>
         </form>
         {data && (
-          <div className="mt-[.85rem]">
-            <p className="search-result-count" role="status">
+          <div className="search-results">
+            <p className={`search-result-count${data.count ? '' : ' results-reveal'}`} role="status">
               {data.count ? `${data.count} ${data.count === 1 ? 'match' : 'matches'}` : `No matches for “${term}”.`}
             </p>
             {!!data.products.length && (
-              <ul className="search-product-list">
+              <ul className="search-product-list results-reveal" key={data.products.map((product) => product.url).join('|')}>
                 {data.products.map((product) => (
                   <li key={product.url}>
                     <a className="search-product-link" href={product.url}>
@@ -113,14 +117,15 @@ function HeaderSearch({ initialQuery, inputRef, onClose }) {
 }
 
 function Header({ store, page }) {
-  const [searchOpen, setSearchOpen] = useState(false)
+  const [search, setSearch] = useState({ open: false, session: 0, initialQuery: '' })
+  const searchOpen = search.open
   const searchButton = useRef(null)
   const searchInput = useRef(null)
   const mobileMenu = useRef(null)
 
   function closeSearch() {
-    setSearchOpen(false)
-    searchButton.current?.focus()
+    searchButton.current?.focus({ preventScroll: true })
+    setSearch((current) => ({ ...current, open: false }))
   }
 
   function toggleSearch() {
@@ -129,8 +134,9 @@ function Header({ store, page }) {
       return
     }
     if (mobileMenu.current) mobileMenu.current.open = false
-    flushSync(() => setSearchOpen(true))
-    searchInput.current?.focus()
+    const initialQuery = page === 'catalogue' ? new URLSearchParams(window.location.search).get('q') : ''
+    flushSync(() => setSearch((current) => ({ open: true, session: current.session + 1, initialQuery })))
+    searchInput.current?.focus({ preventScroll: true })
   }
 
   return (
@@ -148,13 +154,30 @@ function Header({ store, page }) {
           <div className="header-actions">
             <button className="icon-button header-search-toggle" type="button" ref={searchButton}
               aria-label={searchOpen ? 'Close catalogue search' : 'Search the catalogue'}
-              aria-expanded={searchOpen} aria-controls={searchOpen ? 'header-search' : undefined} onClick={toggleSearch}>
-              {searchOpen ? <X size={21} strokeWidth={1.6} /> : <Search size={21} strokeWidth={1.6} />}
+              aria-expanded={searchOpen} aria-controls="header-search" onClick={toggleSearch}>
+              <Search className="toggle-icon" size={21} strokeWidth={1.6} aria-hidden="true" />
+              <X className="toggle-icon toggle-icon--close" size={21} strokeWidth={1.6} aria-hidden="true" />
             </button>
             <a className="button button-small header-visit" href="/visit/" aria-current={currentPage(page, 'visit')}><MapPin size={15} /> Visit the shop</a>
             <details className="mobile-menu" ref={mobileMenu}
-              onToggle={(event) => { if (event.currentTarget.open) setSearchOpen(false) }}>
-              <summary className="icon-button" aria-label="Main menu"><Menu size={23} strokeWidth={1.6} /></summary>
+              onToggle={(event) => {
+                if (event.currentTarget.open) {
+                  if (document.activeElement === searchInput.current) {
+                    event.currentTarget.querySelector('summary')?.focus({ preventScroll: true })
+                  }
+                  setSearch((current) => current.open ? { ...current, open: false } : current)
+                }
+              }}
+              onKeyDown={(event) => {
+                if (event.key !== 'Escape' || !event.currentTarget.open) return
+                event.preventDefault()
+                event.currentTarget.open = false
+                event.currentTarget.querySelector('summary')?.focus({ preventScroll: true })
+              }}>
+              <summary className="icon-button" aria-label="Main menu">
+                <Menu className="toggle-icon" size={23} strokeWidth={1.6} aria-hidden="true" />
+                <X className="toggle-icon toggle-icon--close" size={23} strokeWidth={1.6} aria-hidden="true" />
+              </summary>
               <nav aria-label="Main navigation">
                 {[...navLinks, { href: '/visit/', label: 'Visit the shop', page: 'visit' }].map((link) => (
                   <a key={link.href} href={link.href} aria-current={currentPage(page, link.page)}>{link.label}</a>
@@ -163,8 +186,9 @@ function Header({ store, page }) {
             </details>
           </div>
         </div>
-        {searchOpen && <HeaderSearch initialQuery={page === 'catalogue' ? new URLSearchParams(window.location.search).get('q') : ''}
-          inputRef={searchInput} onClose={closeSearch} />}
+        <div className="header-search-panel" data-open={searchOpen} inert={searchOpen ? undefined : ''} aria-hidden={!searchOpen || undefined}>
+          <HeaderSearch key={search.session} initialQuery={search.initialQuery} inputRef={searchInput} onClose={closeSearch} />
+        </div>
       </header>
     </>
   )
@@ -214,6 +238,7 @@ function Footer({ store }) {
           <a href="/festivals/">Festival collection</a>
           <a href="/our-story/">Our story</a>
           <a href="/visit/">Visit the shop</a>
+          <a href="/privacy-and-terms/">Privacy &amp; terms</a>
         </div>
         <div>
           <h2>Get in touch</h2>
@@ -231,7 +256,7 @@ function Footer({ store }) {
 function Collections({ categories, title = 'Explore the catalogue' }) {
   if (!categories.length) return null
   return (
-    <section className="section container" aria-labelledby="collections-heading">
+    <section className="section container" aria-labelledby="collections-heading" data-reveal>
       <div className="section-head section-head--split">
         <div>
           <p className="eyebrow">The collections</p>
@@ -254,6 +279,22 @@ function Collections({ categories, title = 'Explore the catalogue' }) {
   )
 }
 
+function ProductPricing({ pricing, compact = false }) {
+  if (!pricing) return null
+
+  const { wholesale, retailMrp } = pricing
+  const difference = retailMrp - wholesale
+  return (
+    <div className={`product-pricing${compact ? ' product-pricing--compact' : ''}`}>
+      <div className="product-price-amounts">
+        <span className="wholesale-price"><strong>{rupees.format(wholesale)}</strong> wholesale</span>
+        {retailMrp != null && <span className="retail-price">Retail MRP <span>{rupees.format(retailMrp)}</span></span>}
+      </div>
+      {!compact && difference > 0 && <span className="price-difference">{rupees.format(difference)} below retail MRP</span>}
+    </div>
+  )
+}
+
 function ProductCard({ product }) {
   return (
     <a className="product-card" href={product.url}>
@@ -264,22 +305,25 @@ function ProductCard({ product }) {
       <div className="product-card-copy">
         <p className="card-meta">{product.category}</p>
         <h3>{product.name}</h3>
-        <div className="card-details">
-          {product.material && <span>{product.material}</span>}
-          {!product.available && <span className="unavailable">Unavailable</span>}
-        </div>
+        {(product.material || !product.available) && (
+          <div className="card-details">
+            {product.material && <span>{product.material}</span>}
+            {!product.available && <span className="unavailable">Unavailable</span>}
+          </div>
+        )}
+        <ProductPricing pricing={product.pricing} compact />
       </div>
     </a>
   )
 }
 
-function ProductGrid({ products }) {
-  return <div className="product-grid">{products.map((product) => <ProductCard key={product.url} product={product} />)}</div>
+function ProductGrid({ products, className = '' }) {
+  return <div className={`product-grid ${className}`}>{products.map((product) => <ProductCard key={product.url} product={product} />)}</div>
 }
 
 function VisitInvitation({ store }) {
   return (
-    <section className="visit-invitation" aria-labelledby="visit-invitation-heading">
+    <section className="visit-invitation" aria-labelledby="visit-invitation-heading" data-reveal>
       <div className="container invitation-inner">
         <div>
           <p className="eyebrow">Visit the shop</p>
@@ -297,7 +341,7 @@ function VisitInvitation({ store }) {
 
 function FestivalInvitation() {
   return (
-    <section className="container festival-invitation" aria-labelledby="festival-invitation-heading">
+    <section className="container festival-invitation" aria-labelledby="festival-invitation-heading" data-reveal>
       <div className="festival-banner">
         <div>
           <p className="eyebrow">Festival collection</p>
@@ -331,7 +375,7 @@ function Home({ store, categories, featured }) {
       <Collections categories={categories} />
       <FestivalInvitation />
       {!!featured.length && (
-        <section className="featured section" aria-labelledby="featured-heading">
+        <section className="featured section" aria-labelledby="featured-heading" data-reveal>
           <div className="container">
             <div className="section-head section-head--split">
               <h2 id="featured-heading">From the catalogue</h2>
@@ -341,7 +385,7 @@ function Home({ store, categories, featured }) {
           </div>
         </section>
       )}
-      <section className="section container story-preview" aria-labelledby="story-preview-heading">
+      <section className="section container story-preview" aria-labelledby="story-preview-heading" data-reveal>
         <Photo photo={store.storyImage} tone="slate" variant="story" decorative />
         <div className="story-preview-copy">
           <p className="eyebrow">Our story</p>
@@ -361,6 +405,7 @@ function Breadcrumb({ children }) {
 
 function Catalogue({ catalogueTitle, category, summary, tabs, path, materials, items }) {
   const [selection, setSelection] = useState({ filters: emptyFilters, page: 1 })
+  const resultsHeading = useRef(null)
   const results = getCatalogueResults(items, selection.filters, selection.page, 12)
   const searchTerm = selection.filters.q.trim()
   const filtered = Object.values(selection.filters).some((value) => value.trim())
@@ -395,6 +440,9 @@ function Catalogue({ catalogueTitle, category, summary, tabs, path, materials, i
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
     event.preventDefault()
     choose({ ...selection, page: number })
+    resultsHeading.current?.focus({ preventScroll: true })
+    const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+    resultsHeading.current?.scrollIntoView({ behavior, block: 'start' })
   }
   return (
     <>
@@ -443,14 +491,16 @@ function Catalogue({ catalogueTitle, category, summary, tabs, path, materials, i
           </label>
         </form>
         <div className="results-heading">
-          <h2 id="results-heading" aria-live="polite">
+          <h2 id="results-heading" ref={resultsHeading} tabIndex={-1} aria-live="polite">
             {results.count} {results.count === 1 ? 'item' : 'items'}{searchTerm && ` for “${searchTerm}”`}
           </h2>
           {filtered && <button type="button" className="text-link link-button" onClick={clearFilters}>Clear filters</button>}
         </div>
         {results.products.some((product) => product.sample) && <p className="sample-note">Items marked Sample illustrate how products are displayed in the catalogue.</p>}
-        {results.products.length ? <ProductGrid products={results.products} /> : (
-          <div className="empty-state">
+        {results.products.length ? (
+          <ProductGrid products={results.products} className="results-reveal" key={results.products.map((product) => product.url).join('|')} />
+        ) : (
+          <div className="empty-state results-reveal">
             <Layers3 size={30} strokeWidth={1.2} />
             <h3>{filtered ? 'No items match your filters' : 'No items listed here yet'}</h3>
             <p>{filtered ? 'Try a different search or clear the filters.' : 'Visit the shop to explore fabrics in person.'}</p>
@@ -481,6 +531,8 @@ function FabricDetail({ store, product, related }) {
   const [activePhoto, setActivePhoto] = useState(0)
   const [colour, setColour] = useState('')
   const specs = Object.entries(product.specs)
+  const callForDetails = !product.sample && product.phoneEnquiry && store.phone
+  const hasWhatsApp = !product.sample && store.whatsapp
   const message = `Hello ${store.name}, I’d like to ask about ${product.name}${colour ? ` in ${colour}` : ''}. Could you share current availability and wholesale pricing?`
   return (
     <>
@@ -488,10 +540,11 @@ function FabricDetail({ store, product, related }) {
         <Breadcrumb><a href="/catalogue/">Catalogue</a><span aria-hidden="true">/</span><a href={product.categoryUrl}>{product.category}</a><span aria-hidden="true">/</span><span aria-current="page">{product.name}</span></Breadcrumb>
         <div className="product-layout">
           <div className="gallery">
-            <Photo photo={product.images[activePhoto]} tone={tones[product.categorySlug] || 'slate'} variant="detail" eager />
+            <Photo key={activePhoto} photo={product.images[activePhoto]} tone={tones[product.categorySlug] || 'slate'} variant="detail" eager />
+            {product.imageNote && <p className="gallery-note">{product.imageNote}</p>}
             {product.images.length > 1 && <div className="thumbnails" aria-label="Fabric photos">
               {product.images.map((photo, index) => (
-                <button type="button" key={photo.url} aria-label={`Show photo ${index + 1}`}
+                <button type="button" key={photo.url} aria-label={`Show photo ${index + 1}${photo.alt ? `, ${photo.alt}` : ''}`}
                   aria-pressed={activePhoto === index} onClick={() => setActivePhoto(index)}>
                   <Photo photo={photo} decorative />
                 </button>
@@ -507,19 +560,23 @@ function FabricDetail({ store, product, related }) {
                 {product.sample ? 'Example status: ' : ''}{product.available ? 'Available' : 'Currently unavailable'}
               </span>
             </div>
+            <ProductPricing pricing={product.pricing} />
             <p className="product-description">{product.description}</p>
-            {!!product.colours.length && (
+            {(product.colourDescription || product.colours.length > 0) && (
               <div className="colour-options">
                 <h2>Colours</h2>
-                <div className="colour-list">
-                  {product.colours.map((option) => (
-                    <button type="button" key={option.name} aria-pressed={option.name === colour}
-                      onClick={() => setColour(option.name === colour ? '' : option.name)}>
-                      {option.swatch && <span className="swatch" style={{ backgroundColor: option.swatch }} aria-hidden="true" />}
-                      {option.name}
-                    </button>
-                  ))}
-                </div>
+                {product.colourDescription && <p className="product-description">{product.colourDescription}</p>}
+                {product.colours.length > 0 && (
+                  <div className="colour-list">
+                    {product.colours.map((option) => (
+                      <button type="button" key={option.name} aria-pressed={option.name === colour}
+                        onClick={() => setColour(option.name === colour ? '' : option.name)}>
+                        {option.swatch && <span className="swatch" style={{ backgroundColor: option.swatch }} aria-hidden="true" />}
+                        {option.name}
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
             {!!specs.length && (
@@ -529,10 +586,12 @@ function FabricDetail({ store, product, related }) {
               </div>
             )}
             <div className="fabric-enquiry">
-              <p>{product.sample ? 'This is an example of a catalogue listing.' : 'Ask about wholesale rates, current stock and bulk orders.'}</p>
+              <p>{callForDetails ? 'Call to confirm current colour combinations, stock and wholesale details.' :
+                product.sample ? 'This is an example of a catalogue listing.' : 'Ask about wholesale rates, current stock and bulk orders.'}</p>
               <div className="button-row">
-                {!product.sample && <WhatsApp store={store} message={message} />}
-                <a className={`button ${store.whatsapp && !product.sample ? 'button-outline' : ''}`} href="/visit/"><MapPin size={17} /> Visit the shop</a>
+                {callForDetails && <a className="button" href={`tel:${store.phone}`}><Phone size={17} aria-hidden="true" /> Call for details</a>}
+                {hasWhatsApp && <WhatsApp store={store} message={message} className={callForDetails ? 'button button-outline' : 'button'} />}
+                <a className={`button${callForDetails || hasWhatsApp ? ' button-outline' : ''}`} href="/visit/"><MapPin size={17} /> Visit the shop</a>
               </div>
               {!store.whatsapp && !product.sample && <p className="contact-note">WhatsApp enquiries will be available once the shop’s number is added.</p>}
             </div>
@@ -540,7 +599,7 @@ function FabricDetail({ store, product, related }) {
         </div>
       </div>
       {!!related.length && (
-        <section className="section featured" aria-labelledby="related-heading">
+        <section className="section featured" aria-labelledby="related-heading" data-reveal>
           <div className="container">
             <div className="section-head section-head--split">
               <h2 id="related-heading">More {product.category.toLowerCase()}</h2>
@@ -564,7 +623,7 @@ function Story({ store }) {
           <p>A family-run fabric shop with around 30 years in the trade.</p>
         </div>
       </section>
-      <section className="section container story-preview" aria-labelledby="story-heading">
+      <section className="section container story-preview" aria-labelledby="story-heading" data-reveal>
         <Photo photo={store.storyImage} tone="slate" variant="story" />
         <div className="story-preview-copy">
           <p className="eyebrow">{store.name}</p>
@@ -598,7 +657,7 @@ function Festival({ store, categories, products }) {
       </section>
       <Collections categories={categories} title="Browse festive collections" />
       {!!products.length && (
-        <section className="section featured" aria-labelledby="festival-picks">
+        <section className="section featured" aria-labelledby="festival-picks" data-reveal>
           <div className="container">
             <div className="section-head"><h2 id="festival-picks">Festival picks</h2></div>
             <ProductGrid products={products} />
@@ -617,10 +676,16 @@ function ContactItem({ icon: Icon, title, children }) {
 function ShopMap({ store }) {
   const [preview, setPreview] = useState(true)
   const [loaded, setLoaded] = useState(false)
+  const [mapVersion, setMapVersion] = useState(0)
+  const showIllustration = preview && loaded
 
   function changeView(showPreview) {
     if (showPreview === preview) return
-    setLoaded(false)
+    if (showPreview) {
+      // Reset the interactive map before putting the illustration back over the pin.
+      setLoaded(false)
+      setMapVersion((version) => version + 1)
+    }
     setPreview(showPreview)
   }
 
@@ -634,26 +699,25 @@ function ShopMap({ store }) {
         </div>
       </figcaption>
       <div className="shop-map-frame relative">
-        <iframe key={preview ? 'shop' : 'explore'} className="location-embed" src={store.mapEmbed}
+        <iframe key={mapVersion} className="location-embed" data-loaded={loaded} src={store.mapEmbed}
           title={`Google Maps location of ${store.name}`} referrerPolicy="strict-origin-when-cross-origin"
           loading="lazy" allowFullScreen inert={preview ? '' : undefined} onLoad={() => setLoaded(true)} />
-        {preview && loaded && (
-          <div className="shop-map-illustration pointer-events-none absolute inset-0" role="img" aria-label={`3D illustration of ${store.name} at the map pin`}>
-            <span className="shop-map-stem" />
-            <div className="shop-model-stage">
-              <div className="shop-model">
-                <div className="shop-model-base" />
-                <div className="shop-model-roof" />
-                <div className="shop-model-side shop-model-side--left" />
-                <div className="shop-model-side shop-model-side--right" />
-                <div className="shop-model-front">
-                  <span className="shop-model-awning" />
-                  <span className="shop-model-windows"><span /><span /><span /></span>
-                </div>
+        <div className="shop-map-illustration pointer-events-none absolute inset-0" data-visible={showIllustration}
+          role="img" aria-hidden={!showIllustration} aria-label={`3D illustration of ${store.name} at the map pin`}>
+          <span className="shop-map-stem" />
+          <div className="shop-model-stage">
+            <div className="shop-model">
+              <div className="shop-model-base" />
+              <div className="shop-model-roof" />
+              <div className="shop-model-side shop-model-side--left" />
+              <div className="shop-model-side shop-model-side--right" />
+              <div className="shop-model-front">
+                <span className="shop-model-awning" />
+                <span className="shop-model-windows"><span /><span /><span /></span>
               </div>
             </div>
           </div>
-        )}
+        </div>
       </div>
     </figure>
   )
@@ -696,6 +760,57 @@ function Visit({ store }) {
   )
 }
 
+function PrivacyAndTerms({ store }) {
+  return (
+    <>
+      <section className="page-intro">
+        <div className="container">
+          <Breadcrumb><span aria-current="page">Privacy &amp; terms</span></Breadcrumb>
+          <h1>Privacy &amp; terms</h1>
+          <p>Using the {store.name} catalogue and getting in touch with our shop.</p>
+        </div>
+      </section>
+      <div className="section container">
+        <div className="policy-content">
+          <section>
+            <h2>Using the catalogue</h2>
+            <p>The catalogue helps you browse fabrics and plan a shop visit. Contact us to confirm current prices, colours and stock, or to discuss bulk orders. Items marked Sample are illustrative.</p>
+          </section>
+          <section>
+            <h2>Website privacy</h2>
+            <p>Catalogue searches and filters run in your browser. Our hosting provider may process technical details such as your IP address, browser information and the pages you request to deliver and secure the site.</p>
+          </section>
+          <section>
+            <h2>Phone and WhatsApp enquiries</h2>
+            <p>When you contact us, we use your phone number and the details you share to respond to and follow up on your enquiry. WhatsApp handles messages according to its own privacy policy.</p>
+            <p className="policy-links">
+              <a className="text-link" href="https://www.whatsapp.com/legal/privacy-policy">WhatsApp Privacy Policy</a>
+            </p>
+          </section>
+          {store.mapEmbed && (
+            <section>
+              <h2>Google Maps</h2>
+              <p>When the embedded map loads on the Visit the shop page, your browser connects to Google. Google may use cookies depending on your browser settings. Use of the map is subject to Google’s terms and privacy policy.</p>
+              <p className="policy-links">
+                <a className="text-link" href="https://www.google.com/help/terms_maps/">Google Maps Terms</a>
+                <a className="text-link" href="https://policies.google.com/privacy">Google Privacy Policy</a>
+              </p>
+            </section>
+          )}
+          <section>
+            <h2>Privacy questions</h2>
+            <p>Contact the shop if you have a privacy question or want to ask us to correct or delete personal details you shared with us.</p>
+            <p className="policy-links">
+              {store.phone && <a className="text-link" href={`tel:${store.phone}`}>Call {displayPhone(store.phone)}</a>}
+              <a className="text-link" href="/visit/">Shop contact details</a>
+            </p>
+          </section>
+        </div>
+      </div>
+    </>
+  )
+}
+
 function NotFound() {
   return (
     <section className="section container not-found">
@@ -707,17 +822,38 @@ function NotFound() {
   )
 }
 
-const pages = { home: Home, catalogue: Catalogue, product: FabricDetail, story: Story, festival: Festival, visit: Visit, notFound: NotFound }
+const pages = { home: Home, catalogue: Catalogue, product: FabricDetail, story: Story, festival: Festival, visit: Visit, privacyAndTerms: PrivacyAndTerms, notFound: NotFound }
 
 function App({ page, pathname, ...props }) {
   const Page = pages[page]
+  const mainContent = useRef(null)
+
   useEffect(() => {
     document.title = pageMetadata(pathname).title
   }, [pathname])
+
+  useEffect(() => {
+    if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue
+        entry.target.setAttribute('data-revealed', '')
+        observer.unobserve(entry.target)
+      }
+    }, { rootMargin: '0px 0px 32px' })
+
+    mainContent.current.querySelectorAll('[data-reveal]').forEach((section) => {
+      if (section.getBoundingClientRect().top >= window.innerHeight) observer.observe(section)
+    })
+
+    return () => observer.disconnect()
+  }, [pathname])
+
   return (
     <>
       <Header page={page} store={store} />
-      <main id="main-content" tabIndex={-1}><Page store={store} {...props} /></main>
+      <main id="main-content" ref={mainContent} tabIndex={-1}><Page store={store} {...props} /></main>
       <Footer store={store} />
       <WhatsAppShortcut store={store} />
     </>
@@ -742,6 +878,7 @@ const routes = [
   pageRoute('/festivals/', 'festival', { categories: festivalCategories, products: festivalProducts }),
   pageRoute('/our-story/', 'story'),
   pageRoute('/visit/', 'visit'),
+  pageRoute('/privacy-and-terms/', 'privacyAndTerms'),
   pageRoute('/404/', 'notFound'),
   pageRoute('*', 'notFound'),
 ]
