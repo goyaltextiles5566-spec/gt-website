@@ -7,7 +7,7 @@ import {
 } from './catalogue.js'
 import {
   ChevronLeft, ChevronRight, Clock3, Gift, Image as ImageIcon, Layers3, MapPin, Menu, MessageCircle,
-  Phone, Search, Mail, X,
+  Phone, Search, Mail, X, Check,
 } from 'lucide-react'
 import '@fontsource/cormorant-garamond/latin-500.css'
 import '@fontsource/cormorant-garamond/latin-600.css'
@@ -16,6 +16,12 @@ import '@fontsource/dm-sans/latin-400.css'
 import '@fontsource/dm-sans/latin-500.css'
 import '@fontsource/dm-sans/latin-600.css'
 import '@fontsource/dm-sans/latin-700.css'
+import '@fontsource/manrope/latin-600.css'
+import '@fontsource/manrope/latin-700.css'
+import '@fontsource/manrope/latin-800.css'
+import '@fontsource/manrope/latin-ext-600.css'
+import '@fontsource/manrope/latin-ext-700.css'
+import '@fontsource/manrope/latin-ext-800.css'
 import './styles.css'
 
 const navLinks = [
@@ -36,7 +42,14 @@ const tones = {
 const rupees = new Intl.NumberFormat('en-IN', {
   style: 'currency', currency: 'INR', minimumFractionDigits: 0, maximumFractionDigits: 2,
 })
-const percentage = new Intl.NumberFormat('en-IN', { style: 'percent', maximumFractionDigits: 1 })
+const percentage = new Intl.NumberFormat('en-IN', { style: 'percent', maximumFractionDigits: 0 })
+
+// Wraps every number in a string so it can use the dedicated numeral font.
+function Num({ children }) {
+  return String(children).split(/(\d[\d.,]*)/).map((part, index) => (
+    index % 2 ? <span className="num" key={index}>{part}</span> : part
+  ))
+}
 
 function displayPhone(phone) {
   return phone.replace(/^(\+91)(\d{5})(\d{5})$/, '$1 $2 $3')
@@ -286,23 +299,39 @@ function ProductPricing({ pricing, compact = false }) {
   const { wholesale, retailMrp } = pricing
   const difference = retailMrp - wholesale
   const discount = retailMrp > 0 ? difference / retailMrp : 0
+
+  if (!compact) {
+    return (
+      <div className="product-pricing">
+        <p className="price-label">Wholesale price</p>
+        <p className="price-line">
+          <span className="wholesale-price num">{rupees.format(wholesale)}</span>
+          {retailMrp != null && (
+            <span className="price-mrp">
+              <span className="visually-hidden">Retail MRP </span>
+              <s className="num">{rupees.format(retailMrp)}</s>
+            </span>
+          )}
+          {discount > 0 && <span className="price-off num">{percentage.format(discount)} off</span>}
+        </p>
+      </div>
+    )
+  }
+
   return (
-    <div className={`product-pricing${compact ? ' product-pricing--compact' : ''}`}>
+    <div className="product-pricing product-pricing--compact">
       <dl className="product-price-amounts">
-        <div>
+        <div className="price-primary">
           <dt>Wholesale price</dt>
-          <dd className="wholesale-price">{rupees.format(wholesale)}</dd>
+          <dd className="wholesale-price num">{rupees.format(wholesale)}</dd>
         </div>
         {retailMrp != null && (
-          <div>
+          <div className="price-secondary">
             <dt>Retail MRP</dt>
-            <dd className="retail-price"><span className="retail-price-amount">{rupees.format(retailMrp)}</span></dd>
+            <dd className="retail-price num"><span className="retail-price-amount">{rupees.format(retailMrp)}</span></dd>
           </div>
         )}
       </dl>
-      {!compact && discount > 0 && (
-        <span className="price-difference">{percentage.format(discount)} below retail MRP · {rupees.format(difference)} less</span>
-      )}
     </div>
   )
 }
@@ -633,8 +662,10 @@ function FabricDetail({ store, product, related }) {
             <div className="product-status">
               {product.sample && <span className="sample-label sample-label--inline">Sample listing</span>}
               <span className={`status ${product.available ? 'status--available' : ''}`}>
+                {product.available && <Check size={15} strokeWidth={2.4} aria-hidden="true" />}
                 {product.sample ? 'Example status: ' : ''}{product.available ? 'Available' : 'Currently unavailable'}
               </span>
+              {product.brand && <span className="product-brand">by {product.brand}</span>}
             </div>
             <ProductPricing pricing={product.pricing} />
             <p className="product-description">{product.description}</p>
@@ -657,8 +688,8 @@ function FabricDetail({ store, product, related }) {
             )}
             {!!specs.length && (
               <div className="specifications">
-              <h2>Product details</h2>
-                <dl>{specs.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+                <h2>Product details</h2>
+                <dl>{specs.map(([label, value]) => <div key={label}><dt>{label}</dt><dd><Num>{value}</Num></dd></div>)}</dl>
               </div>
             )}
             <div className="fabric-enquiry">
