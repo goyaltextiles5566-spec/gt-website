@@ -5,6 +5,7 @@ import {
   cataloguePage, catalogueUrl, categories, emptyFilters, featuredProducts, festivalCategories,
   festivalProducts, getCatalogueResults, products, readCatalogueSelection, store,
 } from './catalogue.js'
+import { SiteSearch } from './search.jsx'
 import {
   ChevronLeft, ChevronRight, Clock3, Gift, Image as ImageIcon, Layers3, MapPin, Menu, MessageCircle,
   Phone, Search, Mail, X, Check, Pause, Play,
@@ -69,97 +70,70 @@ function Brand({ store, stacked = false }) {
   )
 }
 
-function HeaderSearch({ initialQuery, inputRef, onClose }) {
-  const [query, setQuery] = useState(initialQuery || '')
-  const [page, setPage] = useState(1)
-  const term = query.trim()
-  const data = term ? getCatalogueResults(products, { ...emptyFilters, q: term }, page, 6) : null
-
-  return (
-    <section id="header-search" className="header-search" aria-label="Catalogue search"
-      onKeyDown={(event) => {
-        if (event.key === 'Escape') {
-          event.preventDefault()
-          onClose()
-        }
-      }}>
-      <div className="container header-search-inner">
-        <form className="header-search-form max-w-[44rem]" role="search" aria-label="Search all products" onSubmit={(event) => event.preventDefault()}>
-          <label className="visually-hidden" htmlFor="site-search">Search by product name, material or colour</label>
-          <span className="search-field">
-            <Search size={19} aria-hidden="true" />
-            <input id="site-search" name="q" type="search" ref={inputRef} value={query} enterKeyHint="search"
-              maxLength={120} placeholder="Search by name, material or colour"
-              onChange={(event) => { setQuery(event.target.value); setPage(1) }} />
-          </span>
-        </form>
-        {data && (
-          <div className="search-results">
-            <p className={`search-result-count${data.count ? '' : ' results-reveal'}`} role="status">
-              {data.count ? `${data.count} ${data.count === 1 ? 'match' : 'matches'}` : `No matches for “${term}”.`}
-            </p>
-            {!!data.products.length && (
-              <ul className="search-product-list results-reveal" key={data.products.map((product) => product.url).join('|')}>
-                {data.products.map((product) => (
-                  <li key={product.url}>
-                    <a className="search-product-link" href={product.url}>
-                      <Photo photo={product.image} tone={tones[product.categorySlug] || 'slate'} variant="search" decorative />
-                      <span className="search-product-copy">
-                        <strong>{product.name}</strong>
-                        <span>{product.category}{product.material && ` · ${product.material}`}</span>
-                        {product.sample && <span>Sample</span>}
-                        {product.boxContentsNote && <span>{product.boxContentsNote}</span>}
-                      </span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            )}
-            {data.pageCount > 1 && (
-              <nav className="search-pagination" aria-label="Search results pages">
-                <button type="button" className="button button-small button-outline" disabled={data.currentPage === 1}
-                  onClick={() => setPage(data.currentPage - 1)}>Previous</button>
-                <span>Page {data.currentPage} of {data.pageCount}</span>
-                <button type="button" className="button button-small button-outline" disabled={data.currentPage === data.pageCount}
-                  onClick={() => setPage(data.currentPage + 1)}>Next</button>
-              </nav>
-            )}
-          </div>
-        )}
-      </div>
-    </section>
-  )
-}
-
 function Header({ store, page }) {
   const [search, setSearch] = useState({ open: false, session: 0, initialQuery: '' })
   const searchOpen = search.open
   const searchButton = useRef(null)
   const searchInput = useRef(null)
   const mobileMenu = useRef(null)
+  const headerRow = useRef(null)
 
-  function closeSearch() {
-    searchButton.current?.focus({ preventScroll: true })
-    setSearch((current) => ({ ...current, open: false }))
+  // React 18 cannot render a boolean `inert`, so the header row is made inert (unreachable while the
+  // search covers it) through the DOM property instead.
+  useEffect(() => {
+    if (headerRow.current) headerRow.current.inert = searchOpen
+  }, [searchOpen])
+
+  function closeSearch(restoreFocus = true) {
+    flushSync(() => setSearch((current) => (current.open ? { ...current, open: false } : current)))
+    if (headerRow.current) headerRow.current.inert = false
+    if (restoreFocus) searchButton.current?.focus({ preventScroll: true })
   }
 
-  function toggleSearch() {
-    if (searchOpen) {
+  function openSearch() {
+    if (mobileMenu.current) mobileMenu.current.open = false
+    const initialQuery = page === 'catalogue' ? (new URLSearchParams(window.location.search).get('q') || '') : ''
+    // Mount a fresh, closed search first, then open it on the next step so the opening animation plays.
+    flushSync(() => setSearch((current) => ({ open: false, session: current.session + 1, initialQuery })))
+    void searchInput.current?.offsetWidth
+    flushSync(() => setSearch((current) => ({ ...current, open: true })))
+    searchInput.current?.focus({ preventScroll: true })
+    searchInput.current?.select()
+  }
+
+  // Shows every match for a search in the catalogue. Already on the catalogue page, it just updates the list.
+  function showResults(term) {
+    const url = catalogueUrl('/catalogue/', { ...emptyFilters, q: term })
+    if (page === 'catalogue' && window.location.pathname.replace(/\/$/, '') === '/catalogue') {
+      window.history.pushState(window.history.state, '', url)
+      window.dispatchEvent(new PopStateEvent('popstate', { state: window.history.state }))
       closeSearch()
       return
     }
-    if (mobileMenu.current) mobileMenu.current.open = false
-    const initialQuery = page === 'catalogue' ? new URLSearchParams(window.location.search).get('q') : ''
-    flushSync(() => setSearch((current) => ({ open: true, session: current.session + 1, initialQuery })))
-    searchInput.current?.focus({ preventScroll: true })
+    window.location.assign(url)
   }
+
+  // "/" or Ctrl/Cmd + K opens the search from anywhere on the site.
+  useEffect(() => {
+    function shortcut(event) {
+      const target = event.target
+      const typing = target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))
+      const wanted = (event.key === '/' && !typing && !event.metaKey && !event.ctrlKey && !event.altKey)
+        || ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k')
+      if (!wanted || event.defaultPrevented) return
+      event.preventDefault()
+      openSearch()
+    }
+    window.addEventListener('keydown', shortcut)
+    return () => window.removeEventListener('keydown', shortcut)
+  })
 
   return (
     <>
       <a className="skip-link" href="#main-content">Skip to content</a>
       <div className="announcement">{store.locality && <>{store.locality} <span aria-hidden="true">·</span> </>}Wholesale fabric shop since {store.history.shopOpened}</div>
-      <header className="site-header">
-        <div className="container header-inner">
+      <header className={`site-header${searchOpen ? ' site-header--searching' : ''}`}>
+        <div className="container header-inner" ref={headerRow}>
           <Brand store={store} />
           <nav className="desktop-nav" aria-label="Main navigation">
             {navLinks.map((link) => (
@@ -168,10 +142,8 @@ function Header({ store, page }) {
           </nav>
           <div className="header-actions">
             <button className="icon-button header-search-toggle" type="button" ref={searchButton}
-              aria-label={searchOpen ? 'Close catalogue search' : 'Search the catalogue'}
-              aria-expanded={searchOpen} aria-controls="header-search" onClick={toggleSearch}>
-              <Search className="toggle-icon" size={21} strokeWidth={1.6} aria-hidden="true" />
-              <X className="toggle-icon toggle-icon--close" size={21} strokeWidth={1.6} aria-hidden="true" />
+              aria-label="Search the catalogue" aria-keyshortcuts="/" aria-expanded={searchOpen} onClick={openSearch}>
+              <Search size={21} strokeWidth={1.6} aria-hidden="true" />
             </button>
             <a className="button button-small header-visit" href="/visit/" aria-current={currentPage(page, 'visit')}><MapPin size={15} /> Visit the shop</a>
             <details className="mobile-menu" ref={mobileMenu}
@@ -201,9 +173,8 @@ function Header({ store, page }) {
             </details>
           </div>
         </div>
-        <div className="header-search-panel" data-open={searchOpen} inert={searchOpen ? undefined : ''} aria-hidden={!searchOpen || undefined}>
-          <HeaderSearch key={search.session} initialQuery={search.initialQuery} inputRef={searchInput} onClose={closeSearch} />
-        </div>
+        <SiteSearch key={search.session} open={searchOpen} initialQuery={search.initialQuery} inputRef={searchInput}
+          onClose={closeSearch} onSearch={showResults} />
       </header>
     </>
   )
@@ -231,7 +202,7 @@ function Photo({ photo, tone = 'ink', variant = '', eager = false, decorative = 
     <div className={`photo photo--${tone} ${variant ? `photo--${variant}` : ''} ${photo ? 'has-photo' : 'is-placeholder'}`}>
       {photo ? (
         <img src={photo.url} alt={decorative ? '' : photo.alt} loading={eager ? 'eager' : 'lazy'}
-            fetchpriority={eager ? 'high' : 'auto'} decoding={onSettled ? 'sync' : 'async'} onLoad={onSettled} onError={onSettled} />
+            fetchPriority={eager ? 'high' : 'auto'} decoding={onSettled ? 'sync' : 'async'} onLoad={onSettled} onError={onSettled} />
       ) : (
         <div className="photo-placeholder" aria-hidden={decorative || undefined}>
           <span className="placeholder-icon"><ImageIcon size={22} strokeWidth={1.25} /></span>
@@ -531,22 +502,21 @@ function Breadcrumb({ children }) {
   return <nav className="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span>{children}</nav>
 }
 
-function Catalogue({ catalogueTitle, category, summary, tabs, path, materials, items }) {
+function Catalogue({ catalogueTitle, category, summary, tabs, path, items }) {
   const [selection, setSelection] = useState({ filters: emptyFilters, page: 1 })
   const resultsHeading = useRef(null)
   const tabList = useRef(null)
   const results = getCatalogueResults(items, selection.filters, selection.page, 12)
   const searchTerm = selection.filters.q.trim()
-  const filtered = Object.values(selection.filters).some((value) => value.trim())
 
   useEffect(() => {
     function restoreSelection() {
-      setSelection(readCatalogueSelection(window.location.search, materials))
+      setSelection(readCatalogueSelection(window.location.search))
     }
     restoreSelection()
     window.addEventListener('popstate', restoreSelection)
     return () => window.removeEventListener('popstate', restoreSelection)
-  }, [materials])
+  }, [])
 
   useEffect(() => {
     // On phones the category tabs scroll sideways; bring the current one into view.
@@ -565,12 +535,7 @@ function Catalogue({ catalogueTitle, category, summary, tabs, path, materials, i
     }
   }
 
-  function updateFilter(event) {
-    const { name, value } = event.target
-    choose({ filters: { ...selection.filters, [name]: value }, page: 1 })
-  }
-
-  function clearFilters() {
+  function clearSearch() {
     choose({ filters: emptyFilters, page: 1 })
   }
 
@@ -595,56 +560,27 @@ function Catalogue({ catalogueTitle, category, summary, tabs, path, materials, i
       <section className="container catalogue-body" aria-labelledby="results-heading">
         <nav className="category-tabs" aria-label="Fabric categories" ref={tabList}>
           {tabs.map((tab) => (
-            <a key={tab.name} href={catalogueUrl(tab.url, { ...selection.filters, material: '' })}
+            <a key={tab.name} href={catalogueUrl(tab.url, selection.filters)}
               aria-current={tab.selected ? 'page' : undefined}>{tab.name}</a>
           ))}
         </nav>
-        <form className="filters" role="search" aria-label="Filter catalogue products" onSubmit={(event) => event.preventDefault()}>
-          <label className="filter-search" htmlFor="catalogue-search">
-            Search catalogue
-            <span className="search-field">
-              <Search size={17} aria-hidden="true" />
-              <input name="q" id="catalogue-search" type="search" value={selection.filters.q} onChange={updateFilter}
-                enterKeyHint="search" placeholder="Name, colour or weave" maxLength={120} />
-            </span>
-          </label>
-          <label htmlFor="material">Material
-            <select id="material" name="material" value={selection.filters.material} onChange={updateFilter}>
-              <option value="">All materials</option>
-              {materials.map((material) => <option value={material} key={material}>{material}</option>)}
-            </select>
-          </label>
-          <label htmlFor="availability">Availability
-            <select id="availability" name="availability" value={selection.filters.availability} onChange={updateFilter}>
-              <option value="">Any availability</option>
-              <option value="available">Available</option>
-              <option value="unavailable">Unavailable</option>
-            </select>
-          </label>
-          <label htmlFor="sort">Sort by
-            <select id="sort" name="sort" value={selection.filters.sort} onChange={updateFilter}>
-              <option value="">Featured first</option>
-              <option value="name">Name A–Z</option>
-              <option value="name-desc">Name Z–A</option>
-            </select>
-          </label>
-        </form>
         <div className="results-heading">
           <h2 id="results-heading" ref={resultsHeading} tabIndex={-1} aria-live="polite">
             {results.count} {results.count === 1 ? 'item' : 'items'}{searchTerm && ` for “${searchTerm}”`}
           </h2>
-          {filtered && <button type="button" className="text-link link-button" onClick={clearFilters}>Clear filters</button>}
+          {searchTerm && <button type="button" className="text-link link-button" onClick={clearSearch}>Clear search</button>}
         </div>
+        {results.fuzzy && <p className="sample-note">No exact matches for “{searchTerm}”. Showing the closest results.</p>}
         {results.products.some((product) => product.sample) && <p className="sample-note">Items marked Sample illustrate how products are displayed in the catalogue.</p>}
         {results.products.length ? (
           <ProductGrid products={results.products} className="results-reveal" key={results.products.map((product) => product.url).join('|')} />
         ) : (
           <div className="empty-state results-reveal">
             <Layers3 size={30} strokeWidth={1.2} />
-            <h3>{filtered ? 'No items match your filters' : 'No items listed here yet'}</h3>
-            <p>{filtered ? 'Try a different search or clear the filters.' : 'Visit the shop to explore fabrics in person.'}</p>
-            {filtered
-              ? <button className="button button-outline" type="button" onClick={clearFilters}>Reset filters</button>
+            <h3>{searchTerm ? `No items match “${searchTerm}”` : 'No items listed here yet'}</h3>
+            <p>{searchTerm ? 'Check the spelling, or try a shorter word such as a colour or material.' : 'Visit the shop to explore fabrics in person.'}</p>
+            {searchTerm
+              ? <button className="button button-outline" type="button" onClick={clearSearch}>Clear search</button>
               : <a className="button button-outline" href="/visit/">Visit the shop</a>}
           </div>
         )}
@@ -1049,7 +985,7 @@ function PrivacyAndTerms({ store }) {
           </section>
           <section>
             <h2>Website privacy</h2>
-            <p>Catalogue searches and filters run in your browser. Our hosting provider may process technical details such as your IP address, browser information and the pages you request to deliver and secure the site.</p>
+            <p>Catalogue searches run in your browser. Our hosting provider may process technical details such as your IP address, browser information and the pages you request to deliver and secure the site.</p>
           </section>
           <section>
             <h2>Phone and WhatsApp enquiries</h2>
