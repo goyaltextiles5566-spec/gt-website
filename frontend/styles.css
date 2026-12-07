@@ -113,7 +113,8 @@ main:focus { outline: 0; }
   letter-spacing: .055em;
 }
 .announcement span { margin-inline: .38rem; }
-.site-header { position: relative; z-index: 2; background: var(--white); border-bottom: 1px solid var(--line); }
+.site-header { position: relative; z-index: 2; background: var(--white); border-bottom: 1px solid var(--line); transition: box-shadow var(--motion-normal); }
+.site-header[data-scrolled="true"] { box-shadow: 0 .6rem 1.2rem -.9rem #0d1e3744; }
 .header-inner { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 1.5rem; min-height: 5rem; }
 .brand { display: inline-flex; width: fit-content; max-width: 100%; transition: opacity var(--motion-fast); }
 .brand:is(:hover, :focus-visible) { opacity: .8; }
@@ -615,7 +616,8 @@ html.search-open { overflow: hidden; }
 .photo--slate { --photo-background: #34465e; }
 .photo--ocean { --photo-background: #25486e; }
 .photo--midnight { --photo-background: #172b47; }
-.photo img { position: absolute; inset: 0; height: 100%; object-fit: cover; transition: transform var(--motion-slow) var(--ease-out); }
+.photo img { position: absolute; inset: 0; height: 100%; object-fit: cover; transition: transform var(--motion-slow) var(--ease-out), opacity var(--motion-slow) var(--ease-out); }
+.photo img[data-ready="false"] { opacity: 0; }
 .photo-placeholder {
   display: grid;
   align-content: center;
@@ -1383,6 +1385,65 @@ a, button, summary { -webkit-tap-highlight-color: transparent; }
   .festival-banner { padding: 1.7rem 1.25rem; }
 }
 
+/* ==========================================================================
+   Motion pass
+   One shared entrance ("rise") used for scroll reveals, staggered groups of
+   cards and list items, page headers and floating controls. Every rule here
+   is switched off by the reduced-motion block at the end of this file.
+   ========================================================================== */
+@keyframes rise {
+  from { opacity: 0; translate: 0 1rem; }
+  to { opacity: 1; translate: none; }
+}
+@keyframes rise-small {
+  from { opacity: 0; translate: 0 .45rem; }
+  to { opacity: 1; translate: none; }
+}
+@keyframes pop-in {
+  from { opacity: 0; scale: .6; }
+  to { opacity: 1; scale: 1; }
+}
+
+/* Blocks below the fold wait invisibly, then rise into place as they scroll into view. */
+[data-pending] { opacity: 0; translate: 0 1.25rem; }
+[data-revealed] { animation: rise var(--motion-slow) var(--ease-out) both; }
+
+/* Groups of cards, tiles and list items arrive one after another. */
+:is(.collection-grid, .product-grid, .category-tabs, .measurement-grid, .specifications dl, .colour-list,
+  .thumbnails, .footer-grid, .contact-panel, .policy-content, .product-details, .page-intro .container) > * {
+  animation: rise-small var(--motion-slow) var(--ease-out) both;
+}
+[data-pending] :is(.collection-grid, .product-grid, .footer-grid) > * { animation: none; }
+:is(.collection-grid, .product-grid, .category-tabs, .measurement-grid, .specifications dl, .colour-list,
+  .thumbnails, .footer-grid, .contact-panel, .policy-content, .product-details, .page-intro .container) > :nth-child(2) { animation-delay: 60ms; }
+:is(.collection-grid, .product-grid, .category-tabs, .measurement-grid, .specifications dl, .colour-list,
+  .thumbnails, .footer-grid, .contact-panel, .policy-content, .product-details, .page-intro .container) > :nth-child(3) { animation-delay: 120ms; }
+:is(.collection-grid, .product-grid, .category-tabs, .measurement-grid, .specifications dl, .colour-list,
+  .thumbnails, .footer-grid, .contact-panel, .policy-content, .product-details, .page-intro .container) > :nth-child(4) { animation-delay: 180ms; }
+:is(.collection-grid, .product-grid, .category-tabs, .measurement-grid, .specifications dl, .colour-list,
+  .thumbnails, .footer-grid, .contact-panel, .policy-content, .product-details, .page-intro .container) > :nth-child(5) { animation-delay: 240ms; }
+:is(.collection-grid, .product-grid, .category-tabs, .measurement-grid, .specifications dl, .colour-list,
+  .thumbnails, .footer-grid, .contact-panel, .policy-content, .product-details, .page-intro .container) > :nth-child(6) { animation-delay: 300ms; }
+:is(.collection-grid, .product-grid, .category-tabs, .measurement-grid, .specifications dl, .colour-list,
+  .thumbnails, .footer-grid, .contact-panel, .policy-content, .product-details, .page-intro .container) > :nth-child(7) { animation-delay: 360ms; }
+:is(.collection-grid, .product-grid, .category-tabs, .measurement-grid, .specifications dl, .colour-list,
+  .thumbnails, .footer-grid, .contact-panel, .policy-content, .product-details, .page-intro .container) > :nth-child(n + 8) { animation-delay: 420ms; }
+
+/* The floating WhatsApp button pops in shortly after the page settles. */
+.whatsapp-shortcut { animation: pop-in var(--motion-slow) var(--ease-out) .7s both; }
+
+/* Mobile menu links follow the panel down. */
+.mobile-menu[open] nav a { animation: rise-small var(--motion-normal) var(--ease-out) both; }
+.mobile-menu[open] nav a:nth-child(2) { animation-delay: 40ms; }
+.mobile-menu[open] nav a:nth-child(3) { animation-delay: 80ms; }
+.mobile-menu[open] nav a:nth-child(4) { animation-delay: 120ms; }
+.mobile-menu[open] nav a:nth-child(5) { animation-delay: 160ms; }
+
+/* Anchor jumps and "back to results" scrolls glide instead of snapping. */
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto; }
   ::view-transition-group(root) { animation-duration: var(--motion-normal); animation-timing-function: var(--ease-out); }
@@ -1391,6 +1452,8 @@ a, button, summary { -webkit-tap-highlight-color: transparent; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
+  [data-pending] { opacity: 1 !important; translate: none !important; }
+  .photo img[data-ready="false"] { opacity: 1 !important; }
   .mobile-menu::details-content { transition: none; }
   .button:not(:disabled):active, .icon-button:active, .collection-card:active,
   .product-card:active, .whatsapp-shortcut:active, .category-tabs a:active, .colour-list button:active,

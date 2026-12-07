@@ -77,6 +77,14 @@ function Header({ store, page }) {
   const searchInput = useRef(null)
   const mobileMenu = useRef(null)
   const headerRow = useRef(null)
+  const [scrolled, setScrolled] = useState(false)
+
+  useEffect(() => {
+    const update = () => setScrolled(window.scrollY > 8)
+    update()
+    window.addEventListener('scroll', update, { passive: true })
+    return () => window.removeEventListener('scroll', update)
+  }, [])
 
   // React 18 cannot render a boolean `inert`, so the header row is made inert (unreachable while the
   // search covers it) through the DOM property instead.
@@ -132,7 +140,7 @@ function Header({ store, page }) {
     <>
       <a className="skip-link" href="#main-content">Skip to content</a>
       <div className="announcement">{store.locality && <>{store.locality} <span aria-hidden="true">·</span> </>}Wholesale fabric shop since {store.history.shopOpened}</div>
-      <header className={`site-header${searchOpen ? ' site-header--searching' : ''}`}>
+      <header className={`site-header${searchOpen ? ' site-header--searching' : ''}`} data-scrolled={scrolled}>
         <div className="container header-inner" ref={headerRow}>
           <Brand store={store} />
           <nav className="desktop-nav" aria-label="Main navigation">
@@ -198,11 +206,24 @@ function WhatsAppShortcut({ store }) {
 }
 
 function Photo({ photo, tone = 'ink', variant = '', eager = false, decorative = false, onSettled }) {
+  const image = useRef(null)
+  // Starts visible so server-rendered photos never flash; only an image that is still loading is held back and faded in.
+  const [ready, setReady] = useState(true)
+
+  useEffect(() => {
+    if (image.current && !image.current.complete) setReady(false)
+  }, [photo?.url])
+
+  function settle(event) {
+    setReady(true)
+    onSettled?.(event)
+  }
+
   return (
     <div className={`photo photo--${tone} ${variant ? `photo--${variant}` : ''} ${photo ? 'has-photo' : 'is-placeholder'}`}>
       {photo ? (
-        <img src={photo.url} alt={decorative ? '' : photo.alt} loading={eager ? 'eager' : 'lazy'}
-            fetchPriority={eager ? 'high' : 'auto'} decoding={onSettled ? 'sync' : 'async'} onLoad={onSettled} onError={onSettled} />
+        <img ref={image} src={photo.url} alt={decorative ? '' : photo.alt} loading={eager ? 'eager' : 'lazy'} data-ready={ready}
+            fetchPriority={eager ? 'high' : 'auto'} decoding={onSettled ? 'sync' : 'async'} onLoad={settle} onError={settle} />
       ) : (
         <div className="photo-placeholder" aria-hidden={decorative || undefined}>
           <span className="placeholder-icon"><ImageIcon size={22} strokeWidth={1.25} /></span>
@@ -216,7 +237,7 @@ function Photo({ photo, tone = 'ink', variant = '', eager = false, decorative = 
 function Footer({ store }) {
   return (
     <footer className="footer">
-      <div className="container footer-grid">
+      <div className="container footer-grid" data-reveal>
         <div><Brand store={store} stacked /><p>Wholesale fabrics and gifting boxes{store.locality ? ` in ${store.locality}` : ''}.</p></div>
         <div>
           <h2>Explore</h2>
@@ -1036,21 +1057,28 @@ function App({ page, pathname, ...props }) {
   const mainContent = useRef(null)
 
   useEffect(() => {
-    if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined
 
     const observer = new IntersectionObserver((entries) => {
       for (const entry of entries) {
         if (!entry.isIntersecting) continue
+        entry.target.removeAttribute('data-pending')
         entry.target.setAttribute('data-revealed', '')
         observer.unobserve(entry.target)
       }
-    }, { rootMargin: '0px 0px 32px' })
+    }, { rootMargin: '0px 0px -40px', threshold: 0.05 })
 
-    mainContent.current.querySelectorAll('[data-reveal]').forEach((section) => {
-      if (section.getBoundingClientRect().top >= window.innerHeight) observer.observe(section)
+    // Only blocks that start below the fold are held back; anything already on screen is left alone.
+    document.querySelectorAll('[data-reveal]:not([data-revealed])').forEach((section) => {
+      if (section.getBoundingClientRect().top < window.innerHeight) return
+      section.setAttribute('data-pending', '')
+      observer.observe(section)
     })
 
-    return () => observer.disconnect()
+    return () => {
+      observer.disconnect()
+      document.querySelectorAll('[data-pending]').forEach((section) => section.removeAttribute('data-pending'))
+    }
   }, [pathname])
 
   return (
