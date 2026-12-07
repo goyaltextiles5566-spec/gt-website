@@ -224,7 +224,6 @@ function Footer({ store }) {
           {!store.address && !store.phone && !store.email && !store.whatsapp && <a href="/visit/">Store information</a>}
         </div>
       </div>
-      <div className="container footer-bottom">© {new Date().getFullYear()} {store.name}</div>
     </footer>
   )
 }

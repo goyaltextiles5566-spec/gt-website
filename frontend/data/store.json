@@ -11,7 +11,10 @@
   "mapUrl": "https://www.google.com/maps/place/Goyal+Textiles/@28.6579529,77.2258486,17z/data=!3m1!4b1!4m6!3m5!1s0x390cfd08dbc451fd:0x30a05a53dec40cea!8m2!3d28.6579529!4d77.2258486!16s%2Fg%2F11yrty8m0m",
   "mapEmbed": "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3282.242785111787!2d77.2258486!3d28.657952899999998!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x390cfd08dbc451fd%3A0x30a05a53dec40cea!2sGoyal%20Textiles!5e1!3m2!1sen!2sin!4v1796122574330!5m2!1sen!2sin",
   "heroImage": null,
-  "storyImage": null,
+  "storyImage": {
+    "url": "/images/our-story.webp",
+    "alt": "Illustration of two people examining fabric in a textile shop"
+  },
   "headerLogo": "/images/logo-header.svg",
   "footerLogo": "/images/logo-stacked.svg",
   "siteUrl": "",

@@ -238,6 +238,7 @@ main:focus { outline: 0; }
 .photo--product { aspect-ratio: 1.21; }
 .photo--detail { aspect-ratio: 1.13; }
 .photo--story { aspect-ratio: 1.37; }
+.photo--story.has-photo { aspect-ratio: 4 / 3; }
 .photo--search { aspect-ratio: 1; }
 .photo--search .photo-placeholder { padding: 0; }
 .photo--search .photo-placeholder > span:last-child { display: none; }
@@ -309,7 +310,6 @@ main:focus { outline: 0; }
 .footer-grid h2 { font-size: 1rem; margin-bottom: .45rem; }
 .footer-grid > div:not(:first-child) > a { display: flex; align-items: center; width: fit-content; gap: .38rem; margin-top: .3rem; overflow-wrap: anywhere; }
 .footer-grid > div:not(:first-child) > a:hover { text-decoration: underline; }
-.footer-bottom { padding-block: .9rem; padding-right: max(var(--gutter), 5rem); border-top: 1px solid var(--line); font-size: .83rem; }
 
 .whatsapp-shortcut {
   position: fixed;
