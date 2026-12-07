@@ -6,7 +6,7 @@ import {
   festivalProducts, getCatalogueResults, pageMetadata, products, readCatalogueSelection, store,
 } from './catalogue.js'
 import {
-  Clock3, Gift, Image as ImageIcon, Layers3, MapPin, Menu, MessageCircle,
+  ChevronLeft, ChevronRight, Clock3, Gift, Image as ImageIcon, Layers3, MapPin, Menu, MessageCircle,
   Phone, Search, Mail, X,
 } from 'lucide-react'
 import '@fontsource/cormorant-garamond/latin-500.css'
@@ -36,6 +36,7 @@ const tones = {
 const rupees = new Intl.NumberFormat('en-IN', {
   style: 'currency', currency: 'INR', minimumFractionDigits: 0, maximumFractionDigits: 2,
 })
+const percentage = new Intl.NumberFormat('en-IN', { style: 'percent', maximumFractionDigits: 1 })
 
 function displayPhone(phone) {
   return phone.replace(/^(\+91)(\d{5})(\d{5})$/, '$1 $2 $3')
@@ -142,7 +143,7 @@ function Header({ store, page }) {
   return (
     <>
       <a className="skip-link" href="#main-content">Skip to content</a>
-      <div className="announcement">{store.locality && <>{store.locality} <span aria-hidden="true">·</span> </>}Wholesale fabrics for around 30 years</div>
+      <div className="announcement">{store.locality && <>{store.locality} <span aria-hidden="true">·</span> </>}Wholesale fabric shop since {store.history.shopOpened}</div>
       <header className="site-header">
         <div className="container header-inner">
           <Brand store={store} />
@@ -211,12 +212,12 @@ function WhatsAppShortcut({ store }) {
   )
 }
 
-function Photo({ photo, tone = 'ink', variant = '', eager = false, decorative = false }) {
+function Photo({ photo, tone = 'ink', variant = '', eager = false, decorative = false, onSettled }) {
   return (
     <div className={`photo photo--${tone} ${variant ? `photo--${variant}` : ''} ${photo ? 'has-photo' : 'is-placeholder'}`}>
       {photo ? (
         <img src={photo.url} alt={decorative ? '' : photo.alt} loading={eager ? 'eager' : 'lazy'}
-            fetchpriority={eager ? 'high' : 'auto'} decoding="async" />
+            fetchpriority={eager ? 'high' : 'auto'} decoding={onSettled ? 'sync' : 'async'} onLoad={onSettled} onError={onSettled} />
       ) : (
         <div className="photo-placeholder" aria-hidden={decorative || undefined}>
           <span className="placeholder-icon"><ImageIcon size={22} strokeWidth={1.25} /></span>
@@ -284,13 +285,24 @@ function ProductPricing({ pricing, compact = false }) {
 
   const { wholesale, retailMrp } = pricing
   const difference = retailMrp - wholesale
+  const discount = retailMrp > 0 ? difference / retailMrp : 0
   return (
     <div className={`product-pricing${compact ? ' product-pricing--compact' : ''}`}>
-      <div className="product-price-amounts">
-        <span className="wholesale-price"><strong>{rupees.format(wholesale)}</strong> wholesale</span>
-        {retailMrp != null && <span className="retail-price">Retail MRP <span>{rupees.format(retailMrp)}</span></span>}
-      </div>
-      {!compact && difference > 0 && <span className="price-difference">{rupees.format(difference)} below retail MRP</span>}
+      <dl className="product-price-amounts">
+        <div>
+          <dt>Wholesale price</dt>
+          <dd className="wholesale-price">{rupees.format(wholesale)}</dd>
+        </div>
+        {retailMrp != null && (
+          <div>
+            <dt>Retail MRP</dt>
+            <dd className="retail-price"><span className="retail-price-amount">{rupees.format(retailMrp)}</span></dd>
+          </div>
+        )}
+      </dl>
+      {!compact && discount > 0 && (
+        <span className="price-difference">{percentage.format(discount)} below retail MRP · {rupees.format(difference)} less</span>
+      )}
     </div>
   )
 }
@@ -298,7 +310,7 @@ function ProductPricing({ pricing, compact = false }) {
 function ProductCard({ product }) {
   return (
     <a className="product-card" href={product.url}>
-      <div className="product-card-image">
+      <div className={`product-card-image${product.image ? ' product-card-image--framed' : ''}`}>
         <Photo photo={product.image} tone={tones[product.categorySlug] || 'slate'} variant="product" decorative />
         {product.sample && <span className="sample-label">Sample</span>}
       </div>
@@ -356,6 +368,8 @@ function FestivalInvitation() {
 }
 
 function Home({ store, categories, featured }) {
+  const { familyTradeSince, firstMarket, shopOpened } = store.history
+
   return (
     <>
       <section className="hero" aria-labelledby="hero-title">
@@ -389,8 +403,8 @@ function Home({ store, categories, featured }) {
         <Photo photo={store.storyImage} tone="slate" variant="story" decorative />
         <div className="story-preview-copy">
           <p className="eyebrow">Our story</p>
-          <h2 id="story-preview-heading">Around 30 years behind the fabric counter</h2>
-          <p>Our family has spent decades helping customers choose fabrics by feel, drape and the way they’ll be worn. You can still browse the range in person and talk through the options with us.</p>
+          <h2 id="story-preview-heading">A family trade since {familyTradeSince}</h2>
+          <p>Our family’s fabric business began in {firstMarket}. In {shopOpened}, {store.owner} and his brother opened {store.name} in {store.locality}.</p>
           <a className="text-link" href="/our-story/">Get to know the shop</a>
         </div>
       </section>
@@ -527,8 +541,81 @@ function Catalogue({ catalogueTitle, category, summary, tabs, path, materials, i
   )
 }
 
+function ProductGallery({ images, note, tone }) {
+  const [selection, setSelection] = useState({ active: 0, visible: 0, previous: null })
+  const { active, visible, previous } = selection
+  const hasPhotos = images.length > 0
+  const hasNavigation = images.length > 1
+  const slideIndices = [previous, visible, active === visible ? null : active].filter((index) => index !== null)
+
+  function selectPhoto(index) {
+    setSelection((current) => {
+      if (index === current.active) return current
+      if (index === current.previous) return { active: index, visible: index, previous: current.visible }
+      return { ...current, active: index, previous: null }
+    })
+  }
+
+  function showPhoto(index) {
+    // Keep the current photo in place until the next image is ready to show.
+    setSelection((current) => (
+      index === current.active && index !== current.visible
+        ? { active: index, visible: index, previous: current.visible }
+        : current
+    ))
+  }
+
+  function stepPhoto(direction) {
+    selectPhoto((active + direction + images.length) % images.length)
+  }
+
+  function handleGalleryKey(event) {
+    if (!hasNavigation || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
+    event.preventDefault()
+    stepPhoto(event.key === 'ArrowLeft' ? -1 : 1)
+  }
+
+  return (
+    <div className="gallery" role="group" aria-label="Product photos" onKeyDown={handleGalleryKey}>
+      <div className={`gallery-stage${hasPhotos ? ' gallery-stage--framed' : ''}`}>
+        <div className="gallery-slides">
+          {hasPhotos ? slideIndices.map((index) => (
+            <div key={index} className="gallery-slide"
+              data-slide={index === visible ? 'visible' : index === previous ? 'previous' : 'pending'}
+              aria-hidden={index !== visible || undefined}>
+              <Photo photo={images[index]} tone={tone} variant="detail" eager onSettled={() => showPhoto(index)} />
+            </div>
+          )) : <Photo tone={tone} variant="detail" />}
+        </div>
+        {hasNavigation && (
+          <>
+            <button type="button" className="gallery-arrow gallery-arrow--previous" aria-label="Previous photo" onClick={() => stepPhoto(-1)}>
+              <ChevronLeft size={22} aria-hidden="true" />
+            </button>
+            <button type="button" className="gallery-arrow gallery-arrow--next" aria-label="Next photo" onClick={() => stepPhoto(1)}>
+              <ChevronRight size={22} aria-hidden="true" />
+            </button>
+            <span className="visually-hidden" role="status">Photo {visible + 1} of {images.length}</span>
+          </>
+        )}
+      </div>
+      {note && <p className="gallery-note">{note}</p>}
+      {hasNavigation && (
+        <div className="thumbnails" role="group" aria-label="Choose a photo">
+          {images.map((photo, index) => (
+            <button type="button" key={photo.url} aria-label={`Show photo ${index + 1}${photo.alt ? `, ${photo.alt}` : ''}`}
+              aria-pressed={active === index} onClick={() => selectPhoto(index)}>
+              <Photo photo={photo} decorative />
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
 function FabricDetail({ store, product, related }) {
-  const [activePhoto, setActivePhoto] = useState(0)
   const [colour, setColour] = useState('')
   const specs = Object.entries(product.specs)
   const callForDetails = !product.sample && product.phoneEnquiry && store.phone
@@ -539,18 +626,7 @@ function FabricDetail({ store, product, related }) {
       <div className="container product-page">
         <Breadcrumb><a href="/catalogue/">Catalogue</a><span aria-hidden="true">/</span><a href={product.categoryUrl}>{product.category}</a><span aria-hidden="true">/</span><span aria-current="page">{product.name}</span></Breadcrumb>
         <div className="product-layout">
-          <div className="gallery">
-            <Photo key={activePhoto} photo={product.images[activePhoto]} tone={tones[product.categorySlug] || 'slate'} variant="detail" eager />
-            {product.imageNote && <p className="gallery-note">{product.imageNote}</p>}
-            {product.images.length > 1 && <div className="thumbnails" aria-label="Fabric photos">
-              {product.images.map((photo, index) => (
-                <button type="button" key={photo.url} aria-label={`Show photo ${index + 1}${photo.alt ? `, ${photo.alt}` : ''}`}
-                  aria-pressed={activePhoto === index} onClick={() => setActivePhoto(index)}>
-                  <Photo photo={photo} decorative />
-                </button>
-              ))}
-            </div>}
-          </div>
+          <ProductGallery key={product.slug} images={product.images} note={product.imageNote} tone={tones[product.categorySlug] || 'slate'} />
           <div className="product-details">
             <p className="eyebrow">{product.category}</p>
             <h1>{product.name}</h1>
@@ -614,25 +690,59 @@ function FabricDetail({ store, product, related }) {
 }
 
 function Story({ store }) {
+  const { familyTradeSince, firstMarket, shopOpened } = store.history
+
   return (
     <>
       <section className="page-intro">
         <div className="container">
           <Breadcrumb><span aria-current="page">Our story</span></Breadcrumb>
           <h1>Our story</h1>
-          <p>A family-run fabric shop with around 30 years in the trade.</p>
+          <p>From {firstMarket} to our shop in {store.locality}, in {store.owner}’s words.</p>
         </div>
       </section>
-      <section className="section container story-preview" aria-labelledby="story-heading" data-reveal>
-        <Photo photo={store.storyImage} tone="slate" variant="story" />
-        <div className="story-preview-copy">
-          <p className="eyebrow">{store.name}</p>
-          <h2 id="story-heading">Three decades of choosing cloth</h2>
-          <p>{store.name}{store.owner ? `, run by ${store.owner},` : ''} is a family fabric shop{store.locality ? ` in ${store.locality}` : ''}. Our family has spent around 30 years in the trade. We carry fabrics for suits, pants, shirts and kurta pajama, plus gifting boxes.</p>
-          <p>In the shop, you can feel the weave, compare shades side by side and see how the fabric falls. Tell us what you’re making and we can help you work through the options.</p>
-          <a className="text-link" href="/catalogue/">Explore the catalogue</a>
+      <article className="container story-article" aria-labelledby="story-heading">
+        <section className="story-preview story-opening" data-reveal>
+          <Photo photo={store.storyImage} tone="slate" variant="story" />
+          <div className="story-preview-copy">
+            <p className="eyebrow">{store.name}</p>
+            <h2 id="story-heading">The fabric trade is in our blood</h2>
+            <p>My father started his fabric business in {firstMarket} in {familyTradeSince}. He built it one customer at a time, and he taught us that good cloth is something you have to see and touch to trust.</p>
+            <p>I grew up around that work. Long before I stood behind a counter myself, I was learning how a good fabric feels in the hand, how it hangs, and how the right shade can change the way a person looks in a suit. Some of it I was taught. Most of it I learned by watching.</p>
+            <p>In {shopOpened}, my brother and I opened {store.name} in {store.locality}, one of the oldest and busiest markets in Delhi. It was a big step for us. We wanted to carry on what our father began, in a shop of our own, and we wanted to do it the right way.</p>
+            <p>Today I run the shop. I am proud to carry on the work my father began. I try to run it the way he did: with honest advice, fair rates and time for every customer.</p>
+          </div>
+        </section>
+        <div className="story-chapters">
+          <section className="story-chapter" aria-labelledby="story-sixty-years" data-reveal>
+            <h2 id="story-sixty-years">More than sixty years, one simple idea</h2>
+            <p>A lot has changed since {familyTradeSince}. The market is busier. Tastes have changed, and so have the clothes people wear. But the idea at the heart of our work is the same. Fabric is something you choose with your hands and your eyes, and it is best chosen with someone who knows it well.</p>
+            <p>That is why we have never tried to be complicated. We do a few things, and we try to do them well.</p>
+          </section>
+          <section className="story-chapter" aria-labelledby="story-what-we-do" data-reveal>
+            <h2 id="story-what-we-do">What we do</h2>
+            <p>At the shop, we carry fabric for suits, shirts, pants and kurta pajama. Some people come to us for a single suit length for a wedding. Some come for shirt fabric for the whole year. Some come for kurta pajama before a festival. We are happy to help with all of it.</p>
+            <p>We also make fabric gift boxes. They are a neat and thoughtful way to give cloth to someone you care about, whether it is for a wedding, a festival or a special day.</p>
+            <p>If you are looking for wholesale rates, I am happy to talk you through what we have. Buying in bulk is a big decision, so I like to sit down with you, hear what you need and show you the options before you decide anything.</p>
+          </section>
+          <section className="story-chapter" aria-labelledby="story-choosing-fabric" data-reveal>
+            <h2 id="story-choosing-fabric">Tell me what you are having stitched</h2>
+            <p>When you come in, tell me what you are having stitched. A suit for a wedding? Shirts for the office? Kurta pajama for Diwali? Once I know what you have in mind, I can bring out the fabrics that suit it.</p>
+            <p>We put a few shades side by side. You feel the weave. You see how each fabric falls. A photo can only show so much, and a screen can never show the true colour or the true feel of cloth. This is the part that helps you choose well.</p>
+            <p>There is no hurry. Take your time, look at a few more, and ask me anything. A good choice is worth a few extra minutes.</p>
+          </section>
+          <section className="story-chapter" aria-labelledby="story-carrying-forward" data-reveal>
+            <h2 id="story-carrying-forward">Carrying it forward</h2>
+            <p>I think often about how this work began. One man, one market, and a belief that people deserve honest cloth and honest advice. That belief is still what we stand on today.</p>
+            <p>Whether you have been buying from us for years or you are walking in for the first time, you are welcome here. Come in, sit down and let us find the right fabric together.</p>
+            <p>Helping someone make that choice is still my favourite part of being behind the counter.</p>
+          </section>
+          <footer className="story-signoff">
+            <p><strong>{store.owner}</strong></p>
+            <a className="text-link" href="/catalogue/">Explore the catalogue</a>
+          </footer>
         </div>
-      </section>
+      </article>
       <VisitInvitation store={store} />
     </>
   )

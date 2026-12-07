@@ -3,6 +3,11 @@
   "tagline": "Wholesale Fabric Merchants",
   "owner": "Nitin Kumar",
   "locality": "Chandni Chowk",
+  "history": {
+    "familyTradeSince": 1964,
+    "firstMarket": "Manohar Market",
+    "shopOpened": 1997
+  },
   "address": "556, Bagh Deewar, Mahajani Kucha, Katra Neel, Chandni Chowk, Old Delhi, Delhi, 110006",
   "hours": [],
   "phone": "+919810777391",

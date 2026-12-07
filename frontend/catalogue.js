@@ -119,7 +119,7 @@ const pageDetails = new Map([
   ['/catalogue/', ['The Fabric Catalogue', 'Browse fabrics for suits, pants, shirts and kurta pajama, plus gifting boxes.']],
   ['/festivals/', ['Festival Collection',
     `Explore festive fabrics and gifting boxes from ${store.name}. Ask about colours, availability and bulk orders.`]],
-  ['/our-story/', ['Our Story', `Meet ${store.name}, a family-run fabric shop serving customers for around 30 years.`]],
+  ['/our-story/', ['Our Story', `Our family entered the fabric trade in ${store.history.familyTradeSince}. ${store.owner} tells how he and his brother opened ${store.name} in ${store.history.shopOpened}.`]],
   ['/visit/', ['Visit the Shop', `Find the location, opening hours and contact details for ${store.name} and browse fabrics in person.`]],
   ['/privacy-and-terms/', ['Privacy & Terms', `Read how ${store.name} handles catalogue enquiries and how Google Maps and WhatsApp are used.`]],
   ...categories.map((category) => [category.url, [category.name, category.description, category.image]]),
