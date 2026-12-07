@@ -268,12 +268,14 @@
     "description": "A boxed set of Vimal fabric for tailoring a shirt and pants.",
     "brand": "Vimal",
     "shirtLength": "2.25 m",
+    "shirtWidth": "90 cm",
     "pantLength": "1.2 m",
+    "pantWidth": "150 cm",
     "colourDescription": "Assorted colour combinations, mainly plain fabrics in soft, light shades.",
     "imageNote": "Images are for illustration only. Actual shirt and pant fabric colours may vary.",
     "pricing": {
       "wholesale": 450,
-      "retailMrp": 1069
+      "retailMrp": 1089
     },
     "phoneEnquiry": true,
     "colours": [],
