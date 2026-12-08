@@ -1,11 +1,13 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
+import { Outlet, useLocation, useNavigate, useNavigationType } from 'react-router-dom'
 import { ViteReactSSG } from 'vite-react-ssg'
 import {
   cataloguePage, catalogueUrl, categories, emptyFilters, featuredProducts, festivalCategories,
   festivalProducts, getCatalogueResults, products, readCatalogueSelection, store,
 } from './catalogue.js'
 import { SiteSearch } from './search.jsx'
+import { SiteLink } from './link.jsx'
 import { FabricNote } from './fabric-note.jsx'
 import {
   ArrowRight, ChevronLeft, ChevronRight, Clock3, Gift, Image as ImageIcon, Layers3, MapPin, Menu, MessageCircle,
@@ -25,6 +27,11 @@ import '@fontsource/manrope/latin-ext-600.css'
 import '@fontsource/manrope/latin-ext-700.css'
 import '@fontsource/manrope/latin-ext-800.css'
 import './styles.css'
+
+const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
+
+// Set once the first (server-rendered) page has hydrated. Pages mounted after that can read the URL immediately.
+const shell = { hydrated: false }
 
 const navLinks = [
   { href: '/', label: 'Home', page: 'home' },
@@ -63,15 +70,16 @@ function currentPage(page, target) {
 
 function Brand({ store, stacked = false }) {
   return (
-    <a className="brand" href="/" aria-label={`${store.name} home`}>
+    <SiteLink className="brand" href="/" aria-label={`${store.name} home`}>
       {stacked
         ? <img className="brand-logo brand-logo--stacked" src={store.footerLogo} alt="" width={193} height={185} loading="lazy" />
         : <img className="brand-logo" src={store.headerLogo} alt="" width={358} height={109} />}
-    </a>
+    </SiteLink>
   )
 }
 
-function Header({ store, page }) {
+function Header({ store, page, pathname }) {
+  const navigate = useNavigate()
   const [search, setSearch] = useState({ open: false, session: 0, initialQuery: '' })
   const searchOpen = search.open
   const searchButton = useRef(null)
@@ -86,6 +94,12 @@ function Header({ store, page }) {
     window.addEventListener('scroll', update, { passive: true })
     return () => window.removeEventListener('scroll', update)
   }, [])
+
+  // The header stays mounted across pages, so close the menu and search when the page changes.
+  useEffect(() => {
+    if (mobileMenu.current) mobileMenu.current.open = false
+    setSearch((current) => (current.open ? { ...current, open: false } : current))
+  }, [pathname])
 
   // React 18 cannot render a boolean `inert`, so the header row is made inert (unreachable while the
   // search covers it) through the DOM property instead.
@@ -110,16 +124,15 @@ function Header({ store, page }) {
     searchInput.current?.select()
   }
 
-  // Shows every match for a search in the catalogue. Already on the catalogue page, it just updates the list.
+  // Shows every match for a search in the catalogue.
   function showResults(term) {
-    const url = catalogueUrl('/catalogue/', { ...emptyFilters, q: term })
-    if (page === 'catalogue' && window.location.pathname.replace(/\/$/, '') === '/catalogue') {
-      window.history.pushState(window.history.state, '', url)
-      window.dispatchEvent(new PopStateEvent('popstate', { state: window.history.state }))
-      closeSearch()
-      return
-    }
-    window.location.assign(url)
+    navigate(catalogueUrl('/catalogue/', { ...emptyFilters, q: term }))
+    closeSearch()
+  }
+
+  function goTo(url) {
+    navigate(url)
+    closeSearch(false)
   }
 
   // "/" or Ctrl/Cmd + K opens the search from anywhere on the site.
@@ -139,14 +152,14 @@ function Header({ store, page }) {
 
   return (
     <>
-      <a className="skip-link" href="#main-content">Skip to content</a>
+      <SiteLink className="skip-link" href="#main-content">Skip to content</SiteLink>
       <div className="announcement">{store.locality && <>{store.locality} <span aria-hidden="true">·</span> </>}Wholesale fabric shop since {store.history.shopOpened}</div>
       <header className={`site-header${searchOpen ? ' site-header--searching' : ''}`} data-scrolled={scrolled}>
         <div className="container header-inner" ref={headerRow}>
           <Brand store={store} />
           <nav className="desktop-nav" aria-label="Main navigation">
             {navLinks.map((link) => (
-              <a key={link.href} href={link.href} aria-current={currentPage(page, link.page)}>{link.label}</a>
+              <SiteLink key={link.href} href={link.href} aria-current={currentPage(page, link.page)}>{link.label}</SiteLink>
             ))}
           </nav>
           <div className="header-actions">
@@ -154,7 +167,7 @@ function Header({ store, page }) {
               aria-label="Search the catalogue" aria-keyshortcuts="/" aria-expanded={searchOpen} onClick={openSearch}>
               <Search size={21} strokeWidth={1.6} aria-hidden="true" />
             </button>
-            <a className="button button-small header-visit" href="/visit/" aria-current={currentPage(page, 'visit')}><MapPin size={15} /> Visit the shop</a>
+            <SiteLink className="button button-small header-visit" href="/visit/" aria-current={currentPage(page, 'visit')}><MapPin size={15} /> Visit the shop</SiteLink>
             <details className="mobile-menu" ref={mobileMenu}
               onToggle={(event) => {
                 if (event.currentTarget.open) {
@@ -176,14 +189,14 @@ function Header({ store, page }) {
               </summary>
               <nav aria-label="Main navigation">
                 {[...navLinks, { href: '/visit/', label: 'Visit the shop', page: 'visit' }].map((link) => (
-                  <a key={link.href} href={link.href} aria-current={currentPage(page, link.page)}>{link.label}</a>
+                  <SiteLink key={link.href} href={link.href} aria-current={currentPage(page, link.page)}>{link.label}</SiteLink>
                 ))}
               </nav>
             </details>
           </div>
         </div>
         <SiteSearch key={search.session} open={searchOpen} initialQuery={search.initialQuery} inputRef={searchInput}
-          onClose={closeSearch} onSearch={showResults} />
+          onClose={closeSearch} onSearch={showResults} onNavigate={goTo} />
       </header>
     </>
   )
@@ -192,17 +205,17 @@ function Header({ store, page }) {
 function WhatsApp({ store, message, children = 'Ask on WhatsApp', className = 'button' }) {
   if (!store.whatsapp) return null
   const href = `https://wa.me/${store.whatsapp}?text=${encodeURIComponent(message)}`
-  return <a className={className} href={href} target="_blank" rel="noopener noreferrer"><MessageCircle size={18} />{children}</a>
+  return <SiteLink className={className} href={href} target="_blank" rel="noopener noreferrer"><MessageCircle size={18} />{children}</SiteLink>
 }
 
 function WhatsAppShortcut({ store }) {
   if (!store.whatsapp) return null
   return (
-    <a className="whatsapp-shortcut" href={`https://wa.me/${store.whatsapp}`} target="_blank"
+    <SiteLink className="whatsapp-shortcut" href={`https://wa.me/${store.whatsapp}`} target="_blank"
       rel="noopener noreferrer" aria-label={`Chat with ${store.name} on WhatsApp`} title="Chat on WhatsApp">
       <MessageCircle size={30} strokeWidth={1.65} aria-hidden="true" />
       <Phone className="whatsapp-handset" size={13} strokeWidth={1.9} aria-hidden="true" />
-    </a>
+    </SiteLink>
   )
 }
 
@@ -242,19 +255,19 @@ function Footer({ store }) {
         <div><Brand store={store} stacked /><p>Wholesale fabrics and gifting boxes{store.locality ? ` in ${store.locality}` : ''}.</p></div>
         <div>
           <h2>Explore</h2>
-          <a href="/catalogue/">Fabric catalogue</a>
-          <a href="/festivals/">Festival collection</a>
-          <a href="/our-story/">Our story</a>
-          <a href="/visit/">Visit the shop</a>
-          <a href="/privacy-and-terms/">Privacy &amp; terms</a>
+          <SiteLink href="/catalogue/">Fabric catalogue</SiteLink>
+          <SiteLink href="/festivals/">Festival collection</SiteLink>
+          <SiteLink href="/our-story/">Our story</SiteLink>
+          <SiteLink href="/visit/">Visit the shop</SiteLink>
+          <SiteLink href="/privacy-and-terms/">Privacy &amp; terms</SiteLink>
         </div>
         <div>
           <h2>Get in touch</h2>
           {(store.address || store.locality) && <address>{store.address || store.locality}</address>}
-          {store.phone && <a href={`tel:${store.phone}`}>{displayPhone(store.phone)}</a>}
-          {store.email && <a href={`mailto:${store.email}`}>{store.email}</a>}
+          {store.phone && <SiteLink href={`tel:${store.phone}`}>{displayPhone(store.phone)}</SiteLink>}
+          {store.email && <SiteLink href={`mailto:${store.email}`}>{store.email}</SiteLink>}
           <WhatsApp store={store} className="footer-whatsapp" message={`Hello ${store.name}, I’d like to ask about your fabrics.`} />
-          {!store.address && !store.phone && !store.email && !store.whatsapp && <a href="/visit/">Store information</a>}
+          {!store.address && !store.phone && !store.email && !store.whatsapp && <SiteLink href="/visit/">Store information</SiteLink>}
         </div>
       </div>
     </footer>
@@ -270,17 +283,17 @@ function Collections({ categories, title = 'Explore the catalogue' }) {
           <p className="eyebrow">The collections</p>
           <h2 id="collections-heading">{title}</h2>
         </div>
-        <a className="text-link" href="/catalogue/">View the full catalogue</a>
+        <SiteLink className="text-link" href="/catalogue/">View the full catalogue</SiteLink>
       </div>
       <div className="collection-grid">
         {categories.map((category) => (
-          <a className="collection-card" href={category.url} key={category.slug}>
+          <SiteLink className="collection-card" href={category.url} key={category.slug}>
             <Photo photo={category.image} tone={tones[category.slug] || 'slate'} variant="collection" decorative />
             <div className="collection-content">
               <h3>{category.name}</h3>
               <p>{category.description}</p>
             </div>
-          </a>
+          </SiteLink>
         ))}
       </div>
     </section>
@@ -338,7 +351,7 @@ function ProductPricing({ pricing, compact = false }) {
 
 function ProductCard({ product }) {
   return (
-    <a className="product-card" href={product.url}>
+    <SiteLink className="product-card" href={product.url}>
       <div className={`product-card-image${product.image ? ' product-card-image--framed' : ''}`}>
         <Photo photo={product.image} tone={tones[product.categorySlug] || 'slate'} variant="product" decorative />
         {product.sample && <span className="sample-label">Sample</span>}
@@ -354,7 +367,7 @@ function ProductCard({ product }) {
         )}
         <ProductPricing pricing={product.pricing} compact />
       </div>
-    </a>
+    </SiteLink>
   )
 }
 
@@ -372,7 +385,7 @@ function VisitInvitation({ store }) {
           <p>See the colours in daylight, compare textures and find the right fabric at the shop.</p>
         </div>
         <div className="button-row">
-          <a className="button button-light" href="/visit/"><MapPin size={17} /> Plan your visit</a>
+          <SiteLink className="button button-light" href="/visit/"><MapPin size={17} /> Plan your visit</SiteLink>
           <WhatsApp store={store} className="button button-light-outline" message={`Hello ${store.name}, I’d like to ask about visiting the shop.`} />
         </div>
       </div>
@@ -388,7 +401,7 @@ function FestivalInvitation() {
           <p className="eyebrow">Festival collection</p>
           <h2 id="festival-invitation-heading">Dress for the occasion.</h2>
           <p>Explore fabrics for festive outfits and gifting boxes for the people you’re celebrating with.</p>
-          <a className="button button-light" href="/festivals/">Explore the festival collection</a>
+          <SiteLink className="button button-light" href="/festivals/">Explore the festival collection</SiteLink>
         </div>
         <Gift className="festival-mark" size={110} strokeWidth={.65} aria-hidden="true" />
       </div>
@@ -484,8 +497,8 @@ function Home({ store, categories, featured }) {
             <h1 id="hero-title">A finer choice<br /><em>of fabric.</em></h1>
             <p className="hero-description">Discover fabrics for suits, pants, shirts and kurta pajama, plus gifting boxes, from our family-run shop{store.locality ? ` in ${store.locality}` : ''}.</p>
             <div className="button-row">
-              <a className="button" href="/catalogue/">Browse catalogue</a>
-              <a className="button button-outline" href="/visit/"><MapPin size={17} /> Plan your visit</a>
+              <SiteLink className="button" href="/catalogue/">Browse catalogue</SiteLink>
+              <SiteLink className="button button-outline" href="/visit/"><MapPin size={17} /> Plan your visit</SiteLink>
             </div>
           </div>
           <HeroSlideshow images={heroSlides} />
@@ -498,7 +511,7 @@ function Home({ store, categories, featured }) {
           <div className="container">
             <div className="section-head section-head--split">
               <h2 id="featured-heading">From the catalogue</h2>
-              <a className="text-link" href="/catalogue/">Browse all fabrics</a>
+              <SiteLink className="text-link" href="/catalogue/">Browse all fabrics</SiteLink>
             </div>
             <ProductGrid products={featured} />
           </div>
@@ -510,7 +523,7 @@ function Home({ store, categories, featured }) {
           <p className="eyebrow">Our story</p>
           <h2 id="story-preview-heading">A family trade since {familyTradeSince}</h2>
           <p>Our family’s fabric business began in {firstMarket}. In {shopOpened}, {store.owner} and his brother opened {store.name} in {store.locality}.</p>
-          <a className="text-link" href="/our-story/">Get to know the shop</a>
+          <SiteLink className="text-link" href="/our-story/">Get to know the shop</SiteLink>
         </div>
       </section>
       <VisitInvitation store={store} />
@@ -519,24 +532,23 @@ function Home({ store, categories, featured }) {
 }
 
 function Breadcrumb({ children }) {
-  return <nav className="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span>{children}</nav>
+  return <nav className="breadcrumb" aria-label="Breadcrumb"><SiteLink href="/">Home</SiteLink><span aria-hidden="true">/</span>{children}</nav>
 }
 
 function Catalogue({ catalogueTitle, category, summary, tabs, path, items }) {
-  const [selection, setSelection] = useState({ filters: emptyFilters, page: 1 })
+  const location = useLocation()
+  const navigate = useNavigate()
+  const [selection, setSelection] = useState(() => (
+    shell.hydrated ? readCatalogueSelection(location.search) : { filters: emptyFilters, page: 1 }
+  ))
   const resultsHeading = useRef(null)
   const tabList = useRef(null)
   const results = getCatalogueResults(items, selection.filters, selection.page, 12)
   const searchTerm = selection.filters.q.trim()
 
   useEffect(() => {
-    function restoreSelection() {
-      setSelection(readCatalogueSelection(window.location.search))
-    }
-    restoreSelection()
-    window.addEventListener('popstate', restoreSelection)
-    return () => window.removeEventListener('popstate', restoreSelection)
-  }, [])
+    setSelection(readCatalogueSelection(location.search))
+  }, [location.pathname, location.search])
 
   useEffect(() => {
     // On phones the category tabs scroll sideways; bring the current one into view.
@@ -550,8 +562,8 @@ function Catalogue({ catalogueTitle, category, summary, tabs, path, items }) {
   function choose(next) {
     setSelection(next)
     const url = catalogueUrl(path, next.filters, next.page)
-    if (url !== window.location.pathname + window.location.search) {
-      window.history.replaceState(window.history.state, '', url)
+    if (url !== location.pathname + location.search) {
+      navigate(url, { replace: true, preventScrollReset: true })
     }
   }
 
@@ -571,7 +583,7 @@ function Catalogue({ catalogueTitle, category, summary, tabs, path, items }) {
     <>
       <section className="page-intro">
         <div className="container">
-          <Breadcrumb>{category ? <><a href="/catalogue/">Catalogue</a><span aria-hidden="true">/</span><span aria-current="page">{category.name}</span></> : <span aria-current="page">Catalogue</span>}</Breadcrumb>
+          <Breadcrumb>{category ? <><SiteLink href="/catalogue/">Catalogue</SiteLink><span aria-hidden="true">/</span><span aria-current="page">{category.name}</span></> : <span aria-current="page">Catalogue</span>}</Breadcrumb>
           <h1>{catalogueTitle}</h1>
           <p>{summary}</p>
           {category?.boxContentsNote && <p><FabricNote text={category.boxContentsNote} /></p>}
@@ -580,8 +592,8 @@ function Catalogue({ catalogueTitle, category, summary, tabs, path, items }) {
       <section className="container catalogue-body" aria-labelledby="results-heading">
         <nav className="category-tabs" aria-label="Fabric categories" ref={tabList}>
           {tabs.map((tab) => (
-            <a key={tab.name} href={catalogueUrl(tab.url, selection.filters)}
-              aria-current={tab.selected ? 'page' : undefined}>{tab.name}</a>
+            <SiteLink key={tab.name} href={catalogueUrl(tab.url, selection.filters)}
+              aria-current={tab.selected ? 'page' : undefined}>{tab.name}</SiteLink>
           ))}
         </nav>
         <div className="results-heading">
@@ -601,19 +613,19 @@ function Catalogue({ catalogueTitle, category, summary, tabs, path, items }) {
             <p>{searchTerm ? 'Check the spelling, or try a shorter word such as a colour or material.' : 'Visit the shop to explore fabrics in person.'}</p>
             {searchTerm
               ? <button className="button button-outline" type="button" onClick={clearSearch}>Clear search</button>
-              : <a className="button button-outline" href="/visit/">Visit the shop</a>}
+              : <SiteLink className="button button-outline" href="/visit/">Visit the shop</SiteLink>}
           </div>
         )}
         {results.pageCount > 1 && (
           <nav className="pagination" aria-label="Catalogue pages">
             {results.currentPage > 1 && (
-              <a className="button button-outline" href={catalogueUrl(path, selection.filters, results.currentPage - 1)}
-                onClick={(event) => changePage(event, results.currentPage - 1)}>Previous</a>
+              <SiteLink className="button button-outline" href={catalogueUrl(path, selection.filters, results.currentPage - 1)}
+                onClick={(event) => changePage(event, results.currentPage - 1)}>Previous</SiteLink>
             )}
             <span>Page {results.currentPage} of {results.pageCount}</span>
             {results.currentPage < results.pageCount && (
-              <a className="button button-outline" href={catalogueUrl(path, selection.filters, results.currentPage + 1)}
-                onClick={(event) => changePage(event, results.currentPage + 1)}>Next</a>
+              <SiteLink className="button button-outline" href={catalogueUrl(path, selection.filters, results.currentPage + 1)}
+                onClick={(event) => changePage(event, results.currentPage + 1)}>Next</SiteLink>
             )}
           </nav>
         )}
@@ -768,7 +780,7 @@ function FabricDetail({ store, product, related }) {
   return (
     <>
       <div className="container product-page">
-        <Breadcrumb><a href="/catalogue/">Catalogue</a><span aria-hidden="true">/</span><a href={product.categoryUrl}>{product.category}</a><span aria-hidden="true">/</span><span aria-current="page">{product.name}</span></Breadcrumb>
+        <Breadcrumb><SiteLink href="/catalogue/">Catalogue</SiteLink><span aria-hidden="true">/</span><SiteLink href={product.categoryUrl}>{product.category}</SiteLink><span aria-hidden="true">/</span><span aria-current="page">{product.name}</span></Breadcrumb>
         <div className="product-layout">
           <ProductGallery key={product.slug} images={product.images} note={product.imageNote} tone={tones[product.categorySlug] || 'slate'} />
           <div className="product-details">
@@ -818,9 +830,9 @@ function FabricDetail({ store, product, related }) {
               <p>{callForDetails ? 'Call to confirm current colour combinations, stock and wholesale details.' :
                 product.sample ? 'This is an example of a catalogue listing.' : 'Ask about wholesale rates, current stock and bulk orders.'}</p>
               <div className="button-row">
-                {callForDetails && <a className="button" href={`tel:${store.phone}`}><Phone size={17} aria-hidden="true" /> Call for details</a>}
+                {callForDetails && <SiteLink className="button" href={`tel:${store.phone}`}><Phone size={17} aria-hidden="true" /> Call for details</SiteLink>}
                 {hasWhatsApp && <WhatsApp store={store} message={message} className={callForDetails ? 'button button-outline' : 'button'} />}
-                <a className={`button${callForDetails || hasWhatsApp ? ' button-outline' : ''}`} href="/visit/"><MapPin size={17} /> Visit the shop</a>
+                <SiteLink className={`button${callForDetails || hasWhatsApp ? ' button-outline' : ''}`} href="/visit/"><MapPin size={17} /> Visit the shop</SiteLink>
               </div>
               {!store.whatsapp && !product.sample && <p className="contact-note">WhatsApp enquiries will be available once the shop’s number is added.</p>}
             </div>
@@ -832,7 +844,7 @@ function FabricDetail({ store, product, related }) {
           <div className="container">
             <div className="section-head section-head--split">
               <h2 id="related-heading">More {product.category.toLowerCase()}</h2>
-              <a className="text-link" href={product.categoryUrl}>View collection</a>
+              <SiteLink className="text-link" href={product.categoryUrl}>View collection</SiteLink>
             </div>
             <ProductGrid products={related} />
           </div>
@@ -892,7 +904,7 @@ function Story({ store }) {
           </section>
           <footer className="story-signoff">
             <p><strong>{store.owner}</strong></p>
-            <a className="text-link" href="/catalogue/">Explore the catalogue</a>
+            <SiteLink className="text-link" href="/catalogue/">Explore the catalogue</SiteLink>
           </footer>
         </div>
       </article>
@@ -911,7 +923,7 @@ function Festival({ store, categories, products }) {
             <h1>Festival collection</h1>
             <p>Choose fabrics for festive outfits or explore gifting boxes for family and friends.</p>
             <div className="button-row">
-              <a className="button" href="/visit/"><MapPin size={17} /> Visit the shop</a>
+              <SiteLink className="button" href="/visit/"><MapPin size={17} /> Visit the shop</SiteLink>
               <WhatsApp store={store} className="button button-outline" message={`Hello ${store.name}, I’d like to ask about festive fabrics or gifting boxes.`} />
             </div>
           </div>
@@ -1008,13 +1020,13 @@ function Visit({ store }) {
             {store.hours.length ? <ul>{store.hours.map((line, index) => <li key={index}>{line}</li>)}</ul> : <p>Contact us to confirm opening hours.</p>}
           </ContactItem>
           <ContactItem icon={Phone} title="Phone">
-            {store.phone ? <a href={`tel:${store.phone}`}>{displayPhone(store.phone)}</a> : <p>Phone number coming soon.</p>}
+            {store.phone ? <SiteLink href={`tel:${store.phone}`}>{displayPhone(store.phone)}</SiteLink> : <p>Phone number coming soon.</p>}
           </ContactItem>
-          {store.email && <ContactItem icon={Mail} title="Email"><a href={`mailto:${store.email}`}>{store.email}</a></ContactItem>}
+          {store.email && <ContactItem icon={Mail} title="Email"><SiteLink href={`mailto:${store.email}`}>{store.email}</SiteLink></ContactItem>}
           <div className="button-row contact-buttons">
-            {store.mapUrl && <a className="button" href={store.mapUrl} target="_blank" rel="noopener noreferrer"><MapPin size={17} /> Open in Google Maps</a>}
+            {store.mapUrl && <SiteLink className="button" href={store.mapUrl} target="_blank" rel="noopener noreferrer"><MapPin size={17} /> Open in Google Maps</SiteLink>}
             <WhatsApp store={store} className="button button-outline" message={`Hello ${store.name}, I’d like to ask about visiting the shop or placing a bulk enquiry.`} />
-            {!store.mapUrl && !store.whatsapp && <a className="button button-outline" href="/catalogue/">Browse catalogue</a>}
+            {!store.mapUrl && !store.whatsapp && <SiteLink className="button button-outline" href="/catalogue/">Browse catalogue</SiteLink>}
           </div>
         </div>
         {store.mapEmbed && <ShopMap store={store} />}
@@ -1047,7 +1059,7 @@ function PrivacyAndTerms({ store }) {
             <h2>Phone and WhatsApp enquiries</h2>
             <p>When you contact us, we use your phone number and the details you share to respond to and follow up on your enquiry. WhatsApp handles messages according to its own privacy policy.</p>
             <p className="policy-links">
-              <a className="text-link" href="https://www.whatsapp.com/legal/privacy-policy">WhatsApp Privacy Policy</a>
+              <SiteLink className="text-link" href="https://www.whatsapp.com/legal/privacy-policy">WhatsApp Privacy Policy</SiteLink>
             </p>
           </section>
           {store.mapEmbed && (
@@ -1055,8 +1067,8 @@ function PrivacyAndTerms({ store }) {
               <h2>Google Maps</h2>
               <p>When the embedded map loads on the Visit the shop page, your browser connects to Google. Google may use cookies depending on your browser settings. Use of the map is subject to Google’s terms and privacy policy.</p>
               <p className="policy-links">
-                <a className="text-link" href="https://www.google.com/help/terms_maps/">Google Maps Terms</a>
-                <a className="text-link" href="https://policies.google.com/privacy">Google Privacy Policy</a>
+                <SiteLink className="text-link" href="https://www.google.com/help/terms_maps/">Google Maps Terms</SiteLink>
+                <SiteLink className="text-link" href="https://policies.google.com/privacy">Google Privacy Policy</SiteLink>
               </p>
             </section>
           )}
@@ -1064,8 +1076,8 @@ function PrivacyAndTerms({ store }) {
             <h2>Privacy questions</h2>
             <p>Contact the shop if you have a privacy question or want to ask us to correct or delete personal details you shared with us.</p>
             <p className="policy-links">
-              {store.phone && <a className="text-link" href={`tel:${store.phone}`}>Call {displayPhone(store.phone)}</a>}
-              <a className="text-link" href="/visit/">Shop contact details</a>
+              {store.phone && <SiteLink className="text-link" href={`tel:${store.phone}`}>Call {displayPhone(store.phone)}</SiteLink>}
+              <SiteLink className="text-link" href="/visit/">Shop contact details</SiteLink>
             </p>
           </section>
         </div>
@@ -1080,16 +1092,57 @@ function NotFound() {
       <p className="eyebrow">Page unavailable</p>
       <h1>We couldn’t find that page.</h1>
       <p>Browse the catalogue to find fabrics and collections.</p>
-      <a href="/catalogue/" className="button">Browse catalogue</a>
+      <SiteLink href="/catalogue/" className="button">Browse catalogue</SiteLink>
     </section>
   )
 }
 
 const pages = { home: Home, catalogue: Catalogue, product: FabricDetail, story: Story, festival: Festival, visit: Visit, privacyAndTerms: PrivacyAndTerms, notFound: NotFound }
 
-function App({ page, pathname, ...props }) {
-  const Page = pages[page]
+const normalizePath = (path) => (path.length > 1 ? path.replace(/\/$/, '') : path)
+const pageByPath = new Map()
+const pageForPath = (pathname) => pageByPath.get(normalizePath(pathname)) ?? 'notFound'
+
+function jumpTo(top) {
+  const root = document.documentElement
+  root.style.scrollBehavior = 'auto'
+  window.scrollTo(0, top)
+  root.style.scrollBehavior = ''
+}
+
+const scrollPositions = new Map()
+
+function Layout() {
+  const { pathname, key } = useLocation()
+  const navigationType = useNavigationType()
+  const page = pageForPath(pathname)
   const mainContent = useRef(null)
+  const mounted = useRef(false)
+  const locationKey = useRef(key)
+
+  useIsoLayoutEffect(() => {
+    shell.hydrated = true
+    if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual'
+    const remember = () => scrollPositions.set(locationKey.current, window.scrollY)
+    window.addEventListener('scroll', remember, { passive: true })
+    return () => window.removeEventListener('scroll', remember)
+  }, [])
+
+  useIsoLayoutEffect(() => {
+    locationKey.current = key
+  }, [key])
+
+  // Entrance animations belong to the first page load only; after that, pages swap in place without replaying them.
+  useIsoLayoutEffect(() => {
+    if (!mounted.current) {
+      mounted.current = true
+      return
+    }
+    document.documentElement.setAttribute('data-navigated', '')
+    jumpTo(navigationType === 'POP' ? (scrollPositions.get(key) ?? 0) : 0)
+    mainContent.current?.focus({ preventScroll: true })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname])
 
   useEffect(() => {
     if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined
@@ -1118,22 +1171,26 @@ function App({ page, pathname, ...props }) {
 
   return (
     <>
-      <Header page={page} store={store} />
-      <main id="main-content" ref={mainContent} tabIndex={-1}><Page store={store} {...props} /></main>
+      <Header page={page} pathname={pathname} store={store} />
+      <main id="main-content" ref={mainContent} tabIndex={-1}><Outlet /></main>
       <Footer store={store} />
       <WhatsAppShortcut store={store} />
     </>
   )
 }
 
-function pageRoute(pathname, page, props = {}) {
-  return {
-    path: pathname === '/' ? '/' : pathname.replace(/\/$/, ''),
-    element: <App page={page} pathname={pathname} {...props} />,
-  }
+function PageView({ page, ...props }) {
+  const Page = pages[page]
+  return <Page store={store} {...props} />
 }
 
-const routes = [
+function pageRoute(pathname, page, props = {}) {
+  pageByPath.set(normalizePath(pathname), page)
+  const element = <PageView key={pathname} page={page} {...props} />
+  return pathname === '/' ? { index: true, element } : { path: pathname.replace(/^\/|\/$/g, ''), element }
+}
+
+const pageRoutes = [
   pageRoute('/', 'home', { categories, featured: featuredProducts }),
   pageRoute('/catalogue/', 'catalogue', cataloguePage()),
   ...categories.map((category) => pageRoute(category.url, 'catalogue', cataloguePage(category))),
@@ -1148,5 +1205,7 @@ const routes = [
   pageRoute('/404/', 'notFound'),
   pageRoute('*', 'notFound'),
 ]
+
+const routes = [{ path: '/', element: <Layout />, children: pageRoutes }]
 
 export const createRoot = ViteReactSSG({ routes })

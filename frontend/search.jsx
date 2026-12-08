@@ -1,5 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { ArrowRight, ArrowUpRight, CornerDownLeft, Gift, Layers3, Search, SearchX, X } from 'lucide-react'
+import { SiteLink } from './link.jsx'
 import { catalogueUrl, categories, emptyFilters, popularSearches, suggestProducts } from './catalogue.js'
 
 const SUGGESTION_LIMIT = 5
@@ -62,15 +63,15 @@ function Swatches({ product }) {
   )
 }
 
-function CategoryChips() {
+function CategoryChips({ onNavigate }) {
   return (
     <ul className="hs-chips">
-      {categories.map((category) => <li key={category.slug}><a href={category.url}>{category.name}</a></li>)}
+      {categories.map((category) => <li key={category.slug}><SiteLink href={category.url} onClick={onNavigate}>{category.name}</SiteLink></li>)}
     </ul>
   )
 }
 
-export function SiteSearch({ open, initialQuery = '', inputRef, onClose, onSearch }) {
+export function SiteSearch({ open, initialQuery = '', inputRef, onClose, onSearch, onNavigate }) {
   const uid = useId()
   const listId = `${uid}-list`
   const optionId = (index) => `${uid}-option-${index}`
@@ -153,7 +154,7 @@ export function SiteSearch({ open, initialQuery = '', inputRef, onClose, onSearc
     }
     const chosen = suggestions[active]
     if (chosen) {
-      window.location.assign(chosen.url)
+      onNavigate(chosen.url)
       return
     }
     onSearch(term)
@@ -222,7 +223,7 @@ export function SiteSearch({ open, initialQuery = '', inputRef, onClose, onSearc
                 <ul className="hs-list" id={listId} role="listbox" aria-label="Product suggestions">
                   {suggestions.map((product, index) => (
                     <li role="presentation" key={product.slug}>
-                      <a className="hs-option" role="option" id={optionId(index)} href={product.url} tabIndex={-1}
+                      <SiteLink className="hs-option" role="option" id={optionId(index)} href={product.url} tabIndex={-1} onClick={() => onClose(false)}
                         aria-selected={active === index} onMouseMove={() => active !== index && setActive(index)}>
                         <Thumb product={product} />
                         <span className="hs-copy">
@@ -237,11 +238,11 @@ export function SiteSearch({ open, initialQuery = '', inputRef, onClose, onSearc
                           <Swatches product={product} />
                           <ArrowUpRight className="hs-go" size={17} strokeWidth={1.5} aria-hidden="true" />
                         </span>
-                      </a>
+                      </SiteLink>
                     </li>
                   ))}
                   <li role="presentation">
-                    <a className="hs-all" role="option" id={optionId(suggestions.length)} href={allHref} tabIndex={-1}
+                    <SiteLink className="hs-all" role="option" id={optionId(suggestions.length)} href={allHref} tabIndex={-1}
                       aria-selected={active === suggestions.length} onClick={followAll}
                       onMouseMove={() => active !== suggestions.length && setActive(suggestions.length)}>
                       <Search size={16} strokeWidth={1.7} aria-hidden="true" />
@@ -250,7 +251,7 @@ export function SiteSearch({ open, initialQuery = '', inputRef, onClose, onSearc
                       </span>
                       <kbd className="hs-kbd" aria-hidden="true"><CornerDownLeft size={13} strokeWidth={1.8} /></kbd>
                       <ArrowRight className="hs-all-arrow" size={16} strokeWidth={1.6} aria-hidden="true" />
-                    </a>
+                    </SiteLink>
                   </li>
                 </ul>
               </>
@@ -262,15 +263,15 @@ export function SiteSearch({ open, initialQuery = '', inputRef, onClose, onSearc
                 <p className="hs-empty-title">No fabrics match “{term}”</p>
                 <p className="hs-empty-hint">Check the spelling, or try a shorter word such as a colour or material.</p>
                 <p className="hs-label hs-label--centered">Or browse a category</p>
-                <CategoryChips />
-                <a className="hs-browse" href="/catalogue/">Browse the full catalogue <ArrowRight size={15} strokeWidth={1.7} aria-hidden="true" /></a>
+                <CategoryChips onNavigate={() => onClose(false)} />
+                <SiteLink className="hs-browse" href="/catalogue/" onClick={() => onClose(false)}>Browse the full catalogue <ArrowRight size={15} strokeWidth={1.7} aria-hidden="true" /></SiteLink>
               </div>
             )}
 
             {!term && (
               <div className="hs-start">
                 <p className="hs-label">Browse by category</p>
-                <CategoryChips />
+                <CategoryChips onNavigate={() => onClose(false)} />
                 {popularSearches.length > 0 && (
                   <>
                     <p className="hs-label">Popular searches</p>

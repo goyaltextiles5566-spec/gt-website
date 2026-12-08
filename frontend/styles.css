@@ -584,14 +584,18 @@ html.search-open { overflow: hidden; }
   content: '';
 }
 .hero-slide-selector[aria-current="true"]::before { width: 1rem; background: var(--navy); }
-.hero-copy > *, .page-intro > .container, .product-details, .contact-panel, .policy-content, .not-found,
+:where(html:not([data-navigated])) .hero-copy > *,
+:where(html:not([data-navigated])) .page-intro > .container,
+:where(html:not([data-navigated])) .product-details,
+:where(html:not([data-navigated])) .contact-panel,
+:where(html:not([data-navigated])) .policy-content,
+:where(html:not([data-navigated])) .not-found { animation: enter-up var(--motion-slow) var(--ease-out) both; }
 [data-revealed] { animation: enter-up var(--motion-slow) var(--ease-out) both; }
 .hero-copy h1 { animation-delay: 40ms; }
 .hero-copy .hero-description { animation-delay: 80ms; }
 .hero-copy .button-row { animation-delay: 120ms; }
-.hero .photo, .location-embed[data-loaded="true"] {
-  animation: enter-photo var(--motion-slow) var(--ease-out) both;
-}
+:where(html:not([data-navigated])) .hero .photo { animation: enter-photo var(--motion-slow) var(--ease-out) both; }
+.location-embed[data-loaded="true"] { animation: enter-photo var(--motion-slow) var(--ease-out) both; }
 .results-reveal { animation: enter-results var(--motion-normal) var(--ease-out) both; }
 
 @keyframes enter-up {
@@ -605,7 +609,7 @@ html.search-open { overflow: hidden; }
 }
 
 @keyframes enter-results {
-  from { opacity: .68; translate: 0 .2rem; }
+  from { translate: 0 .2rem; }
   to { opacity: 1; translate: none; }
 }
 
@@ -1427,7 +1431,7 @@ a, button, summary { -webkit-tap-highlight-color: transparent; }
 [data-revealed] { animation: rise var(--motion-slow) var(--ease-out) both; }
 
 /* Groups of cards, tiles and list items arrive one after another. */
-:is(.collection-grid, .product-grid, .category-tabs, .measurement-grid, .specifications dl, .colour-list,
+:where(html:not([data-navigated])) :is(.collection-grid, .product-grid, .category-tabs, .measurement-grid, .specifications dl, .colour-list,
   .thumbnails, .footer-grid, .contact-panel, .policy-content, .product-details, .page-intro .container) > * {
   animation: rise-small var(--motion-slow) var(--ease-out) both;
 }
@@ -1460,12 +1464,6 @@ a, button, summary { -webkit-tap-highlight-color: transparent; }
 /* Anchor jumps and "back to results" scrolls glide instead of snapping. */
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  @view-transition { navigation: auto; }
-  ::view-transition-group(root) { animation-duration: var(--motion-normal); animation-timing-function: var(--ease-out); }
-  ::view-transition { pointer-events: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
