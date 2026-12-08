@@ -3,9 +3,9 @@ import { mkdtemp, readdir, readFile, realpath, rename, rm, stat, writeFile } fro
 import { dirname, isAbsolute, join, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-const BUDGET_BYTES = 200 * 1024
-const MAX_SIDE = 1400
-const QUALITIES = [82, 76, 70, 64]
+const BUDGET_BYTES = 300 * 1024
+const MAX_SIDE = 1600
+const QUALITIES = [92, 88, 84]
 const PHOTO_EXTENSION = /\.(webp|jpe?g|png|gif|avif)$/i
 
 const root = await realpath(fileURLToPath(new URL('../public/images/', import.meta.url)))

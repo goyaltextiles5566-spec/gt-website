@@ -40,13 +40,13 @@ The build names the product file when a published entry has an unknown category,
 
 ## Keep photos small
 
-The build warns about photos over 300 KB. Run `npm run images` to list photos over 200 KB. To shrink a selected WebP photo or folder, install Sharp with `npm install -D sharp` and pass the path.
+The build warns about photos over 300 KB. Run `npm run images` to list those photos. To shrink a selected WebP photo or folder, install Sharp with `npm install -D sharp` and pass the path.
 
 ```powershell
 npm run images -- public/images/navy-suiting
 ```
 
-Add `--check` before the path to list large photos there. The tool caps the longest side at 1,400 px and replaces a still WebP only if the result is at least 10% smaller. Keep your full-quality originals outside `public/images/`.
+Add `--check` before the path to list large photos there. The tool caps the longest side at 1,600 px and tries WebP qualities 92, 88 and 84 in order. It stops when a result reaches 300 KB or less, or uses the smallest result if all three exceed 300 KB. It replaces a still WebP only if the result is at least 10% smaller. Keep your full-quality originals outside `public/images/`.
 
 Rebuild and deploy after changing catalogue data or images.
 
