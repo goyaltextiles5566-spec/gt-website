@@ -207,6 +207,56 @@
     "images": []
   },
   {
+    "slug": "sambodhi-favorite-shirt-and-pant-gifting-set",
+    "name": "Sambodhi Favorite Shirt & Pant Fabric Gifting Set",
+    "categorySlug": "gifting-boxes",
+    "description": "Unstitched shirting and pant fabric presented in a brown Sambodhi Favorite gift box.",
+    "brand": "Sambodhi",
+    "shirtLength": "2.25 m",
+    "shirtWidth": "90 cm",
+    "pantLength": "1.2 m",
+    "pantWidth": "1.47 m",
+    "colourDescription": "Shown with light grey checked shirting and dark charcoal pant fabric. Contact the shop for available combinations.",
+    "imageNote": "Images are for illustration only. Actual shirt and pant fabric colours may vary.",
+    "pricing": {
+      "wholesale": 950,
+      "retailMrp": 1399
+    },
+    "phoneEnquiry": true,
+    "colours": [],
+    "available": true,
+    "featured": false,
+    "published": true,
+    "sample": false,
+    "festival": false,
+    "images": [
+      {
+        "url": "/images/sambodhi-favorite-gifting-set/box-top.webp",
+        "alt": "Top-down view of the closed brown Sambodhi Favorite gift box"
+      },
+      {
+        "url": "/images/sambodhi-favorite-gifting-set/open-box.webp",
+        "alt": "Open Sambodhi Favorite gift box with grey checked shirting and dark pant fabric"
+      },
+      {
+        "url": "/images/sambodhi-favorite-gifting-set/fabric-pair.webp",
+        "alt": "Folded dark charcoal and light grey checked fabrics with Sambodhi bands"
+      },
+      {
+        "url": "/images/sambodhi-favorite-gifting-set/closed-box.webp",
+        "alt": "Closed brown Sambodhi Favorite gift box viewed at an angle"
+      },
+      {
+        "url": "/images/sambodhi-favorite-gifting-set/box-front.webp",
+        "alt": "Front edge of the closed brown gift box with a fabric pull tab"
+      },
+      {
+        "url": "/images/sambodhi-favorite-gifting-set/outfit-example.webp",
+        "alt": "Example tailored outfit with a light grey checked shirt and dark pants"
+      }
+    ]
+  },
+  {
     "slug": "siyarams-shirt-and-pant-gifting-set",
     "name": "Siyaram’s Shirt & Pant Fabric Gifting Set",
     "categorySlug": "gifting-boxes",
@@ -232,7 +282,8 @@
     "images": [
       {
         "url": "/images/siyarams-gifting-set/open-box.webp",
-        "alt": "Open red Siyaram’s gift box with pink shirt fabric and dark pant fabric"
+        "alt": "Open red Siyaram’s gift box with pink shirt fabric and dark pant fabric",
+        "packagingRole": "open"
       },
       {
         "url": "/images/siyarams-gifting-set/fabric-pair.webp",
@@ -243,12 +294,14 @@
         "alt": "Four example outfits with pink, cream, pale green and light blue shirts paired with dark pants"
       },
       {
-        "url": "/images/siyarams-gifting-set/closed-box-gold.webp",
-        "alt": "Closed red gift box with gold Siyaram’s Gifting lettering"
+        "url": "/images/siyarams-gifting-set/closed-box-white.webp",
+        "alt": "Red outer sleeve with white Siyaram’s Gifting lettering",
+        "packagingRole": "sleeve"
       },
       {
-        "url": "/images/siyarams-gifting-set/closed-box-white.webp",
-        "alt": "Closed red gift box with white Siyaram’s Gifting lettering"
+        "url": "/images/siyarams-gifting-set/closed-box-gold.webp",
+        "alt": "Red gift box inside the sleeve, with gold Siyaram’s Gifting lettering",
+        "packagingRole": "box"
       },
       {
         "url": "/images/siyarams-gifting-set/branded-side.webp",
@@ -285,12 +338,12 @@
     "festival": false,
     "images": [
       {
-        "url": "/images/vimal-gifting-set/open-box.webp",
-        "alt": "Open red Vimal gift box with example shirt and pant fabrics"
-      },
-      {
         "url": "/images/vimal-gifting-set/closed-box.webp",
         "alt": "Angled view of the closed red Vimal gift box"
+      },
+      {
+        "url": "/images/vimal-gifting-set/open-box.webp",
+        "alt": "Open red Vimal gift box with example shirt and pant fabrics"
       },
       {
         "url": "/images/vimal-gifting-set/lid.webp",

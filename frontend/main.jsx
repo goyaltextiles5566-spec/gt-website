@@ -6,8 +6,9 @@ import {
   festivalProducts, getCatalogueResults, products, readCatalogueSelection, store,
 } from './catalogue.js'
 import { SiteSearch } from './search.jsx'
+import { FabricNote } from './fabric-note.jsx'
 import {
-  ChevronLeft, ChevronRight, Clock3, Gift, Image as ImageIcon, Layers3, MapPin, Menu, MessageCircle,
+  ArrowRight, ChevronLeft, ChevronRight, Clock3, Gift, Image as ImageIcon, Layers3, MapPin, Menu, MessageCircle,
   Phone, Search, Mail, X, Check, Pause, Play,
 } from 'lucide-react'
 import '@fontsource/cormorant-garamond/latin-500.css'
@@ -278,7 +279,6 @@ function Collections({ categories, title = 'Explore the catalogue' }) {
             <div className="collection-content">
               <h3>{category.name}</h3>
               <p>{category.description}</p>
-              {category.boxContentsNote && <p>{category.boxContentsNote}</p>}
             </div>
           </a>
         ))}
@@ -353,7 +353,6 @@ function ProductCard({ product }) {
           </div>
         )}
         <ProductPricing pricing={product.pricing} compact />
-        {product.boxContentsNote && <p className="card-box-note">{product.boxContentsNote}</p>}
       </div>
     </a>
   )
@@ -575,7 +574,7 @@ function Catalogue({ catalogueTitle, category, summary, tabs, path, items }) {
           <Breadcrumb>{category ? <><a href="/catalogue/">Catalogue</a><span aria-hidden="true">/</span><span aria-current="page">{category.name}</span></> : <span aria-current="page">Catalogue</span>}</Breadcrumb>
           <h1>{catalogueTitle}</h1>
           <p>{summary}</p>
-          {category?.boxContentsNote && <p>{category.boxContentsNote}</p>}
+          {category?.boxContentsNote && <p><FabricNote text={category.boxContentsNote} /></p>}
         </div>
       </section>
       <section className="container catalogue-body" aria-labelledby="results-heading">
@@ -623,12 +622,40 @@ function Catalogue({ catalogueTitle, category, summary, tabs, path, items }) {
   )
 }
 
+function PackagingComparison({ sleeve, box, onSettled }) {
+  const ready = useRef(new Set())
+
+  function markReady(photo) {
+    ready.current.add(photo)
+    if (ready.current.size === 2) onSettled()
+  }
+
+  return (
+    <div className="packaging-comparison">
+      <div className="packaging-views">
+        <figure className="packaging-view">
+          <Photo photo={sleeve} eager onSettled={() => markReady(sleeve)} />
+          <figcaption>Outer sleeve</figcaption>
+        </figure>
+        <ArrowRight className="packaging-arrow" size={19} aria-hidden="true" />
+        <figure className="packaging-view">
+          <Photo photo={box} eager onSettled={() => markReady(box)} />
+          <figcaption>Gift box inside</figcaption>
+        </figure>
+      </div>
+      <p>Slide off the outer sleeve to reveal the gift box.</p>
+    </div>
+  )
+}
+
 function ProductGallery({ images, note, tone }) {
   const [selection, setSelection] = useState({ active: 0, visible: 0, previous: null })
   const { active, visible, previous } = selection
   const hasPhotos = images.length > 0
   const hasNavigation = images.length > 1
   const slideIndices = [previous, visible, active === visible ? null : active].filter((index) => index !== null)
+  const box = images.find((photo) => photo.packagingRole === 'box')
+  const comparisonIndex = box ? images.findIndex((photo) => photo.packagingRole === 'sleeve') : -1
 
   function selectPhoto(index) {
     setSelection((current) => {
@@ -666,7 +693,9 @@ function ProductGallery({ images, note, tone }) {
             <div key={index} className="gallery-slide"
               data-slide={index === visible ? 'visible' : index === previous ? 'previous' : 'pending'}
               aria-hidden={index !== visible || undefined}>
-              <Photo photo={images[index]} tone={tone} variant="detail" eager onSettled={() => showPhoto(index)} />
+              {index === comparisonIndex
+                ? <PackagingComparison sleeve={images[index]} box={box} onSettled={() => showPhoto(index)} />
+                : <Photo photo={images[index]} tone={tone} variant="detail" eager onSettled={() => showPhoto(index)} />}
             </div>
           )) : <Photo tone={tone} variant="detail" />}
         </div>
@@ -678,7 +707,7 @@ function ProductGallery({ images, note, tone }) {
             <button type="button" className="gallery-arrow gallery-arrow--next" aria-label="Next photo" onClick={() => stepPhoto(1)}>
               <ChevronRight size={22} aria-hidden="true" />
             </button>
-            <span className="visually-hidden" role="status">Photo {visible + 1} of {images.length}</span>
+            <span className="visually-hidden" role="status">Photo {visible + 1} of {images.length}{visible === comparisonIndex && ', outer sleeve and gift box'}</span>
           </>
         )}
       </div>
@@ -686,9 +715,14 @@ function ProductGallery({ images, note, tone }) {
       {hasNavigation && (
         <div className="thumbnails" role="group" aria-label="Choose a photo">
           {images.map((photo, index) => (
-            <button type="button" key={photo.url} aria-label={`Show photo ${index + 1}${photo.alt ? `, ${photo.alt}` : ''}`}
+            <button type="button" key={photo.url} aria-label={index === comparisonIndex ? 'Show outer sleeve and gift box' : `Show photo ${index + 1}${photo.alt ? `, ${photo.alt}` : ''}`}
               aria-pressed={active === index} onClick={() => selectPhoto(index)}>
-              <Photo photo={photo} decorative />
+              {index === comparisonIndex ? (
+                <div className="packaging-thumbnail">
+                  <Photo photo={photo} decorative />
+                  <Photo photo={box} decorative />
+                </div>
+              ) : <Photo photo={photo} decorative />}
             </button>
           ))}
         </div>
@@ -747,12 +781,13 @@ function FabricDetail({ store, product, related }) {
                 {product.sample ? 'Example status: ' : ''}{product.available ? 'Available' : 'Currently unavailable'}
               </span>
               {product.brand && <span className="product-brand">by {product.brand}</span>}
+              <p className="product-fabric-note"><FabricNote /></p>
             </div>
             <ProductPricing pricing={product.pricing} />
             {(product.measurements.length > 0 || product.boxContentsNote) && (
               <div className="fabric-measurements">
                 <FabricMeasurements measurements={product.measurements} />
-                {product.boxContentsNote && <p className="box-contents-note">{product.boxContentsNote}</p>}
+                {product.boxContentsNote && <p className="box-contents-note"><FabricNote text={product.boxContentsNote} /></p>}
               </div>
             )}
             <p className="product-description">{product.description}</p>

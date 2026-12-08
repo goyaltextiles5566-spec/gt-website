@@ -113,6 +113,13 @@ export const products = productData
   .filter((product) => product.published && (store.showDemo || !product.sample))
   .map((product) => {
     const category = categoriesBySlug.get(product.categorySlug)
+    const box = product.images.find((photo) => photo.packagingRole === 'box')
+    const sleeve = product.images.find((photo) => photo.packagingRole === 'sleeve')
+    const openBox = product.images.find((photo) => photo.packagingRole === 'open')
+    const packagingPhotos = [box, sleeve, openBox].filter(Boolean)
+    const images = box && sleeve
+      ? [...packagingPhotos, ...product.images.filter((photo) => !packagingPhotos.includes(photo))]
+      : product.images
     const measurements = [
       { name: 'Shirt fabric', length: product.shirtLength, width: product.shirtWidth },
       { name: 'Pant fabric', length: product.pantLength, width: product.pantWidth },
@@ -130,7 +137,8 @@ export const products = productData
       categoryUrl: category.url,
       boxContentsNote: category.boxContentsNote,
       url: `/fabric/${product.slug}/`,
-      image: product.images[0] || null,
+      images,
+      image: images[0] || null,
       measurements,
       specs,
       searchIndex: buildSearchIndex(product, category),
