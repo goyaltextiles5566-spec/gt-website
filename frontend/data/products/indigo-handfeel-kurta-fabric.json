@@ -1,0 +1,22 @@
+{
+  "name": "Indigo Handfeel Kurta Fabric",
+  "categorySlug": "kurta-pajama",
+  "published": true,
+  "available": true,
+  "sample": true,
+  "description": "A lightweight cotton with a soft hand and a deep colour. It hangs naturally in longer, uncomplicated kurta silhouettes.",
+  "material": "Cotton",
+  "weave": "Plain weave",
+  "width": "112 cm",
+  "weight": "Lightweight",
+  "colours": [
+    {
+      "name": "Indigo",
+      "swatch": "#324A68"
+    },
+    {
+      "name": "Clay",
+      "swatch": "#A46C56"
+    }
+  ]
+}

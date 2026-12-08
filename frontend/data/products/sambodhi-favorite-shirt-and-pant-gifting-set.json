@@ -1,0 +1,56 @@
+{
+  "name": "Sambodhi Favorite Shirt & Pant Fabric Gifting Set",
+  "categorySlug": "gifting-boxes",
+  "published": true,
+  "available": true,
+  "brand": "Sambodhi",
+  "description": "Unstitched shirting and pant fabric presented in a brown Sambodhi Favorite gift box.",
+  "shirtLength": "2.25 m",
+  "shirtWidth": "90 cm",
+  "pantLength": "1.2 m",
+  "pantWidth": "1.47 m",
+  "colourDescription": "Shown with light grey checked shirting and dark charcoal pant fabric. Contact the shop for available combinations.",
+  "pricing": {
+    "wholesale": 950,
+    "retailMrp": 1399
+  },
+  "phoneEnquiry": true,
+  "imageNote": "Images are for illustration only. Actual shirt and pant fabric colours may vary.",
+  "imageDir": "/images/sambodhi-favorite-gifting-set/",
+  "images": [
+    {
+      "file": "box-top.webp",
+      "alt": "Top-down view of the closed brown Sambodhi Favorite gift box",
+      "displayScale": 0.9,
+      "galleryScale": 0.85
+    },
+    {
+      "file": "open-box.webp",
+      "alt": "Open Sambodhi Favorite gift box with grey checked shirting and dark pant fabric",
+      "displayScale": 0.845,
+      "galleryScale": 0.76
+    },
+    {
+      "file": "fabric-pair.webp",
+      "alt": "Folded dark charcoal and light grey checked fabrics with Sambodhi bands",
+      "displayScale": 0.875,
+      "galleryScale": 0.81
+    },
+    {
+      "file": "closed-box.webp",
+      "alt": "Closed brown Sambodhi Favorite gift box viewed at an angle",
+      "displayScale": 0.903,
+      "galleryScale": 0.9
+    },
+    {
+      "file": "box-front.webp",
+      "alt": "Front edge of the closed brown gift box with a fabric pull tab",
+      "displayScale": 0.91,
+      "galleryScale": 0.89
+    },
+    {
+      "file": "outfit-example.webp",
+      "alt": "Example tailored outfit with a light grey checked shirt and dark pants"
+    }
+  ]
+}

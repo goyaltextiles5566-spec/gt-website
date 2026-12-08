@@ -1,0 +1,50 @@
+{
+  "name": "Raymond Shirt & Trouser Fabric Gifting Set",
+  "categorySlug": "gifting-boxes",
+  "published": true,
+  "available": true,
+  "brand": "Raymond",
+  "description": "Unstitched shirting and trouser fabric presented in a purple Raymond gift box with a display window.",
+  "shirtLength": "2.5 m",
+  "shirtWidth": "0.9 m",
+  "pantLength": "1.3 m",
+  "pantWidth": "1.5 m",
+  "colourDescription": "The photos show cream checked shirting alongside dark charcoal trouser fabric. Contact the shop for available combinations.",
+  "pricing": {
+    "wholesale": 550,
+    "retailMrp": 699
+  },
+  "phoneEnquiry": true,
+  "imageNote": "Images are for illustration only. Actual shirt and trouser fabric colours may vary.",
+  "imageDir": "/images/raymond-gifting-set/",
+  "images": [
+    {
+      "file": "window-box-front.webp",
+      "alt": "Straight-on view of the purple Raymond gift box with shirting and trouser fabric visible through the window",
+      "displayScale": 0.905,
+      "galleryScale": 0.82
+    },
+    {
+      "file": "fabric-pair.webp",
+      "alt": "Folded cream checked shirting and charcoal trouser fabric with Raymond bands",
+      "displayScale": 0.875,
+      "galleryScale": 0.85
+    },
+    {
+      "file": "window-box-angle.webp",
+      "alt": "Angled view of the purple Raymond window gift box",
+      "displayScale": 0.913,
+      "galleryScale": 0.83
+    },
+    {
+      "file": "box-back.webp",
+      "alt": "Back of the Raymond gift box with printed styling illustrations",
+      "displayScale": 0.937,
+      "galleryScale": 0.88
+    },
+    {
+      "file": "outfit-example.webp",
+      "alt": "Example tailored outfit with a cream checked shirt and dark trousers"
+    }
+  ]
+}

@@ -6,7 +6,8 @@
   "scripts": {
     "build": "vite-react-ssg build",
     "dev": "vite --port 8000 --strictPort",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "images": "node scripts/optimize-images.mjs"
   },
   "dependencies": {
     "@fontsource/cormorant-garamond": "^5.2.0",

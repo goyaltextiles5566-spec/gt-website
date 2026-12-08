@@ -12,12 +12,41 @@ To preview from a phone on the same Wi-Fi, run this in the VS Code PowerShell te
 
 ## Edit the catalogue
 
-- `frontend/data/products.json` contains products, photos, availability, and featured and festival selections. Keep each product slug unique and use an existing `categorySlug`.
-- `frontend/data/categories.json` controls the categories and their order.
-- `frontend/data/store.json` holds contact details, the Google Maps links, and the `showDemo` switch. Set `showDemo` to `false` when the real catalogue is ready. Update `heroSlides` to change the homepage slideshow images and their order.
-- Save compressed product photos as WebP in `public/images/`. Use paths like `/images/navy-suiting.webp` with descriptive `alt` text.
-- Set a photo’s optional `displayScale` to match its framing to the other product photos. Use `galleryScale` to adjust the product gallery separately. A value of `1` uses the original scale, and `0.9` makes the image 10% smaller in its frame.
-- For products with an outer sleeve, tag the closed box, sleeve and open box photos with `"packagingRole": "box"`, `"packagingRole": "sleeve"` and `"packagingRole": "open"` in the product’s `images` list. The closed box is the catalogue cover. The gallery shows the closed box, the comparison and then the open box.
+Create `frontend/data/products/navy-suiting.json` using the example below or copy a similar product. Use lowercase letters, numbers and hyphens in the filename. The filename determines the web address, so `navy-suiting.json` appears at `/fabric/navy-suiting/` when published. Delete a product’s file to remove the listing.
+
+```json
+{
+  "name": "Navy Suiting",
+  "categorySlug": "suits",
+  "description": "Deep navy fabric for tailored suits and blazers.",
+  "available": true,
+  "published": false,
+  "imageDir": "/images/navy-suiting/",
+  "images": [
+    { "file": "front.webp", "alt": "Folded navy suiting fabric showing the weave" }
+  ]
+}
+```
+
+- Use a category slug from `frontend/data/categories.json`. That file also controls the category order.
+- Save `front.webp` in `public/images/navy-suiting/`. Use `"images": []` for a placeholder. The first photo becomes the catalogue cover.
+- Use `displayScale` to adjust a photo’s framing across the site and `galleryScale` for the product gallery. A value of `0.9` makes the photo 10% smaller in its frame.
+- For products with an outer sleeve, tag the closed box, sleeve and open box with `"packagingRole": "box"`, `"packagingRole": "sleeve"` and `"packagingRole": "open"`. The closed box becomes the cover. The gallery shows the closed box, the comparison and then the open box.
+- `featured`, `festival` and `sample` default to `false`. `colours` can be omitted. To add prices, use `"pricing": { "wholesale": 550, "retailMrp": 699 }`. `retailMrp` is optional.
+- Set `"published": true` when the entry is ready. Drafts and hidden samples are excluded from generated pages and JavaScript. Vite copies images in `public/` to the deployed site, so keep private photos outside that folder until you publish them.
+- `frontend/data/store.json` holds contact details, Google Maps links and the `showDemo` switch. Set `showDemo` to `false` to hide sample products. Update `heroSlides` to change the homepage slideshow images and order.
+
+The build names the product file when a published entry has an unknown category, a missing or duplicate photo, or a photo without `alt` text.
+
+## Keep photos small
+
+The build warns about photos over 300 KB. Run `npm run images` to list photos over 200 KB. To shrink a selected WebP photo or folder, install Sharp with `npm install -D sharp` and pass the path.
+
+```powershell
+npm run images -- public/images/navy-suiting
+```
+
+Add `--check` before the path to list large photos there. The tool caps the longest side at 1,400 px and replaces a still WebP only if the result is at least 10% smaller. Keep your full-quality originals outside `public/images/`.
 
 Rebuild and deploy after changing catalogue data or images.
 

@@ -1,0 +1,56 @@
+{
+  "name": "Vimal Shirt & Pant Fabric Gifting Set",
+  "categorySlug": "gifting-boxes",
+  "published": true,
+  "available": true,
+  "brand": "Vimal",
+  "description": "A boxed set of Vimal fabric for tailoring a shirt and pants.",
+  "shirtLength": "2.25 m",
+  "shirtWidth": "90 cm",
+  "pantLength": "1.2 m",
+  "pantWidth": "150 cm",
+  "colourDescription": "Assorted colour combinations, mainly plain fabrics in soft, light shades.",
+  "pricing": {
+    "wholesale": 450,
+    "retailMrp": 1089
+  },
+  "phoneEnquiry": true,
+  "imageNote": "Images are for illustration only. Actual shirt and pant fabric colours may vary.",
+  "imageDir": "/images/vimal-gifting-set/",
+  "images": [
+    {
+      "file": "closed-box.webp",
+      "alt": "Angled view of the closed red Vimal gift box",
+      "displayScale": 1.05
+    },
+    {
+      "file": "open-box.webp",
+      "alt": "Open red Vimal gift box with example shirt and pant fabrics",
+      "displayScale": 1.02
+    },
+    {
+      "file": "lid.webp",
+      "alt": "Red gift box lid with gold Vimal Gifting lettering",
+      "displayScale": 1.09
+    },
+    {
+      "file": "latch.webp",
+      "alt": "Side view of the red gift box with its gold latch",
+      "displayScale": 1.04
+    },
+    {
+      "file": "hinges.webp",
+      "alt": "Rear edge of the red gift box with two gold hinges",
+      "displayScale": 1.01
+    },
+    {
+      "file": "box-back.webp",
+      "alt": "Back of the red gift box with the packaging information",
+      "displayScale": 1.075
+    },
+    {
+      "file": "outfit-example.webp",
+      "alt": "Example tailored outfit with a light pink shirt and dark pants"
+    }
+  ]
+}

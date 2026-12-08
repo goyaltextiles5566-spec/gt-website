@@ -1,0 +1,58 @@
+{
+  "name": "Siyaram’s Shirt & Pant Fabric Gifting Set",
+  "categorySlug": "gifting-boxes",
+  "published": true,
+  "available": true,
+  "brand": "Siyaram’s",
+  "description": "A red Siyaram’s gift box with fabric for tailoring a shirt and pants.",
+  "shirtLength": "2.25 m",
+  "shirtWidth": "90 cm",
+  "pantLength": "1.2 m",
+  "pantWidth": "1.47 m",
+  "colourDescription": "The styling examples show pink, cream, pale green and light blue shirts with dark pants. Contact the shop for available fabric colours.",
+  "pricing": {
+    "wholesale": 550,
+    "retailMrp": 1188
+  },
+  "phoneEnquiry": true,
+  "imageNote": "Images are for illustration only. Actual shirt and pant fabric colours may vary.",
+  "imageDir": "/images/siyarams-gifting-set/",
+  "images": [
+    {
+      "file": "open-box.webp",
+      "alt": "Open red Siyaram’s gift box with pink shirt fabric and dark pant fabric",
+      "displayScale": 0.99,
+      "packagingRole": "open"
+    },
+    {
+      "file": "fabric-pair.webp",
+      "alt": "Folded pink and dark fabrics with Siyaram’s bands"
+    },
+    {
+      "file": "outfit-examples.webp",
+      "alt": "Four example outfits with pink, cream, pale green and light blue shirts paired with dark pants"
+    },
+    {
+      "file": "closed-box-white.webp",
+      "alt": "Red outer sleeve with white Siyaram’s Gifting lettering",
+      "displayScale": 0.985,
+      "packagingRole": "sleeve"
+    },
+    {
+      "file": "closed-box-gold.webp",
+      "alt": "Red gift box inside the sleeve, with gold Siyaram’s Gifting lettering",
+      "displayScale": 0.943,
+      "packagingRole": "box"
+    },
+    {
+      "file": "branded-side.webp",
+      "alt": "Branded side of the red Siyaram’s gift box",
+      "displayScale": 0.94
+    },
+    {
+      "file": "side-view.webp",
+      "alt": "Plain red side of the gift box",
+      "displayScale": 0.953
+    }
+  ]
+}

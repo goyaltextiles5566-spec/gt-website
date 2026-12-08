@@ -1,0 +1,28 @@
+{
+  "name": "Ivory Slub Kurta Fabric",
+  "categorySlug": "kurta-pajama",
+  "published": true,
+  "available": true,
+  "featured": true,
+  "festival": true,
+  "sample": true,
+  "description": "A gently irregular weave that brings quiet texture to a simple kurta. The cloth has an airy feel and a relaxed drape.",
+  "material": "Cotton-linen blend",
+  "weave": "Slub plain weave",
+  "width": "112 cm",
+  "weight": "Lightweight",
+  "colours": [
+    {
+      "name": "Ivory",
+      "swatch": "#E5DAC0"
+    },
+    {
+      "name": "Natural",
+      "swatch": "#C0AF97"
+    },
+    {
+      "name": "Sage",
+      "swatch": "#939D88"
+    }
+  ]
+}

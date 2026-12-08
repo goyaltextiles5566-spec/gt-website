@@ -1,0 +1,22 @@
+{
+  "name": "White Cotton Poplin",
+  "categorySlug": "shirts",
+  "published": true,
+  "available": true,
+  "sample": true,
+  "description": "A smooth, closely woven shirting with a crisp finish for classic dress shirts, uniforms and clean everyday cuts.",
+  "material": "Cotton",
+  "weave": "Poplin",
+  "width": "147 cm",
+  "weight": "Lightweight",
+  "colours": [
+    {
+      "name": "White",
+      "swatch": "#F5F2E8"
+    },
+    {
+      "name": "Pale Blue",
+      "swatch": "#C3D5E0"
+    }
+  ]
+}

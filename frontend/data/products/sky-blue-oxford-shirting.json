@@ -1,0 +1,23 @@
+{
+  "name": "Sky Blue Oxford Shirting",
+  "categorySlug": "shirts",
+  "published": true,
+  "available": true,
+  "featured": true,
+  "sample": true,
+  "description": "A softly textured Oxford weave with a crisp hand. The pale blue works for everyday button-downs as well as more formal shirts.",
+  "material": "Cotton",
+  "weave": "Oxford",
+  "width": "147 cm",
+  "weight": "Midweight",
+  "colours": [
+    {
+      "name": "Sky Blue",
+      "swatch": "#AAC2D7"
+    },
+    {
+      "name": "White",
+      "swatch": "#F4F2EC"
+    }
+  ]
+}

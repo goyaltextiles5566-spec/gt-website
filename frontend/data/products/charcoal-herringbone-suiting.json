@@ -1,0 +1,22 @@
+{
+  "name": "Charcoal Herringbone Suiting",
+  "categorySlug": "suits",
+  "published": true,
+  "available": false,
+  "sample": true,
+  "description": "A small-scale herringbone for tailoring with subtle texture. The charcoal ground keeps the pattern quiet and easy to coordinate.",
+  "material": "Wool blend",
+  "weave": "Herringbone",
+  "width": "150 cm",
+  "weight": "Midweight",
+  "colours": [
+    {
+      "name": "Charcoal",
+      "swatch": "#4A4849"
+    },
+    {
+      "name": "Slate",
+      "swatch": "#69707B"
+    }
+  ]
+}

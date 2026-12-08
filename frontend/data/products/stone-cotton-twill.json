@@ -1,0 +1,27 @@
+{
+  "name": "Stone Cotton Twill",
+  "categorySlug": "pants",
+  "published": true,
+  "available": true,
+  "featured": true,
+  "sample": true,
+  "description": "A compact diagonal twill with a clean surface and comfortable body, suited to chinos and straight-cut everyday trousers.",
+  "material": "Cotton",
+  "weave": "Twill",
+  "width": "150 cm",
+  "weight": "Midweight",
+  "colours": [
+    {
+      "name": "Stone",
+      "swatch": "#AEA18D"
+    },
+    {
+      "name": "Sand",
+      "swatch": "#BCAB92"
+    },
+    {
+      "name": "Navy",
+      "swatch": "#273749"
+    }
+  ]
+}

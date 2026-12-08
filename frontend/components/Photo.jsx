@@ -20,7 +20,7 @@ export function Photo({ photo, tone = 'ink', variant = '', eager = false, decora
       {photo ? (
         <img ref={image} src={photo.url} alt={decorative ? '' : photo.alt} loading={eager ? 'eager' : 'lazy'} data-ready={ready}
             style={displayScale ? { '--photo-display-scale': displayScale } : undefined}
-            fetchPriority={eager ? 'high' : 'auto'} decoding={onSettled ? 'sync' : 'async'} onLoad={settle} onError={settle} />
+            fetchpriority={eager ? 'high' : 'auto'} decoding={onSettled ? 'sync' : 'async'} onLoad={settle} onError={settle} />
       ) : (
         <div className="photo-placeholder" aria-hidden={decorative || undefined}>
           <span className="placeholder-icon"><ImageIcon size={22} strokeWidth={1.25} /></span>

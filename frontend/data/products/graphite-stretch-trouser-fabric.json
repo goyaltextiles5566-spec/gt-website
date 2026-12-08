@@ -1,0 +1,22 @@
+{
+  "name": "Graphite Stretch Trouser Fabric",
+  "categorySlug": "pants",
+  "published": true,
+  "available": false,
+  "sample": true,
+  "description": "A smooth trouser twill with a little give. The deep graphite tone suits both business casual trousers and everyday pants.",
+  "material": "Cotton stretch blend",
+  "weave": "Twill",
+  "width": "150 cm",
+  "weight": "Midweight",
+  "colours": [
+    {
+      "name": "Graphite",
+      "swatch": "#4E4E52"
+    },
+    {
+      "name": "Black",
+      "swatch": "#29282A"
+    }
+  ]
+}

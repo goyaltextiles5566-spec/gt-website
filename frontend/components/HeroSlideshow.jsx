@@ -50,7 +50,7 @@ export function HeroSlideshow({ images }) {
       {images.map((photo, index) => (
         <img key={photo.url} src={photo.url} alt={photo.alt} className="hero-slide" data-fit={photo.fit}
           data-slide={index === active ? 'active' : index === previous ? 'previous' : undefined}
-          aria-hidden={index !== active || undefined} fetchPriority={index === 0 ? 'high' : 'low'} decoding="async"
+          aria-hidden={index !== active || undefined} fetchpriority={index === 0 ? 'high' : 'low'} decoding="async"
           ref={(image) => { slideImages.current[index] = image }} />
       ))}
     </div>

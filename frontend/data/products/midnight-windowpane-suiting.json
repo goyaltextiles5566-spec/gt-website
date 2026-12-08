@@ -1,0 +1,24 @@
+{
+  "name": "Midnight Windowpane Suiting",
+  "categorySlug": "suits",
+  "published": true,
+  "available": true,
+  "featured": true,
+  "festival": true,
+  "sample": true,
+  "description": "A fine windowpane check over deep navy, with a smooth finish and enough body for a structured suit or a tailored blazer.",
+  "material": "Wool blend",
+  "weave": "Windowpane",
+  "width": "150 cm",
+  "weight": "Midweight",
+  "colours": [
+    {
+      "name": "Midnight Blue",
+      "swatch": "#1C293D"
+    },
+    {
+      "name": "Charcoal",
+      "swatch": "#404044"
+    }
+  ]
+}
