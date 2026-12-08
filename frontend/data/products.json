@@ -26,6 +26,66 @@
     "images": []
   },
   {
+    "slug": "cityfine-shirt-and-pant-gifting-set",
+    "name": "Vimal Cityfine Shirt & Pant Fabric Gifting Set",
+    "categorySlug": "gifting-boxes",
+    "description": "Unstitched shirting and pant fabric in a black-and-gold Vimal Cityfine gift box with a display window and ribbon handle.",
+    "brand": "Vimal Cityfine",
+    "shirtLength": "2.25 m",
+    "shirtWidth": "90 cm",
+    "pantLength": "1.2 m",
+    "pantWidth": "1.47 m",
+    "colourDescription": "Shown with patterned cream shirting and dark charcoal pant fabric. Contact the shop for available combinations.",
+    "imageNote": "Images are for illustration only. Actual shirt and pant fabric colours may vary.",
+    "pricing": {
+      "wholesale": 350,
+      "retailMrp": 1399
+    },
+    "phoneEnquiry": true,
+    "colours": [],
+    "available": true,
+    "featured": false,
+    "published": true,
+    "sample": false,
+    "festival": false,
+    "images": [
+      {
+        "url": "/images/cityfine-gifting-set/window-box-front.webp",
+        "alt": "Straight-on view of the closed black-and-gold Cityfine gift box with the fabric visible through its window",
+        "displayScale": 0.895,
+        "galleryScale": 0.82
+      },
+      {
+        "url": "/images/cityfine-gifting-set/open-box.webp",
+        "alt": "Open Cityfine tray with patterned cream shirting and dark pant fabric, displayed on top of the box",
+        "displayScale": 0.88,
+        "galleryScale": 0.76
+      },
+      {
+        "url": "/images/cityfine-gifting-set/window-box-angle.webp",
+        "alt": "Angled view of the Cityfine window box with its gold ribbon handle",
+        "displayScale": 0.90,
+        "galleryScale": 0.83
+      },
+      {
+        "url": "/images/cityfine-gifting-set/box-back.webp",
+        "alt": "Back of the Cityfine gift box with gold detailing and a ribbon handle",
+        "displayScale": 0.915,
+        "galleryScale": 0.82
+      },
+      {
+        "url": "/images/cityfine-gifting-set/fabric-pair.webp",
+        "alt": "Close-up of the wrapped cream patterned and charcoal Cityfine fabrics",
+        "displayScale": 0.943,
+        "galleryScale": 0.77
+      },
+      {
+        "url": "/images/cityfine-gifting-set/outfit-example.webp",
+        "alt": "Example tailored outfit with a cream patterned shirt and dark trousers"
+      }
+    ]
+  },
+  {
     "slug": "festive-fabric-gift-box",
     "name": "Festive Fabric Gift Box",
     "categorySlug": "gifting-boxes",
@@ -207,6 +267,60 @@
     "images": []
   },
   {
+    "slug": "raymond-shirt-and-trouser-gifting-set",
+    "name": "Raymond Shirt & Trouser Fabric Gifting Set",
+    "categorySlug": "gifting-boxes",
+    "description": "Unstitched shirting and trouser fabric presented in a purple Raymond gift box with a display window.",
+    "brand": "Raymond",
+    "shirtLength": "2.5 m",
+    "shirtWidth": "0.9 m",
+    "pantLength": "1.3 m",
+    "pantWidth": "1.5 m",
+    "colourDescription": "The photos show cream checked shirting alongside dark charcoal trouser fabric. Contact the shop for available combinations.",
+    "imageNote": "Images are for illustration only. Actual shirt and trouser fabric colours may vary.",
+    "pricing": {
+      "wholesale": 550,
+      "retailMrp": 699
+    },
+    "phoneEnquiry": true,
+    "colours": [],
+    "available": true,
+    "featured": false,
+    "published": true,
+    "sample": false,
+    "festival": false,
+    "images": [
+      {
+        "url": "/images/raymond-gifting-set/window-box-front.webp",
+        "alt": "Straight-on view of the purple Raymond gift box with shirting and trouser fabric visible through the window",
+        "displayScale": 0.905,
+        "galleryScale": 0.82
+      },
+      {
+        "url": "/images/raymond-gifting-set/fabric-pair.webp",
+        "alt": "Folded cream checked shirting and charcoal trouser fabric with Raymond bands",
+        "displayScale": 0.875,
+        "galleryScale": 0.85
+      },
+      {
+        "url": "/images/raymond-gifting-set/window-box-angle.webp",
+        "alt": "Angled view of the purple Raymond window gift box",
+        "displayScale": 0.913,
+        "galleryScale": 0.83
+      },
+      {
+        "url": "/images/raymond-gifting-set/box-back.webp",
+        "alt": "Back of the Raymond gift box with printed styling illustrations",
+        "displayScale": 0.937,
+        "galleryScale": 0.88
+      },
+      {
+        "url": "/images/raymond-gifting-set/outfit-example.webp",
+        "alt": "Example tailored outfit with a cream checked shirt and dark trousers"
+      }
+    ]
+  },
+  {
     "slug": "sambodhi-favorite-shirt-and-pant-gifting-set",
     "name": "Sambodhi Favorite Shirt & Pant Fabric Gifting Set",
     "categorySlug": "gifting-boxes",
@@ -232,23 +346,33 @@
     "images": [
       {
         "url": "/images/sambodhi-favorite-gifting-set/box-top.webp",
-        "alt": "Top-down view of the closed brown Sambodhi Favorite gift box"
+        "alt": "Top-down view of the closed brown Sambodhi Favorite gift box",
+        "displayScale": 0.90,
+        "galleryScale": 0.85
       },
       {
         "url": "/images/sambodhi-favorite-gifting-set/open-box.webp",
-        "alt": "Open Sambodhi Favorite gift box with grey checked shirting and dark pant fabric"
+        "alt": "Open Sambodhi Favorite gift box with grey checked shirting and dark pant fabric",
+        "displayScale": 0.845,
+        "galleryScale": 0.76
       },
       {
         "url": "/images/sambodhi-favorite-gifting-set/fabric-pair.webp",
-        "alt": "Folded dark charcoal and light grey checked fabrics with Sambodhi bands"
+        "alt": "Folded dark charcoal and light grey checked fabrics with Sambodhi bands",
+        "displayScale": 0.875,
+        "galleryScale": 0.81
       },
       {
         "url": "/images/sambodhi-favorite-gifting-set/closed-box.webp",
-        "alt": "Closed brown Sambodhi Favorite gift box viewed at an angle"
+        "alt": "Closed brown Sambodhi Favorite gift box viewed at an angle",
+        "displayScale": 0.903,
+        "galleryScale": 0.9
       },
       {
         "url": "/images/sambodhi-favorite-gifting-set/box-front.webp",
-        "alt": "Front edge of the closed brown gift box with a fabric pull tab"
+        "alt": "Front edge of the closed brown gift box with a fabric pull tab",
+        "displayScale": 0.91,
+        "galleryScale": 0.89
       },
       {
         "url": "/images/sambodhi-favorite-gifting-set/outfit-example.webp",
@@ -283,6 +407,7 @@
       {
         "url": "/images/siyarams-gifting-set/open-box.webp",
         "alt": "Open red Siyaram’s gift box with pink shirt fabric and dark pant fabric",
+        "displayScale": 0.99,
         "packagingRole": "open"
       },
       {
@@ -296,20 +421,24 @@
       {
         "url": "/images/siyarams-gifting-set/closed-box-white.webp",
         "alt": "Red outer sleeve with white Siyaram’s Gifting lettering",
+        "displayScale": 0.985,
         "packagingRole": "sleeve"
       },
       {
         "url": "/images/siyarams-gifting-set/closed-box-gold.webp",
         "alt": "Red gift box inside the sleeve, with gold Siyaram’s Gifting lettering",
+        "displayScale": 0.943,
         "packagingRole": "box"
       },
       {
         "url": "/images/siyarams-gifting-set/branded-side.webp",
-        "alt": "Branded side of the red Siyaram’s gift box"
+        "alt": "Branded side of the red Siyaram’s gift box",
+        "displayScale": 0.94
       },
       {
         "url": "/images/siyarams-gifting-set/side-view.webp",
-        "alt": "Plain red side of the gift box"
+        "alt": "Plain red side of the gift box",
+        "displayScale": 0.953
       }
     ]
   },
@@ -339,27 +468,33 @@
     "images": [
       {
         "url": "/images/vimal-gifting-set/closed-box.webp",
-        "alt": "Angled view of the closed red Vimal gift box"
+        "alt": "Angled view of the closed red Vimal gift box",
+        "displayScale": 1.05
       },
       {
         "url": "/images/vimal-gifting-set/open-box.webp",
-        "alt": "Open red Vimal gift box with example shirt and pant fabrics"
+        "alt": "Open red Vimal gift box with example shirt and pant fabrics",
+        "displayScale": 1.02
       },
       {
         "url": "/images/vimal-gifting-set/lid.webp",
-        "alt": "Red gift box lid with gold Vimal Gifting lettering"
+        "alt": "Red gift box lid with gold Vimal Gifting lettering",
+        "displayScale": 1.09
       },
       {
         "url": "/images/vimal-gifting-set/latch.webp",
-        "alt": "Side view of the red gift box with its gold latch"
+        "alt": "Side view of the red gift box with its gold latch",
+        "displayScale": 1.04
       },
       {
         "url": "/images/vimal-gifting-set/hinges.webp",
-        "alt": "Rear edge of the red gift box with two gold hinges"
+        "alt": "Rear edge of the red gift box with two gold hinges",
+        "displayScale": 1.01
       },
       {
         "url": "/images/vimal-gifting-set/box-back.webp",
-        "alt": "Back of the red gift box with the packaging information"
+        "alt": "Back of the red gift box with the packaging information",
+        "displayScale": 1.075
       },
       {
         "url": "/images/vimal-gifting-set/outfit-example.webp",

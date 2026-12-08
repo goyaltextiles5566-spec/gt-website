@@ -38,7 +38,8 @@ function Thumb({ product }) {
   if (product.image) {
     return (
       <span className="hs-thumb hs-thumb--photo" aria-hidden="true">
-        <img src={product.image.url} alt="" loading="lazy" decoding="async" />
+        <img src={product.image.url} alt="" loading="lazy" decoding="async"
+          style={product.image.displayScale ? { '--photo-display-scale': product.image.displayScale } : undefined} />
       </span>
     )
   }

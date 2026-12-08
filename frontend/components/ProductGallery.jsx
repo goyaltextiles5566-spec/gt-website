@@ -17,7 +17,7 @@ function PackagingComparison({ sleeve, box, onSettled }) {
           <Photo photo={sleeve} eager onSettled={() => markReady(sleeve)} />
           <figcaption>Outer sleeve</figcaption>
         </figure>
-        <ArrowRight className="packaging-arrow" size={19} aria-hidden="true" />
+        <ArrowRight className="packaging-arrow" size={15} aria-hidden="true" />
         <figure className="packaging-view">
           <Photo photo={box} eager onSettled={() => markReady(box)} />
           <figcaption>Gift box inside</figcaption>
@@ -67,7 +67,7 @@ export function ProductGallery({ images, note, tone }) {
 
   return (
     <div className="gallery" role="group" aria-label="Product photos" onKeyDown={handleGalleryKey}>
-      <div className={`gallery-stage${hasPhotos ? ' gallery-stage--framed' : ''}`}>
+      <div className={`gallery-stage${hasPhotos ? ' gallery-stage--framed' : ''}`} data-has-comparison={comparisonIndex >= 0 || undefined}>
         <div className="gallery-slides">
           {hasPhotos ? slideIndices.map((index) => (
             <div key={index} className="gallery-slide"
@@ -75,7 +75,8 @@ export function ProductGallery({ images, note, tone }) {
               aria-hidden={index !== visible || undefined}>
               {index === comparisonIndex
                 ? <PackagingComparison sleeve={images[index]} box={box} onSettled={() => showPhoto(index)} />
-                : <Photo photo={images[index]} tone={tone} variant="detail" eager onSettled={() => showPhoto(index)} />}
+                : <Photo photo={images[index]} tone={tone} variant="detail" displayScale={images[index].galleryScale}
+                    eager onSettled={() => showPhoto(index)} />}
             </div>
           )) : <Photo tone={tone} variant="detail" />}
         </div>
@@ -102,7 +103,7 @@ export function ProductGallery({ images, note, tone }) {
                   <Photo photo={photo} decorative />
                   <Photo photo={box} decorative />
                 </div>
-              ) : <Photo photo={photo} decorative />}
+              ) : <Photo photo={photo} displayScale={photo.galleryScale} decorative />}
             </button>
           ))}
         </div>

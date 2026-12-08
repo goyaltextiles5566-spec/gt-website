@@ -204,7 +204,7 @@ html.search-open { overflow: hidden; }
   box-shadow: inset 0 0 0 1px #0d1e3719;
 }
 .hs-thumb--photo { background: var(--surface); }
-.hs-thumb--photo img { width: 100%; height: 100%; object-fit: cover; }
+.hs-thumb--photo img { width: 100%; height: 100%; object-fit: cover; scale: var(--photo-display-scale, 1); }
 .hs-thumb--swatch { background: linear-gradient(135deg, var(--swatch-a) 0 50%, var(--swatch-b) 50% 100%); }
 .hs-thumb--swatch::after {
   content: "";
