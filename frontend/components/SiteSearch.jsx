@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { ArrowRight, ArrowUpRight, CornerDownLeft, Gift, Layers3, Search, SearchX, X } from 'lucide-react'
-import { SiteLink } from './link.jsx'
-import { catalogueUrl, categories, emptyFilters, popularSearches, suggestProducts } from './catalogue.js'
+import { SiteLink } from './SiteLink.jsx'
+import { catalogueUrl, categories, emptyFilters, popularSearches, suggestProducts } from '../catalogue.js'
 
 const SUGGESTION_LIMIT = 5
 
