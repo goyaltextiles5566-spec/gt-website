@@ -3,31 +3,46 @@
     "name": "Suits",
     "slug": "suits",
     "description": "Structured fabrics for suits, blazers and occasions.",
-    "image": null
+    "image": {
+      "url": "/images/categories/suits-tailored.webp",
+      "alt": "A tailored navy suit worn over an ivory shirt"
+    }
   },
   {
     "name": "Pants",
     "slug": "pants",
     "description": "Versatile twills and cloth for tailored trousers.",
-    "image": null
+    "image": {
+      "url": "/images/categories/pants-tailored.webp",
+      "alt": "Slate-grey tailored trousers with a pressed crease"
+    }
   },
   {
     "name": "Shirts",
     "slug": "shirts",
     "description": "Crisp cottons, soft textures and everyday shirting.",
-    "image": null
+    "image": {
+      "url": "/images/categories/shirts-tailored.webp",
+      "alt": "A pale blue striped shirt with rolled sleeves"
+    }
   },
   {
     "name": "Kurta Pajama",
     "slug": "kurta-pajama",
     "description": "Fabrics for everyday kurtas and occasion wear.",
-    "image": null
+    "image": {
+      "url": "/images/categories/kurta-pajama-tailored.webp",
+      "alt": "A slate-blue kurta paired with ivory pajama trousers"
+    }
   },
   {
     "name": "Gifting Boxes",
     "slug": "gifting-boxes",
     "description": "Explore fabric gifting options for celebrations and special occasions.",
     "boxContentsNote": "Each box contains unstitched fabric for one person to have a shirt and a pair of pants made.",
-    "image": null
+    "image": {
+      "url": "/images/categories/gifting-boxes.webp",
+      "alt": "An open navy gift box containing folded ivory and navy fabrics"
+    }
   }
 ]
