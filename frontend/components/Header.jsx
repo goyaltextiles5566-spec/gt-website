@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { MapPin, Menu, Search, X } from 'lucide-react'
 import { catalogueUrl, emptyFilters, localizeStore } from '../catalogue.js'
 import { SiteLink } from './SiteLink.jsx'
@@ -8,6 +8,7 @@ import { SiteSearch } from './SiteSearch.jsx'
 import { Brand } from './Brand.jsx'
 import { navLinks } from '../lib/constants.js'
 import { useI18n } from '../lib/i18n.jsx'
+import { localizedPath } from '../lib/pagePaths.js'
 
 function currentPage(page, target) {
   return page === target || (page === 'product' && target === 'catalogue') ? 'page' : undefined
@@ -16,11 +17,13 @@ function currentPage(page, target) {
 const visitLink = { href: '/visit/', label: 'Visit the shop', labelHi: 'दुकान पर आएँ', page: 'visit' }
 
 function LanguageSwitcher() {
-  const { language, setLanguage, t } = useI18n()
+  const { language, t } = useI18n()
+  const { pathname, search, hash } = useLocation()
+  const href = (locale) => `${localizedPath(pathname, locale)}${search}${hash}`
   return (
     <div className="language-switcher" role="group" aria-label={t('Website language', 'वेबसाइट की भाषा')}>
-      <button type="button" lang="en" aria-label="English" aria-pressed={language === 'en'} onClick={() => setLanguage('en')}>EN</button>
-      <button type="button" lang="hi" aria-pressed={language === 'hi'} onClick={() => setLanguage('hi')}>हिन्दी</button>
+      <Link to={href('en')} hrefLang="en-IN" lang="en" aria-label="English" aria-current={language === 'en' ? 'page' : undefined}>EN</Link>
+      <Link to={href('hi')} hrefLang="hi-IN" lang="hi" aria-current={language === 'hi' ? 'page' : undefined}>हिन्दी</Link>
     </div>
   )
 }
@@ -75,12 +78,12 @@ export function Header({ store, page, pathname }) {
 
   // Shows every match for a search in the catalogue.
   function showResults(term) {
-    navigate(catalogueUrl('/catalogue/', { ...emptyFilters, q: term }))
+    navigate(localizedPath(catalogueUrl('/catalogue/', { ...emptyFilters, q: term }), language))
     closeSearch()
   }
 
   function goTo(url) {
-    navigate(url)
+    navigate(localizedPath(url, language))
     closeSearch(false)
   }
 
@@ -121,6 +124,7 @@ export function Header({ store, page, pathname }) {
             <SiteLink className="button button-small header-visit" href={visitLink.href} aria-current={currentPage(page, visitLink.page)}><MapPin size={15} />{t(visitLink.label, visitLink.labelHi)}</SiteLink>
             <details className="mobile-menu" ref={mobileMenu}
               onToggle={(event) => {
+                event.currentTarget.querySelector('nav')?.toggleAttribute('inert', !event.currentTarget.open)
                 if (event.currentTarget.open) {
                   if (document.activeElement === searchInput.current) {
                     event.currentTarget.querySelector('summary')?.focus({ preventScroll: true })
@@ -138,7 +142,7 @@ export function Header({ store, page, pathname }) {
                 <Menu className="toggle-icon" size={23} strokeWidth={1.6} aria-hidden="true" />
                 <X className="toggle-icon toggle-icon--close" size={23} strokeWidth={1.6} aria-hidden="true" />
               </summary>
-              <nav aria-label={t('Main navigation', 'वेबसाइट के मुख्य लिंक')}>
+              <nav aria-label={t('Main navigation', 'वेबसाइट के मुख्य लिंक')} inert="">
                 {[...navLinks, visitLink].map((link) => (
                   <SiteLink key={link.href} href={link.href} aria-current={currentPage(page, link.page)}>{t(link.label, link.labelHi)}</SiteLink>
                 ))}

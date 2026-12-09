@@ -1,5 +1,6 @@
 {
   "name": "Goyal Textiles",
+  "searchAliases": ["Goel Textiles", "गोयल टेक्सटाइल्स", "गोयल टेक्सटाइल", "गॉयल टेक्सटाइल्स", "गॉयल टेक्सटाइल", "गोएल टेक्सटाइल्स", "गोएल टेक्सटाइल", "गोयल टेक्स्टाइल्स", "गोयल", "गॉयल", "गोएल"],
   "tagline": "Wholesale Fabric Merchants",
   "owner": "Nitin Kumar",
   "locality": "Chandni Chowk",
@@ -9,6 +10,13 @@
     "shopOpened": 1997
   },
   "address": "556, Bagh Deewar, Mahajani Kucha, Katra Neel, Chandni Chowk, Old Delhi, Delhi, 110006",
+  "postalAddress": {
+    "streetAddress": "556, Bagh Deewar, Mahajani Kucha, Katra Neel, Chandni Chowk, Old Delhi",
+    "addressLocality": "Delhi",
+    "addressRegion": "Delhi",
+    "postalCode": "110006",
+    "addressCountry": "IN"
+  },
   "hi": {
     "tagline": "कपड़े के थोक व्यापारी",
     "owner": "नितिन कुमार",
@@ -16,7 +24,13 @@
     "history": { "firstMarket": "मनोहर मार्केट" },
     "address": "556, बाग दीवार, महाजनी कूचा, कटरा नील, चाँदनी चौक, पुरानी दिल्ली, दिल्ली, 110006"
   },
-  "hours": [],
+  "hours": [
+    {
+      "days": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+      "opens": "10:30",
+      "closes": "19:30"
+    }
+  ],
   "phone": "+919810777391",
   "whatsapp": "919810777391",
   "email": "",

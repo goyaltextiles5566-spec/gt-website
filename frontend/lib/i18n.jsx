@@ -1,20 +1,13 @@
-import { createContext, useContext, useMemo, useState } from 'react'
+import { createContext, useContext, useMemo } from 'react'
+import { useLocation } from 'react-router-dom'
+import { languageForPath } from './pagePaths.js'
 import { useIsoLayoutEffect } from './useIsoLayoutEffect.js'
 
-const storageKey = 'goyal-textiles-language'
 const LanguageContext = createContext(null)
 
 export function LanguageProvider({ children }) {
-  // Start in English to match the static HTML, then restore the preference before paint.
-  const [language, setLanguageState] = useState('en')
-
-  useIsoLayoutEffect(() => {
-    try {
-      if (window.localStorage.getItem(storageKey) === 'hi') setLanguageState('hi')
-    } catch {
-      // The switcher still works for the current visit if browser storage is disabled.
-    }
-  }, [])
+  const { pathname } = useLocation()
+  const language = languageForPath(pathname)
 
   useIsoLayoutEffect(() => {
     document.documentElement.lang = `${language}-IN`
@@ -23,14 +16,6 @@ export function LanguageProvider({ children }) {
   const value = useMemo(() => ({
     language,
     t: (english, hindi) => language === 'hi' ? hindi : english,
-    setLanguage(next) {
-      setLanguageState(next)
-      try {
-        window.localStorage.setItem(storageKey, next)
-      } catch {
-        // Updating the current page does not depend on browser storage.
-      }
-    },
   }), [language])
 
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>

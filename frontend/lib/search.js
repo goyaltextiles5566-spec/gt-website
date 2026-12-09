@@ -4,13 +4,55 @@ export const compareProducts = (a, b) => byName.compare(a.name, b.name) || byNam
 
 // ---------------------------------------------------------------------------
 // Search
-// Text is folded (lower-case, accents and apostrophes removed) so "siyarams"
-// finds "Siyaram’s" and "Cafe" finds "Café".
+// Treat Devanagari spellings with or without nukta as equivalent, while keeping
+// vowel signs and other marks that change the word. Fold accents and apostrophes
+// so "siyarams" finds "Siyaram’s" and "Cafe" finds "Café".
 // ---------------------------------------------------------------------------
 const fold = (value) => String(value ?? '').normalize('NFD')
-  .replace(/[\u0300-\u036f'’\u200c\u200d]/g, '').normalize('NFC').toLowerCase()
-// Keep the vowel signs and other combining marks that form words in Hindi.
+  .replace(/[\u0300-\u036f\u093c'’\u200c\u200d]/g, '').normalize('NFC').toLowerCase()
 export const tokenize = (value) => fold(value).split(/[^\p{L}\p{M}\p{N}]+/u).filter(Boolean)
+
+const graphemes = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter('hi', { granularity: 'grapheme' }) : null
+
+// Map matches in folded text back to whole graphemes in the original label.
+// On older browsers, mark whole words so Hindi conjuncts still stay together.
+export function searchHighlightParts(label, query) {
+  const terms = new Set(tokenize(query))
+  if (!label || !terms.size) return [{ text: label, hit: false }]
+
+  const segments = graphemes?.segment(label)
+    ?? Array.from(label.matchAll(/\S+|\s+/gu), (match) => ({ segment: match[0], index: match.index }))
+  let normalized = ''
+  const offsets = []
+  for (const { segment, index } of segments) {
+    const folded = fold(segment)
+    normalized += folded
+    const range = { start: index, end: index + segment.length }
+    for (let position = 0; position < folded.length; position += 1) offsets.push(range)
+  }
+
+  const marked = new Uint8Array(label.length)
+  for (const term of terms) {
+    // tokenize only returns letters, marks, and numbers, which are safe inside the pattern.
+    const matches = Array.from(normalized.matchAll(new RegExp(`(^|[^\\p{L}\\p{M}\\p{N}])${term}`, 'gu')),
+      (match) => match.index + match[1].length)
+    if (!matches.length && term.length > 1) {
+      for (const match of normalized.matchAll(new RegExp(term, 'gu'))) matches.push(match.index)
+    }
+    for (const position of matches) {
+      marked.fill(1, offsets[position].start, offsets[position + term.length - 1].end)
+    }
+  }
+
+  const parts = []
+  let start = 0
+  for (let end = 1; end <= label.length; end += 1) {
+    if (end < label.length && marked[start] === marked[end]) continue
+    parts.push({ text: label.slice(start, end), hit: Boolean(marked[start]) })
+    start = end
+  }
+  return parts
+}
 
 export function buildSearchIndex(product, category, translated = product, translatedCategory = category) {
   const names = [...new Set([product.name, translated.name, ...(translated.searchAliases ?? [])].map(fold))]
@@ -95,9 +137,17 @@ function rank(items, terms, phrase, fuzzy) {
     || compareProducts(a.product, b.product)).map(({ product }) => product)
 }
 
-// Every product matching the query, best match first. Without a query the items come back unchanged.
-export function searchProducts(items, query) {
+// A shop name identifies this catalogue rather than a product. Drop a matching
+// shop name so "Goyal Textiles shirts" ranks the same items as "shirts".
+export function searchProducts(items, query, shopAliases = []) {
   const terms = tokenize(query)
+  const aliases = shopAliases.map(tokenize).filter((alias) => alias.length).sort((a, b) => b.length - a.length)
+  for (const alias of aliases) {
+    const start = terms.findIndex((_, index) => alias.every((word, offset) => terms[index + offset] === word))
+    if (start === -1) continue
+    terms.splice(start, alias.length)
+    break
+  }
   if (!terms.length) return { matches: items, fuzzy: false }
   const phrase = terms.join(' ')
   const exact = rank(items, terms, phrase, false)

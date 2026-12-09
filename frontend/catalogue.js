@@ -4,14 +4,20 @@ import productRecords from 'virtual:published-products'
 import { localizeCategory } from './lib/catalogueLocalization.js'
 import { createCatalogue } from './lib/catalogueModel.js'
 import { createPageMetadata } from './lib/pageMetadata.js'
-import { byName, searchProducts, tokenize } from './lib/search.js'
+import { byName, searchProducts as findProducts, tokenize } from './lib/search.js'
 
-export { searchProducts }
 export { localizeCategory, localizeProduct, localizeSearchSuggestion, localizeStore } from './lib/catalogueLocalization.js'
-export const store = storeData
+const shopAliases = [storeData.name, ...(storeData.searchAliases ?? [])]
 
-const catalogue = createCatalogue({ store, categoryData, productRecords })
-export const { categories, products, featuredProducts, festivalProducts, festivalCategories } = catalogue
+export function searchProducts(items, query) {
+  return findProducts(items, query, shopAliases)
+}
+
+// Running Vite directly still works when a fresh checkout has no generated image manifest yet.
+const manifests = import.meta.glob('./generated/image-variants.json', { eager: true, import: 'default' })
+const imageVariants = manifests['./generated/image-variants.json']?.photos
+const catalogue = createCatalogue({ store: storeData, categoryData, productRecords, imageVariants })
+export const { store, categories, products, featuredProducts, festivalProducts, festivalCategories } = catalogue
 export const { pageMetadata, publicPagePaths } = createPageMetadata(catalogue)
 
 // Up to `limit` autocomplete suggestions for what has been typed so far.

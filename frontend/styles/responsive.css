@@ -195,7 +195,7 @@ a, button, summary { -webkit-tap-highlight-color: transparent; }
   .visit-layout { gap: 2rem; }
   .contact-panel h2 { margin-bottom: 1rem; }
   .contact-buttons { margin-top: 1.3rem; }
-  .location-embed { height: clamp(19rem, 82vw, 26rem); }
+  .shop-map-frame { height: clamp(19rem, 82vw, 26rem); }
   .shop-map-toolbar { padding: .7rem .75rem; }
   .shop-map-views button { min-height: 2.6rem; }
 

@@ -1,5 +1,7 @@
-// Page descriptions and share previews for the static pages and the live site.
-export function createPageMetadata({ store, categories, products }, language = 'en') {
+import { localizeCategory, localizeProduct, localizeStore } from './catalogueLocalization.js'
+import { basePagePath, languageForPath, localizedPath } from './pagePaths.js'
+
+function describePages({ store, categories, products }, language) {
   const t = (english, hindi) => language === 'hi' ? hindi : english
   const notFound = [t('Page Not Found', 'पेज नहीं मिला'), t(
     `Browse the ${store.name} catalogue to find fabrics and collections.`,
@@ -49,4 +51,33 @@ export function createPageMetadata({ store, categories, products }, language = '
   }
 
   return { pageMetadata, publicPagePaths }
+}
+
+// Use the same descriptions and path pairs for prerendered and client-side pages.
+export function createPageMetadata(catalogue) {
+  const { store, categories, products } = catalogue
+  const en = describePages(catalogue, 'en')
+  const hi = describePages({
+    store: localizeStore(store, 'hi'),
+    categories: categories.map((category) => localizeCategory(category, 'hi')),
+    products: products.map((product) => localizeProduct(product, 'hi')),
+  }, 'hi')
+
+  function pageMetadata(pathname) {
+    // The static renderer supplies paths like `hi/visit`, whereas the router includes the leading slash.
+    const absolute = pathname.startsWith('/') ? pathname : `/${pathname}`
+    const language = languageForPath(absolute)
+    const base = basePagePath(absolute)
+    const path = base.endsWith('/') ? base : `${base}/`
+    const page = (language === 'hi' ? hi : en).pageMetadata(path)
+    return {
+      ...page,
+      language,
+      path: localizedPath(path, language),
+      alternates: { en: path, hi: localizedPath(path, 'hi') },
+      showStore: path === '/' || path === '/visit/',
+    }
+  }
+
+  return { pageMetadata, publicPagePaths: en.publicPagePaths.flatMap((path) => [path, localizedPath(path, 'hi')]) }
 }

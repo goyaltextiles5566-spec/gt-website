@@ -4,12 +4,16 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "prebuild": "npm run images:variants",
     "build": "vite-react-ssg build",
+    "predev": "npm run images:variants",
     "dev": "vite --port 8000 --strictPort",
     "preview": "vite preview",
-    "images": "node scripts/optimize-images.mjs"
+    "images": "node scripts/optimize-images.mjs",
+    "images:variants": "node scripts/generate-image-variants.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/noto-sans-devanagari": "5.3.2",
     "@fontsource/cormorant-garamond": "^5.2.0",
     "@fontsource/dm-sans": "^5.2.0",
     "@fontsource/manrope": "^5.3.2",

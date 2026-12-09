@@ -8,17 +8,14 @@ import store from './frontend/data/store.json' with { type: 'json' }
 import categoryData from './frontend/data/categories.json' with { type: 'json' }
 import { createCatalogue, isListed, productPhoto } from './frontend/lib/catalogueModel.js'
 import { createPageMetadata } from './frontend/lib/pageMetadata.js'
+import { pageHeadTags, siteSettings } from './frontend/lib/pageHead.js'
 
 const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }
 const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (character) => entities[character])
 
-function configuredOrigin(value) {
-  if (!value) return ''
-  const url = new URL(value)
-  if (url.protocol !== 'https:' || url.pathname !== '/' || url.search || url.hash || url.username || url.password) {
-    throw new Error('VITE_SITE_URL must be the public HTTPS origin, without a path or query.')
-  }
-  return url.origin
+function renderHeadTag([tag, attributes, content]) {
+  const attrs = Object.entries(attributes).map(([name, value]) => `${name}="${escapeHtml(value)}"`).join(' ')
+  return `<${tag} ${attrs} data-page-meta>${content === undefined ? '' : `${content}</${tag}>`}`
 }
 
 const productsDirectory = normalizePath(fileURLToPath(new URL('./frontend/data/products', import.meta.url)))
@@ -184,8 +181,8 @@ export default defineConfig(({ command, mode }) => {
   const getMetadata = () => createPageMetadata(createCatalogue({ store, categoryData, productRecords: getProducts() }))
   const buildMetadata = command === 'build' ? getMetadata() : undefined
   const env = loadEnv(mode, process.cwd(), 'VITE_')
-  const origin = configuredOrigin((env.VITE_SITE_URL || store.siteUrl || '').trim())
-  const indexingEnabled = Boolean(origin) && !store.showDemo
+  const settings = siteSettings(store, env.VITE_SITE_URL)
+  const { origin, indexingEnabled } = settings
 
   return {
     plugins: [publishedCatalogue(getProducts), tailwindcss()],
@@ -196,27 +193,15 @@ export default defineConfig(({ command, mode }) => {
       beastiesOptions: false,
       onBeforePageRender(path, html) {
         const page = (buildMetadata ?? getMetadata()).pageMetadata(path)
-        const route = path.endsWith('/') ? path : `${path}/`
-        const canonical = origin && !page.noindex ? new URL(route, origin).href : ''
-        const image = page.image?.url || page.image || '/images/og-image-1200x630.webp'
-        const imageUrl = origin ? new URL(image, origin).href : image
-        const tags = [
-          `<meta name="description" content="${escapeHtml(page.description)}">`,
-          `<meta property="og:title" content="${escapeHtml(page.title)}">`,
-          `<meta property="og:description" content="${escapeHtml(page.description)}">`,
-          '<meta property="og:type" content="website">',
-          `<meta property="og:image" content="${escapeHtml(imageUrl)}">`,
-        ]
-        if (canonical) {
-          tags.push(`<link rel="canonical" href="${escapeHtml(canonical)}">`)
-          tags.push(`<meta property="og:url" content="${escapeHtml(canonical)}">`)
-        }
-        if (!indexingEnabled || page.noindex) tags.push('<meta name="robots" content="noindex,follow">')
-        return html.replace(/<title>[^<]*<\/title>/, (title) => `${title}\n    ${tags.join('\n    ')}`)
+        const tags = pageHeadTags(page, store, settings).map(renderHeadTag).join('\n    ')
+        return html.replace(/(<html\b[^>]*\blang=")[^"]*"/, (_, opening) => `${opening}${page.language}-IN"`)
+          .replace(/<title>[^<]*<\/title>/, () => `<title>${escapeHtml(page.title)}</title>\n    ${tags}`)
       },
       async onFinished(directory) {
-        const notFound = join(directory, '404.html')
-        if (!existsSync(notFound)) await copyFile(join(directory, '404', 'index.html'), notFound)
+        for (const prefix of ['', 'hi']) {
+          const notFound = join(directory, prefix, '404.html')
+          if (!existsSync(notFound)) await copyFile(join(directory, prefix, '404', 'index.html'), notFound)
+        }
 
         const robots = indexingEnabled
           ? `User-agent: *\nAllow: /\nSitemap: ${origin}/sitemap.xml\n`

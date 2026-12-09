@@ -3,6 +3,7 @@
 // during static generation and in vite.config.js.
 import { buildSearchIndex, compareProducts } from './search.js'
 import { localizeCategory, localizeProduct } from './catalogueLocalization.js'
+import { withResponsiveSources } from './responsiveImages.js'
 
 // A product is listed when it is published, and sample products only appear while showDemo is on.
 export const isListed = (record, store) => Boolean(record?.published) && (store.showDemo || !record.sample)
@@ -17,8 +18,8 @@ export function productPhoto({ file, url, ...photo }, imageDir) {
   return { ...photo, url: typeof url === 'string' && url.trim() ? url.trim() : localUrl }
 }
 
-function shapeProduct(record, category) {
-  const recordImages = (record.images ?? []).map((photo) => productPhoto(photo, record.imageDir))
+function shapeProduct(record, category, imageVariants) {
+  const recordImages = (record.images ?? []).map((photo) => withResponsiveSources(productPhoto(photo, record.imageDir), imageVariants))
   const box = recordImages.find((photo) => photo.packagingRole === 'box')
   const sleeve = recordImages.find((photo) => photo.packagingRole === 'sleeve')
   const openBox = recordImages.find((photo) => photo.packagingRole === 'open')
@@ -58,16 +59,17 @@ function shapeProduct(record, category) {
   return { ...product, searchIndex: buildSearchIndex(product, category, translated, localizeCategory(category, 'hi')) }
 }
 
-export function createCatalogue({ store, categoryData, productRecords }) {
+export function createCatalogue({ store, categoryData, productRecords, imageVariants }) {
   const categories = categoryData.map((category) => ({
     ...category,
+    image: withResponsiveSources(category.image, imageVariants),
     url: `/catalogue/${category.slug}/`,
   }))
   const categoriesBySlug = new Map(categories.map((category) => [category.slug, category]))
 
   const products = productRecords
     .filter((record) => isListed(record, store))
-    .map((record) => shapeProduct(record, categoriesBySlug.get(record.categorySlug)))
+    .map((record) => shapeProduct(record, categoriesBySlug.get(record.categorySlug), imageVariants))
     .sort((a, b) => Number(b.featured) - Number(a.featured) || compareProducts(a, b))
 
   const featuredProducts = products.filter((product) => product.featured).slice(0, 4)
@@ -77,5 +79,11 @@ export function createCatalogue({ store, categoryData, productRecords }) {
   const festivalSlugs = new Set(['kurta-pajama', 'suits', 'gifting-boxes'])
   const festivalCategories = categories.filter((category) => festivalSlugs.has(category.slug))
 
-  return { store, categories, products, featuredProducts, festivalProducts, festivalCategories }
+  const shop = imageVariants ? {
+    ...store,
+    heroSlides: store.heroSlides?.map((photo) => withResponsiveSources(photo, imageVariants)),
+    heroImage: withResponsiveSources(store.heroImage, imageVariants),
+    storyImage: withResponsiveSources(store.storyImage, imageVariants),
+  } : store
+  return { store: shop, categories, products, featuredProducts, festivalProducts, festivalCategories }
 }

@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { Outlet, useLocation, useNavigationType } from 'react-router-dom'
 import { store } from '../catalogue.js'
-import { pageForPath } from '../lib/pagePaths.js'
+import { basePagePath, pageForPath } from '../lib/pagePaths.js'
 import { Header } from './Header.jsx'
 import { Footer } from './Footer.jsx'
 import { WhatsAppShortcut } from './WhatsApp.jsx'
@@ -19,7 +19,9 @@ function jumpTo(top) {
 const scrollPositions = new Map()
 
 export function Layout() {
-  const { pathname, key } = useLocation()
+  const location = useLocation()
+  const { key } = location
+  const pathname = basePagePath(location.pathname)
   const navigationType = useNavigationType()
   const page = pageForPath(pathname)
   const mainContent = useRef(null)
@@ -62,23 +64,18 @@ export function Layout() {
     const observer = new IntersectionObserver((entries) => {
       for (const entry of entries) {
         if (!entry.isIntersecting) continue
-        entry.target.removeAttribute('data-pending')
         entry.target.setAttribute('data-revealed', '')
         observer.unobserve(entry.target)
       }
-    }, { rootMargin: '0px 0px -40px', threshold: 0.05 })
+    }, { rootMargin: '0px 0px 24px' })
 
-    // Only blocks that start below the fold are held back; anything already on screen is left alone.
+    // Start just before a section enters view. Content stays readable while the observer waits.
     document.querySelectorAll('[data-reveal]:not([data-revealed])').forEach((section) => {
       if (section.getBoundingClientRect().top < window.innerHeight) return
-      section.setAttribute('data-pending', '')
       observer.observe(section)
     })
 
-    return () => {
-      observer.disconnect()
-      document.querySelectorAll('[data-pending]').forEach((section) => section.removeAttribute('data-pending'))
-    }
+    return () => observer.disconnect()
   }, [pathname])
 
   return (

@@ -1,9 +1,8 @@
 import { useLocation } from 'react-router-dom'
 import { cataloguePage, categories, featuredProducts, festivalCategories, festivalProducts, pageMetadata, products, store } from './catalogue.js'
-import { registerPage } from './lib/pagePaths.js'
-import { localizeCategory, localizeProduct, localizeStore } from './lib/catalogueLocalization.js'
+import { localizedPath, registerPage } from './lib/pagePaths.js'
 import { LanguageProvider, useI18n } from './lib/i18n.jsx'
-import { createPageMetadata } from './lib/pageMetadata.js'
+import { pageHeadTags, siteSettings } from './lib/pageHead.js'
 import { useIsoLayoutEffect } from './lib/useIsoLayoutEffect.js'
 import { Layout } from './components/Layout.jsx'
 import { Home } from './pages/Home.jsx'
@@ -16,6 +15,7 @@ import { PrivacyAndTerms } from './pages/PrivacyAndTerms.jsx'
 import { NotFound } from './pages/NotFound.jsx'
 
 const pages = { home: Home, catalogue: Catalogue, product: FabricDetail, story: Story, festival: Festival, visit: Visit, privacyAndTerms: PrivacyAndTerms, notFound: NotFound }
+const settings = siteSettings(store, import.meta.env.VITE_SITE_URL)
 
 function PageView({ page, ...props }) {
   const Page = pages[page]
@@ -25,52 +25,49 @@ function PageView({ page, ...props }) {
 }
 
 function SiteLayout() {
-  const { language, t } = useI18n()
   const { pathname } = useLocation()
 
   useIsoLayoutEffect(() => {
-    document.title = `${store.name} - ${t('A Fabric Shop', 'कपड़े की दुकान')}`
-    const metadata = language === 'hi' ? hindiPageMetadata(pathname) : pageMetadata(pathname)
-    document.querySelector('meta[name="description"]')?.setAttribute('content', metadata.description)
-    document.querySelector('meta[property="og:title"]')?.setAttribute('content', metadata.title)
-    document.querySelector('meta[property="og:description"]')?.setAttribute('content', metadata.description)
-  }, [language, pathname, t])
+    const metadata = pageMetadata(pathname)
+    document.title = metadata.title
+    document.head.querySelectorAll('[data-page-meta]').forEach((element) => element.remove())
+    for (const [tag, attributes, content] of pageHeadTags(metadata, store, settings)) {
+      const element = document.createElement(tag)
+      element.setAttribute('data-page-meta', '')
+      for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value)
+      if (content) element.textContent = content
+      document.head.append(element)
+    }
+  }, [pathname])
 
   return <Layout />
 }
 
-let localizedPageMetadata
-function hindiPageMetadata(path) {
-  if (!localizedPageMetadata) {
-    localizedPageMetadata = createPageMetadata({
-      store: localizeStore(store, 'hi'),
-      categories: categories.map((category) => localizeCategory(category, 'hi')),
-      products: products.map((product) => localizeProduct(product, 'hi')),
-    }, 'hi').pageMetadata
-  }
-  return localizedPageMetadata(path)
-}
-
-function pageRoute(pathname, page, props = {}) {
+function pagePair(pathname, page, props = {}) {
   registerPage(pathname, page)
+  // Both routes share the page key, so switching language preserves local state.
   const element = <PageView key={pathname} page={page} {...props} />
-  return pathname === '/' ? { index: true, element } : { path: pathname.replace(/^\/|\/$/g, ''), element }
+  return ['en', 'hi'].map((language) => {
+    const path = localizedPath(pathname, language).replace(/^\/|\/$/g, '')
+    return path ? { path, element } : { index: true, element }
+  })
 }
 
 const pageRoutes = [
-  pageRoute('/', 'home', { categories, featured: featuredProducts }),
-  pageRoute('/catalogue/', 'catalogue'),
-  ...categories.map((category) => pageRoute(category.url, 'catalogue', { category })),
-  ...products.map((product) => pageRoute(product.url, 'product', {
+  ...pagePair('/', 'home', { categories, featured: featuredProducts }),
+  ...pagePair('/catalogue/', 'catalogue'),
+  ...categories.flatMap((category) => pagePair(category.url, 'catalogue', { category })),
+  ...products.flatMap((product) => pagePair(product.url, 'product', {
     product,
     related: products.filter((item) => item.categorySlug === product.categorySlug && item.slug !== product.slug).slice(0, 4),
   })),
-  pageRoute('/festivals/', 'festival', { categories: festivalCategories, products: festivalProducts }),
-  pageRoute('/our-story/', 'story'),
-  pageRoute('/visit/', 'visit'),
-  pageRoute('/privacy-and-terms/', 'privacyAndTerms'),
-  pageRoute('/404/', 'notFound'),
-  pageRoute('*', 'notFound'),
+  ...pagePair('/festivals/', 'festival', { categories: festivalCategories, products: festivalProducts }),
+  ...pagePair('/our-story/', 'story'),
+  ...pagePair('/visit/', 'visit'),
+  ...pagePair('/privacy-and-terms/', 'privacyAndTerms'),
+  ...pagePair('/404/', 'notFound'),
+  { path: 'hi/*', element: <PageView key="/404/" page="notFound" /> },
+  { path: '*', element: <PageView key="/404/" page="notFound" /> },
 ]
 
 export const routes = [{ path: '/', element: <LanguageProvider><SiteLayout /></LanguageProvider>, children: pageRoutes }]

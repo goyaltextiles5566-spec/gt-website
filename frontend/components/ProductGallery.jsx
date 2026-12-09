@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react'
 import { Photo } from './Photo.jsx'
 import { useI18n } from '../lib/i18n.jsx'
+import { imageSizes } from '../lib/responsiveImages.js'
 
 function PackagingComparison({ sleeve, box, onSettled }) {
   const { t } = useI18n()
@@ -16,12 +17,12 @@ function PackagingComparison({ sleeve, box, onSettled }) {
     <div className="packaging-comparison">
       <div className="packaging-views">
         <figure className="packaging-view">
-          <Photo photo={sleeve} eager onSettled={() => markReady('sleeve')} />
+          <Photo photo={sleeve} sizes={imageSizes.comparison} eager onSettled={() => markReady('sleeve')} />
           <figcaption>{t('Outer sleeve', 'बाहरी कवर')}</figcaption>
         </figure>
         <ArrowRight className="packaging-arrow" size={15} aria-hidden="true" />
         <figure className="packaging-view">
-          <Photo photo={box} eager onSettled={() => markReady('box')} />
+          <Photo photo={box} sizes={imageSizes.comparison} eager onSettled={() => markReady('box')} />
           <figcaption>{t('Gift box inside', 'अंदर का गिफ्ट बॉक्स')}</figcaption>
         </figure>
       </div>
@@ -45,7 +46,7 @@ export function ProductGallery({ images, note, tone }) {
     setSelection((current) => {
       if (index === current.active) return current
       if (index === current.previous) return { active: index, visible: index, previous: current.visible }
-      return { ...current, active: index, previous: null }
+      return { ...current, active: index }
     })
   }
 
@@ -109,10 +110,10 @@ export function ProductGallery({ images, note, tone }) {
               aria-pressed={active === index} onClick={() => selectPhoto(index)}>
               {index === comparisonIndex ? (
                 <div className="packaging-thumbnail">
-                  <Photo photo={photo} decorative />
-                  <Photo photo={box} decorative />
+                  <Photo photo={photo} sizes={imageSizes.galleryThumb} decorative />
+                  <Photo photo={box} sizes={imageSizes.galleryThumb} decorative />
                 </div>
-              ) : <Photo photo={photo} displayScale={photo.galleryScale} decorative />}
+              ) : <Photo photo={photo} displayScale={photo.galleryScale} sizes={imageSizes.galleryThumb} decorative />}
             </button>
           ))}
         </div>

@@ -27,7 +27,7 @@ export function Home({ store, categories, featured }) {
             )}</p>
             <div className="button-row">
               <SiteLink className="button" href="/catalogue/">{t('Browse catalogue', 'कैटलॉग देखें')}</SiteLink>
-              <SiteLink className="button button-outline" href="/visit/"><MapPin size={17} /> {t('Plan your visit', 'दुकान कैसे आएँ')}</SiteLink>
+              <SiteLink className="button button-outline" href="/visit/"><MapPin size={17} /> {t('Plan your visit', 'दुकान आने की जानकारी')}</SiteLink>
             </div>
           </div>
           <HeroSlideshow images={heroSlides} />

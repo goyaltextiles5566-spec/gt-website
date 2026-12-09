@@ -6,7 +6,7 @@
   color-scheme: light;
   font-family: 'DM Sans', Arial, sans-serif;
   --serif: 'Cormorant Garamond', Georgia, serif;
-  --devanagari: 'Noto Sans Devanagari', 'Nirmala UI', 'Kohinoor Devanagari', Mangal;
+  --devanagari: 'Noto Sans Devanagari Variable', 'Nirmala UI', 'Kohinoor Devanagari', Mangal;
   --navy: #0d1e37;
   --blue: #254b75;
   --black: #172235;
@@ -146,7 +146,9 @@ main:focus { outline: 0; }
   background: var(--white);
   white-space: nowrap;
 }
-.language-switcher button {
+.language-switcher a {
+  display: grid;
+  place-items: center;
   min-width: 2.75rem;
   padding: .25rem .42rem;
   border: 0;
@@ -154,12 +156,12 @@ main:focus { outline: 0; }
   color: var(--muted);
   font: 700 .82rem/1.25 'DM Sans', var(--devanagari), sans-serif;
 }
-.language-switcher button + button { border-inline-start: 1px solid var(--line); }
-.language-switcher button:first-child { border-start-start-radius: var(--segment-radius); border-end-start-radius: var(--segment-radius); }
-.language-switcher button:last-child { border-start-end-radius: var(--segment-radius); border-end-end-radius: var(--segment-radius); }
-.language-switcher button:not([aria-pressed="true"]):hover { background: var(--surface); color: var(--navy); }
-.language-switcher button[aria-pressed="true"] { background: var(--navy); color: var(--white); }
-.language-switcher button:focus-visible { position: relative; z-index: 1; outline-offset: 2px; }
+.language-switcher a + a { border-inline-start: 1px solid var(--line); }
+.language-switcher a:first-child { border-start-start-radius: var(--segment-radius); border-end-start-radius: var(--segment-radius); }
+.language-switcher a:last-child { border-start-end-radius: var(--segment-radius); border-end-end-radius: var(--segment-radius); }
+.language-switcher a:not([aria-current="page"]):hover { background: var(--surface); color: var(--navy); }
+.language-switcher a[aria-current="page"] { background: var(--navy); color: var(--white); }
+.language-switcher a:focus-visible { position: relative; z-index: 1; outline-offset: 2px; }
 .icon-button {
   display: grid;
   width: 2.75rem;
@@ -183,21 +185,22 @@ main:focus { outline: 0; }
   transform: rotate(12deg) scale(.88);
 }
 .mobile-menu[open] summary .toggle-icon--close { opacity: 1; transform: none; }
-.mobile-menu { display: none; }
+.mobile-menu { --menu-duration: 210ms; display: none; }
 .mobile-menu summary { cursor: pointer; list-style: none; }
 .mobile-menu summary::-webkit-details-marker { display: none; }
 .mobile-menu nav { position: absolute; inset: 100% 0 auto; display: grid; padding: .45rem var(--gutter) .9rem; background: var(--white); border-bottom: 1px solid var(--line); border-radius: 0 0 var(--radius-panel) var(--radius-panel); box-shadow: 0 .4rem .75rem #17253710; }
 .mobile-menu nav a { padding: .6rem 0; color: var(--navy); font-weight: 600; text-underline-offset: .3rem; }
-.mobile-menu[open] nav { animation: enter-up var(--motion-normal) var(--ease-out) both; }
-@supports selector(details::details-content) {
-  .mobile-menu::details-content { transition: content-visibility var(--motion-normal) allow-discrete; }
-  .mobile-menu nav {
+.mobile-menu[open] nav { animation: enter-up var(--menu-duration) var(--ease-out) both; }
+@supports selector(details::details-content) and (transition-behavior: allow-discrete) {
+  .mobile-menu::details-content {
     opacity: 0;
+    transition: opacity var(--menu-duration) ease-in-out, content-visibility var(--menu-duration) allow-discrete;
+  }
+  .mobile-menu[open]::details-content { opacity: 1; transition: none; }
+  .mobile-menu nav {
     visibility: hidden;
     pointer-events: none;
-    transform: translateY(-.35rem);
-    transition: opacity var(--motion-normal), transform var(--motion-normal) var(--ease-out),
-      visibility 0s linear var(--motion-normal);
+    transition: visibility 0s linear var(--menu-duration);
   }
-  .mobile-menu[open] nav { animation: none; opacity: 1; visibility: visible; pointer-events: auto; transform: none; transition-delay: 0s; }
+  .mobile-menu[open] nav { visibility: visible; pointer-events: auto; transition-delay: 0s; }
 }

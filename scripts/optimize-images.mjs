@@ -7,6 +7,7 @@ const BUDGET_BYTES = 300 * 1024
 const MAX_SIDE = 1600
 const QUALITIES = [92, 88, 84]
 const PHOTO_EXTENSION = /\.(webp|jpe?g|png|gif|avif)$/i
+const isOriginalPhoto = (file) => PHOTO_EXTENSION.test(file) && !/\.w(?:240|800)\.webp$/i.test(file)
 
 const root = await realpath(fileURLToPath(new URL('../public/images/', import.meta.url)))
 const args = process.argv.slice(2)
@@ -15,7 +16,7 @@ const checkOnly = args.includes('--check') || targets.length === 0
 
 async function photoFiles(path) {
   const metadata = await stat(path)
-  if (metadata.isFile()) return PHOTO_EXTENSION.test(path) ? [path] : []
+  if (metadata.isFile()) return isOriginalPhoto(path) ? [path] : []
   if (!metadata.isDirectory()) return []
 
   const contents = await readdir(path, { withFileTypes: true })
@@ -23,7 +24,7 @@ async function photoFiles(path) {
   for (const entry of contents) {
     const child = join(path, entry.name)
     if (entry.isDirectory()) files.push(...await photoFiles(child))
-    else if (entry.isFile() && PHOTO_EXTENSION.test(entry.name)) files.push(child)
+    else if (entry.isFile() && isOriginalPhoto(entry.name)) files.push(child)
   }
   return files
 }

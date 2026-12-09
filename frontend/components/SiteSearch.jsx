@@ -3,35 +3,10 @@ import { ArrowRight, ArrowUpRight, CornerDownLeft, Gift, Layers3, Search, Search
 import { SiteLink } from './SiteLink.jsx'
 import { catalogueUrl, categories, emptyFilters, localizeCategory, localizeProduct, localizeSearchSuggestion, popularSearches, suggestProducts } from '../catalogue.js'
 import { useI18n } from '../lib/i18n.jsx'
+import { imageSizes } from '../lib/responsiveImages.js'
+import { searchHighlightParts } from '../lib/search.js'
 
 const SUGGESTION_LIMIT = 5
-
-const fold = (value) => String(value).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
-
-// Splits a product name into plain and highlighted parts so the characters
-// the visitor has typed stand out, e.g. "Sh" in "Shirting".
-function highlight(name, query) {
-  const lower = fold(name)
-  // Only highlight when folding kept the string the same length, so indexes line up.
-  if (lower.length !== name.length) return name
-  const terms = Array.from(new Set(fold(query).split(/\s+/).filter(Boolean))).sort((a, b) => b.length - a.length)
-  const marked = new Array(name.length).fill(false)
-  for (const term of terms) {
-    const wordStart = new RegExp(`(^|[^\\p{L}\\p{M}\\p{N}])${term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'iu').exec(lower)
-    // Prefer the start of a word; a lone letter is never highlighted mid-word.
-    const at = wordStart ? wordStart.index + wordStart[1].length : (term.length > 1 ? lower.indexOf(term) : -1)
-    if (at >= 0) marked.fill(true, at, at + term.length)
-  }
-  const parts = []
-  let start = 0
-  for (let i = 1; i <= name.length; i += 1) {
-    if (i === name.length || marked[i] !== marked[start]) {
-      parts.push({ text: name.slice(start, i), hit: marked[start] })
-      start = i
-    }
-  }
-  return parts.map((part, index) => (part.hit ? <mark className="hs-hit" key={index}>{part.text}</mark> : part.text))
-}
 
 // A small tile for each suggestion: the product photo when there is one,
 // otherwise a swatch of its own colours so every row still looks like fabric.
@@ -39,7 +14,8 @@ function Thumb({ product }) {
   if (product.image) {
     return (
       <span className="hs-thumb hs-thumb--photo" aria-hidden="true">
-        <img src={product.image.url} alt="" loading="lazy" decoding="async"
+        <img alt="" loading="lazy" decoding="async"
+          sizes={product.image.srcSet ? imageSizes.searchThumb : undefined} srcSet={product.image.srcSet} src={product.image.url}
           style={product.image.displayScale ? { '--photo-display-scale': product.image.displayScale } : undefined} />
       </span>
     )
@@ -97,9 +73,10 @@ export function SiteSearch({ open, initialQuery = '', inputRef, languageSwitcher
 
   let status = ''
   if (term) {
+    const shown = suggestions.length
     status = hasOptions
-      ? t(`${total} ${total === 1 ? 'result' : 'results'}. Showing ${suggestions.length}. Use the up and down arrow keys to review them.`,
-        `${total} ${total === 1 ? 'नतीजा मिला' : 'नतीजे मिले'}। यहाँ ${suggestions.length} दिखाए गए हैं। देखने के लिए ऊपर या नीचे वाली तीर की कुंजी दबाएँ।`)
+      ? t(`${total} ${total === 1 ? 'result' : 'results'}. ${shown < total ? `Showing ${shown}. ` : ''}Use the up and down arrow keys to browse the suggestions.`,
+        `${total} ${total === 1 ? 'नतीजा मिला' : 'नतीजे मिले'}। ${shown < total ? `इनमें से ${shown} सुझाव यहाँ हैं। ` : ''}सुझाव देखने के लिए ऊपर या नीचे की तीर वाली कुंजी दबाएँ।`)
       : t('No results found.', 'कोई नतीजा नहीं मिला।')
   }
 
@@ -205,7 +182,7 @@ export function SiteSearch({ open, initialQuery = '', inputRef, languageSwitcher
           <form className="hs-field" role="search" aria-label={t('Search the catalogue', 'कैटलॉग में खोजें')} onSubmit={submit}>
             <label className="visually-hidden" htmlFor={`${uid}-input`}>{t('Search fabrics by name, colour or material', 'कपड़े का नाम, रंग या किस्म डालकर खोजें')}</label>
             <input id={`${uid}-input`} ref={inputRef} className="hs-input" type="text" value={query} maxLength={120}
-              placeholder={t('Search fabrics, colours…', 'कपड़े, रंग खोजें…')} autoComplete="off" autoCorrect="off" autoCapitalize="none"
+              placeholder={t('Search fabrics, colours…', 'कपड़ा या रंग खोजें…')} autoComplete="off" autoCorrect="off" autoCapitalize="none"
               spellCheck="false" enterKeyHint="search" inputMode="search"
               role="combobox" aria-autocomplete="list" aria-expanded={hasOptions}
               aria-controls={hasOptions ? listId : undefined}
@@ -229,14 +206,16 @@ export function SiteSearch({ open, initialQuery = '', inputRef, languageSwitcher
             {hasOptions && (
               <>
                 <p className="hs-label">{result.fuzzy ? t(`Closest matches for “${term}”`, `“${term}” से मिलते-जुलते कपड़े`) : t('Suggestions', 'सुझाव')}</p>
-                <ul className="hs-list" id={listId} role="listbox" aria-label={t('Product suggestions', 'कपड़े के सुझाव')}>
+                <ul className="hs-list" id={listId} role="listbox" aria-label={t('Product suggestions', 'कपड़ों के सुझाव')}>
                   {suggestions.map((product, index) => (
                     <li role="presentation" key={product.slug}>
                       <SiteLink className="hs-option" role="option" id={optionId(index)} href={product.url} tabIndex={-1} onClick={() => onClose(false)}
                         aria-selected={active === index} onMouseMove={() => active !== index && setActive(index)}>
                         <Thumb product={product} />
                         <span className="hs-copy">
-                          <span className="hs-name">{highlight(product.name, term)}</span>
+                          <span className="hs-name">{searchHighlightParts(product.name, term).map(({ text, hit }, index) => (
+                            hit ? <mark className="hs-hit" key={index}>{text}</mark> : text
+                          ))}</span>
                           <span className="hs-meta">
                             {product.category}{product.material && <> <i aria-hidden="true">·</i> {product.material}</>}
                             {!product.available && <em>{t('Unavailable', 'उपलब्ध नहीं')}</em>}
@@ -271,8 +250,8 @@ export function SiteSearch({ open, initialQuery = '', inputRef, languageSwitcher
             {term && !hasOptions && (
               <div className="hs-empty">
                 <SearchX size={30} strokeWidth={1.25} aria-hidden="true" />
-                <p className="hs-empty-title">{t(`No fabrics match “${term}”`, `“${term}” से मिलता कोई कपड़ा नहीं मिला`)}</p>
-                <p className="hs-empty-hint">{t('Check the spelling, or try a shorter word such as a colour or material.', 'वर्तनी जाँचें या रंग या कपड़े की किस्म जैसा कोई छोटा शब्द डालकर देखें।')}</p>
+                <p className="hs-empty-title">{t(`No fabrics match “${term}”`, `“${term}” के लिए कोई कपड़ा नहीं मिला`)}</p>
+                <p className="hs-empty-hint">{t('Check the spelling, or try a shorter word such as a colour or material.', 'वर्तनी जाँचें या कपड़े का रंग या किस्म लिखकर देखें।')}</p>
                 <p className="hs-label hs-label--centered">{t('Or browse a category', 'या कोई श्रेणी देखें')}</p>
                 <CategoryChips onNavigate={() => onClose(false)} />
                 <SiteLink className="hs-browse" href="/catalogue/" onClick={() => onClose(false)}>{t('Browse the full catalogue', 'पूरा कैटलॉग देखें')} <ArrowRight size={15} strokeWidth={1.7} aria-hidden="true" /></SiteLink>

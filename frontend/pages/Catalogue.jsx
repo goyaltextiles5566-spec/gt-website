@@ -8,9 +8,10 @@ import { ProductGrid } from '../components/ProductCard.jsx'
 import { Breadcrumb } from '../components/Breadcrumb.jsx'
 import { shell } from '../lib/shell.js'
 import { useI18n } from '../lib/i18n.jsx'
+import { localizedPath } from '../lib/pagePaths.js'
 
 export function Catalogue({ catalogueTitle, category, summary, tabs, path, items }) {
-  const { t } = useI18n()
+  const { language, t } = useI18n()
   const location = useLocation()
   const navigate = useNavigate()
   const [selection, setSelection] = useState(() => (
@@ -26,7 +27,7 @@ export function Catalogue({ catalogueTitle, category, summary, tabs, path, items
 
   useEffect(() => {
     setSelection(readCatalogueSelection(location.search))
-  }, [location.pathname, location.search])
+  }, [path, location.search])
 
   useEffect(() => {
     // On phones the category tabs scroll sideways; bring the current one into view.
@@ -39,7 +40,7 @@ export function Catalogue({ catalogueTitle, category, summary, tabs, path, items
 
   function choose(next) {
     setSelection(next)
-    const url = catalogueUrl(path, next.filters, next.page)
+    const url = localizedPath(catalogueUrl(path, next.filters, next.page), language)
     if (url !== location.pathname + location.search) {
       navigate(url, { replace: true, preventScrollReset: true })
     }

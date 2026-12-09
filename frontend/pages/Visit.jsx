@@ -11,9 +11,44 @@ function ContactItem({ icon: Icon, title, children }) {
   return <div className="contact-item"><Icon size={21} strokeWidth={1.6} aria-hidden="true" /><div><h3>{title}</h3>{children}</div></div>
 }
 
+const hindiWeekdays = {
+  Monday: 'सोमवार', Tuesday: 'मंगलवार', Wednesday: 'बुधवार', Thursday: 'गुरुवार',
+  Friday: 'शुक्रवार', Saturday: 'शनिवार', Sunday: 'रविवार',
+}
+
+function OpeningHours({ hours }) {
+  const { language, t } = useI18n()
+  if (!hours?.length) {
+    return <p>{t('Contact us to confirm opening hours.', 'दुकान का समय जानने के लिए हमें फ़ोन करें।')}</p>
+  }
+
+  const timeFormat = new Intl.DateTimeFormat(language === 'hi' ? 'hi-IN' : 'en-IN', {
+    hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'UTC',
+    ...(language === 'hi' ? { dayPeriod: 'long' } : {}),
+  })
+
+  function formatTime(time) {
+    const [hour, minute] = time.split(':').map(Number)
+    return timeFormat.format(Date.UTC(2000, 0, 1, hour, minute))
+  }
+
+  return (
+    <ul>
+      {hours.map(({ days, opens, closes }) => (
+        <li key={`${days.join(',')}-${opens}-${closes}`}>
+          <strong>{new Set(days).size === 7 ? t('Every day', 'हर दिन') : days.map((day) => t(day, hindiWeekdays[day])).join(', ')}</strong>
+          {' · '}
+          <time dateTime={opens}>{formatTime(opens)}</time>{t('–', ' बजे से ')}<time dateTime={closes}>{formatTime(closes)}</time>{t('', ' बजे तक')}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 export function Visit({ store }) {
   const { language, t } = useI18n()
   const shop = localizeStore(store, language)
+  const address = shop.address || shop.locality
 
   return (
     <>
@@ -29,11 +64,11 @@ export function Visit({ store }) {
           <h2 id="store-heading">{store.name}</h2>
           {shop.owner && <p className="contact-owner">{t('Owner', 'मालिक')} · {shop.owner}</p>}
           <ContactItem icon={MapPin} title={t('Address', 'पता')}>
-            {shop.address ? <address>{shop.address}</address> : shop.locality && <address>{shop.locality}</address>}
+            {address && <address>{address}</address>}
             {!shop.address && store.phone && <p>{t('Call for the exact shop address.', 'दुकान का पूरा पता जानने के लिए फ़ोन करें।')}</p>}
           </ContactItem>
           <ContactItem icon={Clock3} title={t('Opening hours', 'दुकान का समय')}>
-            {shop.hours.length ? <ul>{shop.hours.map((line, index) => <li key={index}>{line}</li>)}</ul> : <p>{t('Contact us to confirm opening hours.', 'दुकान का समय पक्का करने के लिए हमसे संपर्क करें।')}</p>}
+            <OpeningHours hours={store.hours} />
           </ContactItem>
           <ContactItem icon={Phone} title={t('Phone', 'फ़ोन')}>
             {store.phone ? <SiteLink href={`tel:${store.phone}`}>{displayPhone(store.phone)}</SiteLink> : <p>{t('Phone number coming soon.', 'फ़ोन नंबर जल्द उपलब्ध होगा।')}</p>}
@@ -48,7 +83,7 @@ export function Visit({ store }) {
             {!store.mapUrl && !store.whatsapp && <SiteLink className="button button-outline" href="/catalogue/">{t('Browse catalogue', 'कैटलॉग देखें')}</SiteLink>}
           </div>
         </div>
-        {store.mapEmbed && <ShopMap store={store} />}
+        {(store.mapEmbed || store.mapUrl || address) && <ShopMap store={store} address={address} />}
       </section>
     </>
   )

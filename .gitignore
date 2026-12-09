@@ -14,3 +14,8 @@ __pycache__/
 .env
 .env.*
 !.env.example
+
+# Regenerated automatically before preview and deployment.
+frontend/generated/image-variants.json
+public/images/**/*.w240.webp
+public/images/**/*.w800.webp
