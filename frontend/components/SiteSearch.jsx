@@ -193,7 +193,7 @@ export function SiteSearch({ open, initialQuery = '', inputRef, languageSwitcher
   }
 
   return (
-    <div className="hs" ref={root} data-open={open} aria-hidden={!open || undefined}
+    <div className="hs" ref={root} data-open={open} aria-hidden={!open || undefined} inert={open ? undefined : ''}
       onKeyDown={keyDown}
       onBlur={(event) => {
         // Tabbing out of the search closes it; tapping inside never does.

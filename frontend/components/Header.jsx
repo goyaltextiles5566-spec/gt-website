@@ -147,7 +147,7 @@ export function Header({ store, page, pathname }) {
           </div>
         </div>
         <SiteSearch key={search.session} open={searchOpen} initialQuery={search.initialQuery} inputRef={searchInput}
-          languageSwitcher={searchOpen ? <LanguageSwitcher /> : null} onClose={closeSearch} onSearch={showResults} onNavigate={goTo} />
+          languageSwitcher={<LanguageSwitcher />} onClose={closeSearch} onSearch={showResults} onNavigate={goTo} />
       </header>
     </>
   )

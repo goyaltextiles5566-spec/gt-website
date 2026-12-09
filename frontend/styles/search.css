@@ -3,7 +3,7 @@
    The search bar opens in place of the header row: the field grows leftwards
    from the magnifying glass, with the suggestions dropping beneath it.
    ========================================================================== */
-.site-header.site-header--searching { z-index: 60; }
+.site-header.site-header--searching { z-index: 60; transition-delay: 0s; }
 html.search-open { overflow: hidden; }
 
 .hs {
@@ -11,11 +11,12 @@ html.search-open { overflow: hidden; }
   inset: 0;
   z-index: 5;
   display: flex;
+  opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition: visibility 0s linear var(--motion-normal);
+  transition: opacity var(--search-close-duration) ease-in-out, visibility 0s linear var(--search-close-duration);
 }
-.hs[data-open="true"] { visibility: visible; pointer-events: auto; transition-delay: 0s; }
+.hs[data-open="true"] { opacity: 1; visibility: visible; pointer-events: auto; transition: none; }
 .hs::before {
   content: "";
   position: absolute;
@@ -43,10 +44,11 @@ html.search-open { overflow: hidden; }
   align-items: stretch;
   height: 3.1rem;
   border: 1px solid #b4c0cf;
-  border-radius: 2px;
+  border-radius: var(--radius-control);
   background: var(--white);
   clip-path: inset(0 0 0 100%);
-  transition: clip-path var(--motion-normal) var(--ease-out), border-color var(--motion-fast), box-shadow var(--motion-fast);
+  transition: clip-path 350ms var(--ease-out),
+    border-color var(--motion-fast), box-shadow var(--motion-fast);
 }
 .hs[data-open="true"] .hs-field { clip-path: inset(-6px); }
 .hs-field:focus-within { border-color: var(--navy); box-shadow: 0 0 0 3px #254b7524; }
@@ -91,7 +93,7 @@ html.search-open { overflow: hidden; }
   margin: -1px -1px -1px 0;
   padding: 0;
   border: 0;
-  border-radius: 0 2px 2px 0;
+  border-radius: 0 var(--radius-control) var(--radius-control) 0;
   background: var(--navy);
   color: var(--white);
   cursor: pointer;
@@ -112,7 +114,7 @@ html.search-open { overflow: hidden; }
   height: 2.75rem;
   padding: 0;
   border: 0;
-  border-radius: 2px;
+  border-radius: var(--radius-control);
   background: transparent;
   color: var(--navy);
   cursor: pointer;
@@ -135,7 +137,7 @@ html.search-open { overflow: hidden; }
   overscroll-behavior: contain;
   scrollbar-width: thin;
   border: 1px solid var(--line);
-  border-radius: 2px;
+  border-radius: var(--radius-panel);
   background: var(--white);
   box-shadow: 0 1.6rem 3rem -1.1rem #0d1e3750, 0 .3rem 1rem #0d1e3714;
   opacity: 0;
@@ -143,6 +145,14 @@ html.search-open { overflow: hidden; }
   transition: opacity var(--motion-fast), translate var(--motion-normal) var(--ease-out);
 }
 .hs[data-open="true"] .hs-dropdown { opacity: 1; translate: none; transition-delay: 50ms; }
+
+/* Hold the open layout during the fade, then prepare the individual pieces for the next opening. */
+.hs[data-open="false"]::before,
+.hs[data-open="false"] :is(.hs-scrim, .hs-field, .hs-dropdown) {
+  transition-duration: 0s;
+  transition-delay: var(--search-close-duration);
+}
+
 .hs-language { display: flex; justify-content: end; padding: .6rem 1.2rem 0; }
 .hs-label {
   margin: 0;
@@ -201,7 +211,7 @@ html.search-open { overflow: hidden; }
   width: 3.5rem;
   aspect-ratio: 1;
   overflow: hidden;
-  border-radius: 2px;
+  border-radius: var(--radius-small);
   box-shadow: inset 0 0 0 1px #0d1e3719;
 }
 .hs-thumb--photo { background: var(--surface); }
@@ -235,7 +245,7 @@ html.search-open { overflow: hidden; }
 .hs-meta em {
   padding: .06rem .38rem;
   border: 1px solid var(--line);
-  border-radius: 2px;
+  border-radius: var(--radius-small);
   color: #775041;
   font-size: .66rem;
   font-style: normal;
@@ -287,7 +297,7 @@ html.search-open { overflow: hidden; }
     height: 1.5rem;
     border: 1px solid #b9c6d5;
     border-bottom-width: 2px;
-    border-radius: 3px;
+    border-radius: var(--radius-small);
     background: var(--white);
     color: var(--muted);
   }
@@ -301,7 +311,7 @@ html.search-open { overflow: hidden; }
   min-height: 2.6rem;
   padding: 0 1rem;
   border: 1px solid var(--line);
-  border-radius: 2px;
+  border-radius: var(--radius-control);
   background: var(--white);
   color: var(--navy);
   font-size: .9rem;
@@ -336,6 +346,7 @@ html.search-open { overflow: hidden; }
 
 /* ---- Tablet and phone: the dropdown becomes a full-width sheet under the header ---- */
 @media (max-width: 865px) {
+  html { scrollbar-gutter: stable; }
   .hs-bar { gap: .2rem; }
   .hs-box { position: static; max-width: none; }
   .hs-field { height: 3rem; }
@@ -346,7 +357,7 @@ html.search-open { overflow: hidden; }
     top: 100%;
     max-height: var(--hs-room, calc(100dvh - 7rem));
     border-width: 1px 0 0;
-    border-radius: 0;
+    border-radius: 0 0 var(--radius-panel) var(--radius-panel);
     box-shadow: 0 1.4rem 2rem -1.2rem #0d1e3770;
   }
   .hs-label, .hs-chips, .hs-empty, .hs-language { padding-inline: var(--gutter); }

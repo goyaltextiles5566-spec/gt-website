@@ -14,6 +14,11 @@ html:lang(hi) :is(.eyebrow, .announcement, .status, .card-meta, .price-label, .p
 html:lang(hi) .hero h1 { font-size: clamp(3.1rem, 5.75vw, 6.25rem); line-height: 1.19; }
 html:lang(hi) .hero h1 em { font-style: normal; }
 
+@media (min-width: 866px) {
+  html:lang(hi) .product-details h1 { font-size: clamp(2.4rem, 3.9vw, 3.75rem); }
+  html:lang(hi) .product-card h3 { font-size: clamp(1.35rem, 1.85vw, 1.72rem); }
+}
+
 @media (max-width: 780px) {
   html:lang(hi) .hero h1 { font-size: clamp(2.65rem, 9.4vw, 4.75rem); }
   html:lang(hi) :is(.page-intro h1, .not-found h1) { font-size: clamp(2.45rem, 9.5vw, 4.1rem); }
