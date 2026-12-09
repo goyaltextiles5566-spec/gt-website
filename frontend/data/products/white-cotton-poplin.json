@@ -5,6 +5,10 @@
   "available": true,
   "sample": true,
   "description": "A smooth, closely woven shirting with a crisp finish for classic dress shirts, uniforms and clean everyday cuts.",
+  "hi": {
+    "name": "सफ़ेद सूती पॉपलिन",
+    "description": "बारीकी से बुना चिकना सूती कपड़ा, जिसकी फ़िनिश साफ़ है। फ़ॉर्मल शर्ट, यूनिफ़ॉर्म और रोज़ पहनने की सादी शर्ट के लिए अच्छा है।"
+  },
   "material": "Cotton",
   "weave": "Poplin",
   "width": "147 cm",

@@ -2,6 +2,7 @@
 // Pure functions with no imports of site data, so the same code runs in the browser,
 // during static generation and in vite.config.js.
 import { buildSearchIndex, compareProducts } from './search.js'
+import { localizeCategory, localizeProduct } from './catalogueLocalization.js'
 
 // A product is listed when it is published, and sample products only appear while showDemo is on.
 export const isListed = (record, store) => Boolean(record?.published) && (store.showDemo || !record.sample)
@@ -36,22 +37,25 @@ function shapeProduct(record, category) {
     ['Weight', record.weight],
   ].filter(([, value]) => value))
 
-  return {
+  const product = {
     colours: [],
     featured: false,
     festival: false,
     sample: false,
     ...record,
     category: category.name,
+    categoryHi: category.hi?.name,
     categoryUrl: category.url,
     boxContentsNote: category.boxContentsNote,
+    boxContentsNoteHi: category.hi?.boxContentsNote,
     url: `/fabric/${record.slug}/`,
     images,
     image: images[0] || null,
     measurements,
     specs,
-    searchIndex: buildSearchIndex({ colours: [], ...record }, category),
   }
+  const translated = localizeProduct(product, 'hi')
+  return { ...product, searchIndex: buildSearchIndex(product, category, translated, localizeCategory(category, 'hi')) }
 }
 
 export function createCatalogue({ store, categoryData, productRecords }) {

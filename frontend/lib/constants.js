@@ -1,8 +1,8 @@
 export const navLinks = [
-  { href: '/', label: 'Home', page: 'home' },
-  { href: '/catalogue/', label: 'Catalogue', page: 'catalogue' },
-  { href: '/festivals/', label: 'Festivals', page: 'festival' },
-  { href: '/our-story/', label: 'Our story', page: 'story' },
+  { href: '/', label: 'Home', labelHi: 'होम', page: 'home' },
+  { href: '/catalogue/', label: 'Catalogue', labelHi: 'कैटलॉग', page: 'catalogue' },
+  { href: '/festivals/', label: 'Festivals', labelHi: 'त्योहार', page: 'festival' },
+  { href: '/our-story/', label: 'Our story', labelHi: 'हमारी कहानी', page: 'story' },
 ]
 
 export const tones = {

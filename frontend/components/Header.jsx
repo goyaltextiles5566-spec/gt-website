@@ -2,17 +2,32 @@ import { useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import { MapPin, Menu, Search, X } from 'lucide-react'
-import { catalogueUrl, emptyFilters } from '../catalogue.js'
+import { catalogueUrl, emptyFilters, localizeStore } from '../catalogue.js'
 import { SiteLink } from './SiteLink.jsx'
 import { SiteSearch } from './SiteSearch.jsx'
 import { Brand } from './Brand.jsx'
 import { navLinks } from '../lib/constants.js'
+import { useI18n } from '../lib/i18n.jsx'
 
 function currentPage(page, target) {
   return page === target || (page === 'product' && target === 'catalogue') ? 'page' : undefined
 }
 
+const visitLink = { href: '/visit/', label: 'Visit the shop', labelHi: 'दुकान पर आएँ', page: 'visit' }
+
+function LanguageSwitcher() {
+  const { language, setLanguage, t } = useI18n()
+  return (
+    <div className="language-switcher" role="group" aria-label={t('Website language', 'वेबसाइट की भाषा')}>
+      <button type="button" lang="en" aria-label="English" aria-pressed={language === 'en'} onClick={() => setLanguage('en')}>EN</button>
+      <button type="button" lang="hi" aria-pressed={language === 'hi'} onClick={() => setLanguage('hi')}>हिन्दी</button>
+    </div>
+  )
+}
+
 export function Header({ store, page, pathname }) {
+  const { language, t } = useI18n()
+  const { locality } = localizeStore(store, language)
   const navigate = useNavigate()
   const [search, setSearch] = useState({ open: false, session: 0, initialQuery: '' })
   const searchOpen = search.open
@@ -42,7 +57,7 @@ export function Header({ store, page, pathname }) {
   }, [searchOpen])
 
   function closeSearch(restoreFocus = true) {
-    flushSync(() => setSearch((current) => (current.open ? { ...current, open: false } : current)))
+    setSearch((current) => (current.open ? { ...current, open: false } : current))
     if (headerRow.current) headerRow.current.inert = false
     if (restoreFocus) searchButton.current?.focus({ preventScroll: true })
   }
@@ -72,6 +87,7 @@ export function Header({ store, page, pathname }) {
   // "/" or Ctrl/Cmd + K opens the search from anywhere on the site.
   useEffect(() => {
     function shortcut(event) {
+      if (event.isComposing) return
       const target = event.target
       const typing = target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))
       const wanted = (event.key === '/' && !typing && !event.metaKey && !event.ctrlKey && !event.altKey)
@@ -86,22 +102,23 @@ export function Header({ store, page, pathname }) {
 
   return (
     <>
-      <SiteLink className="skip-link" href="#main-content">Skip to content</SiteLink>
-      <div className="announcement">{store.locality && <>{store.locality} <span aria-hidden="true">·</span> </>}Wholesale fabric shop since {store.history.shopOpened}</div>
+      <SiteLink className="skip-link" href="#main-content">{t('Skip to content', 'सीधे मुख्य जानकारी पर जाएँ')}</SiteLink>
+      <div className="announcement">{locality && <>{locality} <span aria-hidden="true">·</span> </>}{t(`Wholesale fabric shop since ${store.history.shopOpened}`, `${store.history.shopOpened} से कपड़े की थोक दुकान`)}</div>
       <header className={`site-header${searchOpen ? ' site-header--searching' : ''}`} data-scrolled={scrolled}>
         <div className="container header-inner" ref={headerRow}>
           <Brand store={store} />
-          <nav className="desktop-nav" aria-label="Main navigation">
+          <nav className="desktop-nav" aria-label={t('Main navigation', 'वेबसाइट के मुख्य लिंक')}>
             {navLinks.map((link) => (
-              <SiteLink key={link.href} href={link.href} aria-current={currentPage(page, link.page)}>{link.label}</SiteLink>
+              <SiteLink key={link.href} href={link.href} aria-current={currentPage(page, link.page)}>{t(link.label, link.labelHi)}</SiteLink>
             ))}
           </nav>
           <div className="header-actions">
+            <LanguageSwitcher />
             <button className="icon-button header-search-toggle" type="button" ref={searchButton}
-              aria-label="Search the catalogue" aria-keyshortcuts="/" aria-expanded={searchOpen} onClick={openSearch}>
+              aria-label={t('Search the catalogue', 'कैटलॉग में खोजें')} aria-keyshortcuts="/" aria-expanded={searchOpen} onClick={openSearch}>
               <Search size={21} strokeWidth={1.6} aria-hidden="true" />
             </button>
-            <SiteLink className="button button-small header-visit" href="/visit/" aria-current={currentPage(page, 'visit')}><MapPin size={15} /> Visit the shop</SiteLink>
+            <SiteLink className="button button-small header-visit" href={visitLink.href} aria-current={currentPage(page, visitLink.page)}><MapPin size={15} />{t(visitLink.label, visitLink.labelHi)}</SiteLink>
             <details className="mobile-menu" ref={mobileMenu}
               onToggle={(event) => {
                 if (event.currentTarget.open) {
@@ -117,20 +134,20 @@ export function Header({ store, page, pathname }) {
                 event.currentTarget.open = false
                 event.currentTarget.querySelector('summary')?.focus({ preventScroll: true })
               }}>
-              <summary className="icon-button" aria-label="Main menu">
+              <summary className="icon-button" aria-label={t('Main menu', 'मुख्य मेनू')}>
                 <Menu className="toggle-icon" size={23} strokeWidth={1.6} aria-hidden="true" />
                 <X className="toggle-icon toggle-icon--close" size={23} strokeWidth={1.6} aria-hidden="true" />
               </summary>
-              <nav aria-label="Main navigation">
-                {[...navLinks, { href: '/visit/', label: 'Visit the shop', page: 'visit' }].map((link) => (
-                  <SiteLink key={link.href} href={link.href} aria-current={currentPage(page, link.page)}>{link.label}</SiteLink>
+              <nav aria-label={t('Main navigation', 'वेबसाइट के मुख्य लिंक')}>
+                {[...navLinks, visitLink].map((link) => (
+                  <SiteLink key={link.href} href={link.href} aria-current={currentPage(page, link.page)}>{t(link.label, link.labelHi)}</SiteLink>
                 ))}
               </nav>
             </details>
           </div>
         </div>
         <SiteSearch key={search.session} open={searchOpen} initialQuery={search.initialQuery} inputRef={searchInput}
-          onClose={closeSearch} onSearch={showResults} onNavigate={goTo} />
+          languageSwitcher={searchOpen ? <LanguageSwitcher /> : null} onClose={closeSearch} onSearch={showResults} onNavigate={goTo} />
       </header>
     </>
   )

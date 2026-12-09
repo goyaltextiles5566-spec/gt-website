@@ -16,41 +16,54 @@
   },
   "phoneEnquiry": true,
   "imageNote": "Images are for illustration only. Actual shirt and pant fabric colours may vary.",
+  "hi": {
+    "name": "Sambodhi Favorite शर्ट और पैंट के कपड़े का गिफ्ट बॉक्स",
+    "description": "Sambodhi Favorite के भूरे गिफ्ट बॉक्स में शर्ट और पैंट का बिना सिला कपड़ा।",
+    "colourDescription": "तस्वीरों में हल्के ग्रे रंग का चेक वाला शर्ट का कपड़ा और गहरा स्लेटी पैंट का कपड़ा है। दूसरे रंगों के मेल जानने के लिए दुकान से संपर्क करें।",
+    "imageNote": "तस्वीरें सिर्फ़ नमूने के लिए हैं। असली कपड़ों के रंग अलग हो सकते हैं।",
+    "searchAliases": ["संबोधि", "सम्बोधि", "संबोधी", "फेवरेट"]
+  },
   "imageDir": "/images/sambodhi-favorite-gifting-set/",
   "images": [
     {
       "file": "box-top.webp",
       "alt": "Top-down view of the closed brown Sambodhi Favorite gift box",
+      "altHi": "बंद भूरे Sambodhi Favorite गिफ्ट बॉक्स का ऊपर से नज़ारा",
       "displayScale": 0.9,
       "galleryScale": 0.85
     },
     {
       "file": "open-box.webp",
       "alt": "Open Sambodhi Favorite gift box with grey checked shirting and dark pant fabric",
+      "altHi": "खुले Sambodhi Favorite गिफ्ट बॉक्स में ग्रे चेक वाला शर्ट का कपड़ा और गहरे रंग का पैंट का कपड़ा",
       "displayScale": 0.845,
       "galleryScale": 0.76
     },
     {
       "file": "fabric-pair.webp",
       "alt": "Folded dark charcoal and light grey checked fabrics with Sambodhi bands",
+      "altHi": "Sambodhi की पट्टियों के साथ तह किए हुए गहरे स्लेटी और हल्के ग्रे चेक वाले कपड़े",
       "displayScale": 0.875,
       "galleryScale": 0.81
     },
     {
       "file": "closed-box.webp",
       "alt": "Closed brown Sambodhi Favorite gift box viewed at an angle",
+      "altHi": "तिरछे कोण से बंद भूरा Sambodhi Favorite गिफ्ट बॉक्स",
       "displayScale": 0.903,
       "galleryScale": 0.9
     },
     {
       "file": "box-front.webp",
       "alt": "Front edge of the closed brown gift box with a fabric pull tab",
+      "altHi": "बंद भूरे गिफ्ट बॉक्स का सामने का किनारा और खोलने के लिए कपड़े की पट्टी",
       "displayScale": 0.91,
       "galleryScale": 0.89
     },
     {
       "file": "outfit-example.webp",
-      "alt": "Example tailored outfit with a light grey checked shirt and dark pants"
+      "alt": "Example tailored outfit with a light grey checked shirt and dark pants",
+      "altHi": "सिलवाने के बाद की एक झलक: हल्की ग्रे चेक वाली शर्ट और गहरे रंग की पैंट"
     }
   ]
 }

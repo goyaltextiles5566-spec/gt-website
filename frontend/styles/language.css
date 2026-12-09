@@ -1,0 +1,20 @@
+html:lang(hi) {
+  font-family: 'DM Sans', var(--devanagari), Arial, sans-serif;
+  --serif: 'Cormorant Garamond', var(--devanagari), Georgia, serif;
+}
+
+/* Give Devanagari vowel marks room above and below the line. */
+html:lang(hi) :is(h1, h2, h3, .hs-name, .hs-empty-title) {
+  letter-spacing: normal;
+  line-height: 1.27;
+}
+html:lang(hi) :is(.eyebrow, .announcement, .status, .card-meta, .price-label, .product-price-amounts dt, .specifications dt, .hs-label, .hs-meta em) {
+  letter-spacing: normal;
+}
+html:lang(hi) .hero h1 { font-size: clamp(3.1rem, 5.75vw, 6.25rem); line-height: 1.19; }
+html:lang(hi) .hero h1 em { font-style: normal; }
+
+@media (max-width: 780px) {
+  html:lang(hi) .hero h1 { font-size: clamp(2.65rem, 9.4vw, 4.75rem); }
+  html:lang(hi) :is(.page-intro h1, .not-found h1) { font-size: clamp(2.45rem, 9.5vw, 4.1rem); }
+}

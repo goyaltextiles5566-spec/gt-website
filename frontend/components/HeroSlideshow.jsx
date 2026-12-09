@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { Photo } from './Photo.jsx'
+import { useI18n } from '../lib/i18n.jsx'
 
 export function HeroSlideshow({ images }) {
+  const { t } = useI18n()
   const [autoplay, setAutoplay] = useState(false)
   const [selected, setSelected] = useState(0)
   const [{ active, previous }, setFrame] = useState({ active: 0, previous: null })
@@ -46,7 +48,7 @@ export function HeroSlideshow({ images }) {
   if (images.length < 2) return <Photo photo={images[0]} variant="hero" eager />
 
   return (
-    <div className="hero-slideshow" role="group" aria-label="Homepage slideshow" data-fading={previous !== null}>
+    <div className="hero-slideshow" role="group" aria-label={t('Homepage slideshow', 'होम पेज की तस्वीरें')} data-fading={previous !== null}>
       {images.map((photo, index) => (
         <img key={photo.url} src={photo.url} alt={photo.alt} className="hero-slide" data-fit={photo.fit}
           data-slide={index === active ? 'active' : index === previous ? 'previous' : undefined}

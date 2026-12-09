@@ -3,36 +3,60 @@
     "name": "Suits",
     "slug": "suits",
     "description": "Structured fabrics for suits, blazers and occasions.",
+    "hi": {
+      "name": "सूट",
+      "description": "सूट, ब्लेज़र और खास मौकों के लिए ऐसे कपड़े जो सिलने के बाद अपना आकार बनाए रखें।",
+      "searchAliases": ["सूटिंग", "कोट", "ब्लेजर"]
+    },
     "image": {
       "url": "/images/categories/suits-tailored.webp",
-      "alt": "A tailored navy suit worn over an ivory shirt"
+      "alt": "A tailored navy suit worn over an ivory shirt",
+      "altHi": "आइवरी शर्ट के साथ पहना गया नेवी ब्लू सूट"
     }
   },
   {
     "name": "Pants",
     "slug": "pants",
     "description": "Versatile twills and cloth for tailored trousers.",
+    "hi": {
+      "name": "पैंट",
+      "description": "सिलवाने वाली पैंट के लिए ट्विल और दूसरे कपड़े।",
+      "searchAliases": ["पेंट", "पतलून", "ट्राउज़र", "ट्राउजर"]
+    },
     "image": {
       "url": "/images/categories/pants-tailored.webp",
-      "alt": "Slate-grey tailored trousers with a pressed crease"
+      "alt": "Slate-grey tailored trousers with a pressed crease",
+      "altHi": "बीच में इस्त्री की धार वाली स्लेटी पैंट"
     }
   },
   {
     "name": "Shirts",
     "slug": "shirts",
     "description": "Crisp cottons, soft textures and everyday shirting.",
+    "hi": {
+      "name": "शर्ट",
+      "description": "शर्ट के लिए सूती, मुलायम और रोज़ पहनने के कपड़े।",
+      "searchAliases": ["शर्टिंग", "कमीज़", "कमीज"]
+    },
     "image": {
       "url": "/images/categories/shirts-tailored.webp",
-      "alt": "A pale blue striped shirt with rolled sleeves"
+      "alt": "A pale blue striped shirt with rolled sleeves",
+      "altHi": "मुड़ी हुई बाँहों वाली हल्की नीली धारीदार शर्ट"
     }
   },
   {
     "name": "Kurta Pajama",
     "slug": "kurta-pajama",
     "description": "Fabrics for everyday kurtas and occasion wear.",
+    "hi": {
+      "name": "कुर्ता-पायजामा",
+      "description": "रोज़ पहनने के कुर्तों और खास मौकों के लिए कपड़े।",
+      "searchAliases": ["कुरता", "पजामा", "पाजामा", "कुर्ते"]
+    },
     "image": {
       "url": "/images/categories/kurta-pajama-tailored.webp",
-      "alt": "A slate-blue kurta paired with ivory pajama trousers"
+      "alt": "A slate-blue kurta paired with ivory pajama trousers",
+      "altHi": "आइवरी पायजामे के साथ स्लेटी-नीला कुर्ता"
     }
   },
   {
@@ -40,9 +64,16 @@
     "slug": "gifting-boxes",
     "description": "Explore fabric gifting options for celebrations and special occasions.",
     "boxContentsNote": "Each box contains unstitched fabric for one person to have a shirt and a pair of pants made.",
+    "hi": {
+      "name": "गिफ्ट बॉक्स",
+      "description": "त्योहारों और खास मौकों पर देने के लिए कपड़े के गिफ्ट बॉक्स देखें।",
+      "boxContentsNote": "हर बॉक्स में एक व्यक्ति की एक शर्ट और एक पैंट सिलवाने के लिए बिना सिला कपड़ा है।",
+      "searchAliases": ["उपहार", "तोहफ़ा", "तोहफा", "गिफ़्ट", "डिब्बा"]
+    },
     "image": {
       "url": "/images/categories/gifting-boxes.webp",
-      "alt": "An open navy gift box containing folded ivory and navy fabrics"
+      "alt": "An open navy gift box containing folded ivory and navy fabrics",
+      "altHi": "खुले नेवी ब्लू गिफ्ट बॉक्स में तह किए हुए आइवरी और नेवी ब्लू कपड़े"
     }
   }
 ]

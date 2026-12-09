@@ -1,15 +1,35 @@
-// Page titles, descriptions and share images for every public page. Used by vite.config.js while the site is built.
-export function createPageMetadata({ store, categories, products }) {
-  const notFound = ['Page Not Found', 'Browse the Goyal Textiles catalogue to find fabrics and collections.', null, true]
+// Page descriptions and share previews for the static pages and the live site.
+export function createPageMetadata({ store, categories, products }, language = 'en') {
+  const t = (english, hindi) => language === 'hi' ? hindi : english
+  const notFound = [t('Page Not Found', 'पेज नहीं मिला'), t(
+    `Browse the ${store.name} catalogue to find fabrics and collections.`,
+    `कपड़ों और गिफ्ट सेट के लिए ${store.name} का कैटलॉग देखें।`,
+  ), null, true]
   const pageDetails = new Map([
-    ['/', ['Wholesale Fabrics & Family Fabric Shop',
-      `Browse fabrics for suits, pants, shirts and kurta pajama, plus gifting boxes, at ${store.name} in ${store.locality || 'our shop'}.`]],
-    ['/catalogue/', ['The Fabric Catalogue', 'Browse fabrics for suits, pants, shirts and kurta pajama, plus gifting boxes.']],
-    ['/festivals/', ['Festival Collection',
-      `Explore festive fabrics and gifting boxes from ${store.name}. Ask about colours, availability and bulk orders.`]],
-    ['/our-story/', ['Our Story', `Our family entered the fabric trade in ${store.history.familyTradeSince}. ${store.owner} tells how he and his brother opened ${store.name} in ${store.history.shopOpened}.`]],
-    ['/visit/', ['Visit the Shop', `Find the location, opening hours and contact details for ${store.name} and browse fabrics in person.`]],
-    ['/privacy-and-terms/', ['Privacy & Terms', `Read how ${store.name} handles catalogue enquiries and how Google Maps and WhatsApp are used.`]],
+    ['/', [t('Wholesale Fabrics & Family Fabric Shop', 'हमारी थोक कपड़े की दुकान'), t(
+      `Browse fabrics for suits, pants, shirts and kurta pajama, plus gifting boxes, at ${store.name} in ${store.locality || 'our shop'}.`,
+      `${store.locality ? `${store.locality} में ` : ''}${store.name} की दुकान पर सूट, पैंट, शर्ट और कुर्ता-पायजामा के कपड़े और गिफ्ट बॉक्स देखें।`,
+    )]],
+    ['/catalogue/', [t('The Fabric Catalogue', 'कपड़ों का कैटलॉग'), t(
+      'Browse fabrics for suits, pants, shirts and kurta pajama, plus gifting boxes.',
+      'सूट, पैंट, शर्ट और कुर्ता-पायजामा के कपड़े और गिफ्ट बॉक्स देखें।',
+    )]],
+    ['/festivals/', [t('Festival Collection', 'त्योहारों के लिए'), t(
+      `Explore festive fabrics and gifting boxes from ${store.name}. Ask about colours, availability and bulk orders.`,
+      `${store.name} में त्योहारों के लिए कपड़े और गिफ्ट बॉक्स देखें। रंग, स्टॉक और थोक ऑर्डर के बारे में पूछें।`,
+    )]],
+    ['/our-story/', [t('Our Story', 'हमारी कहानी'), t(
+      `Our family entered the fabric trade in ${store.history.familyTradeSince}. ${store.owner} tells how he and his brother opened ${store.name} in ${store.history.shopOpened}.`,
+      `हमारे परिवार ने ${store.history.familyTradeSince} में कपड़े का कारोबार शुरू किया। ${store.owner} बताते हैं कि उन्होंने अपने भाई के साथ ${store.history.shopOpened} में ${store.name} कैसे खोली।`,
+    )]],
+    ['/visit/', [t('Visit the Shop', 'दुकान पर आएँ'), t(
+      `Find the location, opening hours and contact details for ${store.name} and browse fabrics in person.`,
+      `${store.name} का पता, दुकान का समय और फ़ोन नंबर देखें। कपड़े देखने के लिए दुकान पर आएँ।`,
+    )]],
+    ['/privacy-and-terms/', [t('Privacy & Terms', 'गोपनीयता और शर्तें'), t(
+      `Read how ${store.name} handles catalogue enquiries and how Google Maps and WhatsApp are used.`,
+      `जानें कि ${store.name} कैटलॉग से जुड़े सवालों का जवाब कैसे देता है और Google Maps और WhatsApp का इस्तेमाल कैसे होता है।`,
+    )]],
     ...categories.map((category) => [category.url, [category.name, category.description, category.image]]),
     ...products.map((product) => [product.url, [product.name, product.description, product.image, product.sample]]),
   ])

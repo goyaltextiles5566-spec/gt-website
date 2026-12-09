@@ -6,6 +6,10 @@
   "festival": true,
   "sample": true,
   "description": "An example of how a fabric gifting box can be presented for festive or family occasions.",
+  "hi": {
+    "name": "त्योहारों के लिए कपड़े का गिफ्ट बॉक्स",
+    "description": "त्योहारों या परिवार के खास मौकों पर कपड़े का गिफ्ट बॉक्स देने का एक नमूना।"
+  },
   "material": "",
   "weave": "",
   "width": "",

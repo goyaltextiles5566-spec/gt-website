@@ -5,6 +5,10 @@
   "available": false,
   "sample": true,
   "description": "A small-scale herringbone for tailoring with subtle texture. The charcoal ground keeps the pattern quiet and easy to coordinate.",
+  "hi": {
+    "name": "गहरा स्लेटी हेरिंगबोन सूट का कपड़ा",
+    "description": "सिलाई के लिए हल्की बनावट वाला कपड़ा, जिसमें छोटी टेढ़ी-मेढ़ी धारियाँ हैं। गहरे स्लेटी रंग पर यह डिज़ाइन हल्का दिखता है और आसानी से दूसरे रंगों के साथ जम जाता है।"
+  },
   "material": "Wool blend",
   "weave": "Herringbone",
   "width": "150 cm",

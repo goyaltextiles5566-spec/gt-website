@@ -1,12 +1,16 @@
-export function FabricNote({ text = 'Unstitched fabric only.' }) {
-  const fabric = /\bfabric\b/i.exec(text)
-  if (!fabric) return text
+import { useI18n } from '../lib/i18n.jsx'
+
+export function FabricNote({ text }) {
+  const { t } = useI18n()
+  const note = text ?? t('Unstitched fabric only.', 'सिर्फ़ बिना सिला कपड़ा।')
+  const fabric = /\bfabric\b|कपड़[ाे]/i.exec(note)
+  if (!fabric) return note
 
   return (
     <>
-      {text.slice(0, fabric.index)}
-      <strong className="fabric-note-emphasis">FABRIC</strong>
-      {text.slice(fabric.index + fabric[0].length)}
+      {note.slice(0, fabric.index)}
+      <strong className="fabric-note-emphasis">{fabric[0].toUpperCase()}</strong>
+      {note.slice(fabric.index + fabric[0].length)}
     </>
   )
 }

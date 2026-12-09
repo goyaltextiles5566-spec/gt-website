@@ -17,6 +17,7 @@ import './styles/base.css'
 import './styles/search.css'
 import './styles/content.css'
 import './styles/responsive.css'
+import './styles/language.css'
 import './styles/motion.css'
 
 export const createRoot = ViteReactSSG({ routes })

@@ -5,6 +5,10 @@
   "available": true,
   "sample": true,
   "description": "A lightweight cotton with a soft hand and a deep colour. It hangs naturally in longer, uncomplicated kurta silhouettes.",
+  "hi": {
+    "name": "गहरा नीला मुलायम कुर्ते का कपड़ा",
+    "description": "गहरे नीले रंग का हल्का और मुलायम सूती कपड़ा। लंबे, सादे कुर्ते में इसकी गिरावट अच्छी रहती है।"
+  },
   "material": "Cotton",
   "weave": "Plain weave",
   "width": "112 cm",

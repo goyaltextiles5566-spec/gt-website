@@ -1,6 +1,8 @@
 import { useState } from 'react'
+import { useI18n } from '../lib/i18n.jsx'
 
 export function ShopMap({ store }) {
+  const { t } = useI18n()
   const [preview, setPreview] = useState(true)
   const [loaded, setLoaded] = useState(false)
   const [mapVersion, setMapVersion] = useState(0)
@@ -19,18 +21,18 @@ export function ShopMap({ store }) {
   return (
     <figure className="map-panel">
       <figcaption className="shop-map-toolbar">
-        <strong>Shop location</strong>
-        <div className="shop-map-views" role="group" aria-label="Shop map view">
-          <button type="button" aria-pressed={preview} onClick={() => changeView(true)}>3D shop</button>
-          <button type="button" aria-pressed={!preview} onClick={() => changeView(false)}>Explore map</button>
+        <strong>{t('Shop location', 'नक्शे पर दुकान')}</strong>
+        <div className="shop-map-views" role="group" aria-label={t('Shop map view', 'दुकान का नक्शा देखने के विकल्प')}>
+          <button type="button" aria-pressed={preview} onClick={() => changeView(true)}>{t('3D shop', 'दुकान का 3D मॉडल')}</button>
+          <button type="button" aria-pressed={!preview} onClick={() => changeView(false)}>{t('Explore map', 'नक्शा देखें')}</button>
         </div>
       </figcaption>
       <div className="shop-map-frame relative">
         <iframe key={mapVersion} className="location-embed" data-loaded={loaded} src={store.mapEmbed}
-          title={`Google Maps location of ${store.name}`} referrerPolicy="strict-origin-when-cross-origin"
+          title={t(`Google Maps location of ${store.name}`, `Google Maps पर ${store.name} का पता`)} referrerPolicy="strict-origin-when-cross-origin"
           loading="lazy" allowFullScreen inert={preview ? '' : undefined} onLoad={() => setLoaded(true)} />
         <div className="shop-map-illustration pointer-events-none absolute inset-0" data-visible={showIllustration}
-          role="img" aria-hidden={!showIllustration} aria-label={`3D illustration of ${store.name} at the map pin`}>
+          role="img" aria-hidden={!showIllustration} aria-label={t(`3D illustration of ${store.name} at the map pin`, `नक्शे पर ${store.name} की दुकान का 3D मॉडल`)}>
           <span className="shop-map-stem" />
           <div className="shop-model-stage">
             <div className="shop-model">

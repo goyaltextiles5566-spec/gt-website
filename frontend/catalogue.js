@@ -1,11 +1,13 @@
 import storeData from './data/store.json' with { type: 'json' }
 import categoryData from './data/categories.json' with { type: 'json' }
 import productRecords from 'virtual:published-products'
+import { localizeCategory } from './lib/catalogueLocalization.js'
 import { createCatalogue } from './lib/catalogueModel.js'
 import { createPageMetadata } from './lib/pageMetadata.js'
 import { byName, searchProducts, tokenize } from './lib/search.js'
 
 export { searchProducts }
+export { localizeCategory, localizeProduct, localizeSearchSuggestion, localizeStore } from './lib/catalogueLocalization.js'
 export const store = storeData
 
 const catalogue = createCatalogue({ store, categoryData, productRecords })
@@ -43,15 +45,19 @@ export function catalogueUrl(path, filters, page = 1) {
   return query ? `${path}?${query}` : path
 }
 
-export function cataloguePage(category = null) {
+export function cataloguePage(category = null, language = 'en') {
   const items = category ? products.filter((product) => product.categorySlug === category.slug) : products
+  const localized = localizeCategory(category, language)
+  const hindi = language === 'hi'
   return {
-    category,
-    catalogueTitle: category?.name || 'The Fabric Catalogue',
-    summary: category?.description || 'Browse fabrics for suits, pants, shirts and kurta pajama, plus gifting boxes.',
+    category: localized,
+    catalogueTitle: localized?.name || (hindi ? 'कपड़ों का कैटलॉग' : 'The Fabric Catalogue'),
+    summary: localized?.description || (hindi
+      ? 'सूट, पैंट, शर्ट और कुर्ता-पायजामा के कपड़े और गिफ्ट बॉक्स देखें।'
+      : 'Browse fabrics for suits, pants, shirts and kurta pajama, plus gifting boxes.'),
     path: category?.url || '/catalogue/',
-    tabs: [{ name: 'All items', url: '/catalogue/', selected: !category }, ...categories.map((item) => ({
-      name: item.name,
+    tabs: [{ name: hindi ? 'सभी' : 'All items', url: '/catalogue/', selected: !category }, ...categories.map((item) => ({
+      name: localizeCategory(item, language).name,
       url: item.url,
       selected: item.slug === category?.slug,
     }))],

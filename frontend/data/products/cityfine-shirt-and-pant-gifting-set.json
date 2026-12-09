@@ -16,41 +16,54 @@
   },
   "phoneEnquiry": true,
   "imageNote": "Images are for illustration only. Actual shirt and pant fabric colours may vary.",
+  "hi": {
+    "name": "Vimal Cityfine शर्ट और पैंट के कपड़े का गिफ्ट बॉक्स",
+    "description": "Vimal Cityfine के काले और सुनहरे गिफ्ट बॉक्स में शर्ट और पैंट का बिना सिला कपड़ा। बॉक्स में कपड़ा देखने की खिड़की और रिबन का हैंडल है।",
+    "colourDescription": "तस्वीरों में डिज़ाइन वाला क्रीम रंग का शर्ट का कपड़ा और गहरा स्लेटी पैंट का कपड़ा है। दूसरे रंगों के मेल जानने के लिए दुकान से संपर्क करें।",
+    "imageNote": "तस्वीरें सिर्फ़ नमूने के लिए हैं। असली कपड़ों के रंग अलग हो सकते हैं।",
+    "searchAliases": ["विमल सिटीफाइन", "सिटीफ़ाइन", "सिटी फाइन"]
+  },
   "imageDir": "/images/cityfine-gifting-set/",
   "images": [
     {
       "file": "window-box-front.webp",
       "alt": "Straight-on view of the closed black-and-gold Cityfine gift box with the fabric visible through its window",
+      "altHi": "सामने से काला और सुनहरा Vimal Cityfine गिफ्ट बॉक्स, जिसकी खिड़की से कपड़े दिख रहे हैं",
       "displayScale": 0.895,
       "galleryScale": 0.82
     },
     {
       "file": "open-box.webp",
       "alt": "Open Cityfine tray with patterned cream shirting and dark pant fabric, displayed on top of the box",
+      "altHi": "बॉक्स के ऊपर रखी खुली Vimal Cityfine ट्रे में डिज़ाइन वाला क्रीम रंग का शर्ट का कपड़ा और गहरे रंग का पैंट का कपड़ा",
       "displayScale": 0.88,
       "galleryScale": 0.76
     },
     {
       "file": "window-box-angle.webp",
       "alt": "Angled view of the Cityfine window box with its gold ribbon handle",
+      "altHi": "तिरछे कोण से खिड़की और सुनहरे रिबन के हैंडल वाला Vimal Cityfine बॉक्स",
       "displayScale": 0.9,
       "galleryScale": 0.83
     },
     {
       "file": "box-back.webp",
       "alt": "Back of the Cityfine gift box with gold detailing and a ribbon handle",
+      "altHi": "Vimal Cityfine गिफ्ट बॉक्स का पिछला हिस्सा, जिस पर सुनहरी सजावट और रिबन का हैंडल है",
       "displayScale": 0.915,
       "galleryScale": 0.82
     },
     {
       "file": "fabric-pair.webp",
       "alt": "Close-up of the wrapped cream patterned and charcoal Cityfine fabrics",
+      "altHi": "पैक किए हुए Vimal Cityfine कपड़े पास से: डिज़ाइन वाला क्रीम और गहरा स्लेटी",
       "displayScale": 0.943,
       "galleryScale": 0.77
     },
     {
       "file": "outfit-example.webp",
-      "alt": "Example tailored outfit with a cream patterned shirt and dark trousers"
+      "alt": "Example tailored outfit with a cream patterned shirt and dark trousers",
+      "altHi": "सिलवाने के बाद की एक झलक: डिज़ाइन वाली क्रीम रंग की शर्ट और गहरे रंग की पैंट"
     }
   ]
 }

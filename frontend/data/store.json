@@ -9,6 +9,13 @@
     "shopOpened": 1997
   },
   "address": "556, Bagh Deewar, Mahajani Kucha, Katra Neel, Chandni Chowk, Old Delhi, Delhi, 110006",
+  "hi": {
+    "tagline": "कपड़े के थोक व्यापारी",
+    "owner": "नितिन कुमार",
+    "locality": "चाँदनी चौक",
+    "history": { "firstMarket": "मनोहर मार्केट" },
+    "address": "556, बाग दीवार, महाजनी कूचा, कटरा नील, चाँदनी चौक, पुरानी दिल्ली, दिल्ली, 110006"
+  },
   "hours": [],
   "phone": "+919810777391",
   "whatsapp": "919810777391",
@@ -18,20 +25,24 @@
   "heroSlides": [
     {
       "url": "/images/homepage/suiting.webp",
-      "alt": "A navy suiting roll beside folded grey and ivory fabrics"
+      "alt": "A navy suiting roll beside folded grey and ivory fabrics",
+      "altHi": "तह किए हुए ग्रे और आइवरी कपड़ों के पास नेवी ब्लू सूट के कपड़े का रोल"
     },
     {
       "url": "/images/homepage/shirting-and-kurta.webp",
-      "alt": "Folded ivory, pale blue striped and navy fabrics for shirts and kurtas"
+      "alt": "Folded ivory, pale blue striped and navy fabrics for shirts and kurtas",
+      "altHi": "शर्ट और कुर्तों के लिए तह किए हुए आइवरी, हल्की नीली धारियों वाले और नेवी ब्लू कपड़े"
     },
     {
       "url": "/images/homepage/fabric-gifting.webp",
-      "alt": "A stack of folded ivory, grey and navy fabric cuts with a navy ribbon"
+      "alt": "A stack of folded ivory, grey and navy fabric cuts with a navy ribbon",
+      "altHi": "नेवी ब्लू रिबन से बँधे आइवरी, ग्रे और नेवी ब्लू कपड़ों के तह किए हुए कट"
     }
   ],
   "storyImage": {
     "url": "/images/our-story.webp",
-    "alt": "Illustration of two people examining fabric in a textile shop"
+    "alt": "Illustration of two people examining fabric in a textile shop",
+    "altHi": "कपड़े की दुकान में कपड़ा देखते हुए दो लोगों का चित्र"
   },
   "headerLogo": "/images/logo-header.svg",
   "footerLogo": "/images/logo-stacked.svg",

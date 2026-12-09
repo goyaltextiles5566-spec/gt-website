@@ -6,6 +6,10 @@
   "featured": true,
   "sample": true,
   "description": "A compact diagonal twill with a clean surface and comfortable body, suited to chinos and straight-cut everyday trousers.",
+  "hi": {
+    "name": "हल्का भूरा सूती ट्विल",
+    "description": "कसकर बुना हुआ सूती ट्विल, जिसमें बारीक तिरछी धारियाँ हैं। यह आरामदायक कपड़ा चिनो और रोज़ पहनने वाली सीधे कट की पैंट के लिए अच्छा है।"
+  },
   "material": "Cotton",
   "weave": "Twill",
   "width": "150 cm",

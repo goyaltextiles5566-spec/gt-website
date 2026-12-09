@@ -16,42 +16,56 @@
   },
   "phoneEnquiry": true,
   "imageNote": "Images are for illustration only. Actual shirt and pant fabric colours may vary.",
+  "hi": {
+    "name": "Siyaram’s शर्ट और पैंट के कपड़े का गिफ्ट बॉक्स",
+    "description": "Siyaram’s का लाल गिफ्ट बॉक्स, जिसमें शर्ट और पैंट सिलवाने का कपड़ा है।",
+    "colourDescription": "तस्वीरों में गहरे रंग की पैंट के साथ गुलाबी, क्रीम, हल्की हरी या हल्की नीली शर्ट दिखाई गई हैं। कपड़ों के मौजूद रंग जानने के लिए दुकान से संपर्क करें।",
+    "imageNote": "तस्वीरें सिर्फ़ नमूने के लिए हैं। असली कपड़ों के रंग अलग हो सकते हैं।",
+    "searchAliases": ["सियाराम", "सियाराम्स"]
+  },
   "imageDir": "/images/siyarams-gifting-set/",
   "images": [
     {
       "file": "open-box.webp",
       "alt": "Open red Siyaram’s gift box with pink shirt fabric and dark pant fabric",
+      "altHi": "खुले लाल Siyaram’s गिफ्ट बॉक्स में गुलाबी शर्ट का कपड़ा और गहरे रंग का पैंट का कपड़ा",
       "displayScale": 0.99,
       "packagingRole": "open"
     },
     {
       "file": "fabric-pair.webp",
-      "alt": "Folded pink and dark fabrics with Siyaram’s bands"
+      "alt": "Folded pink and dark fabrics with Siyaram’s bands",
+      "altHi": "Siyaram’s की पट्टियों के साथ तह किए हुए गुलाबी और गहरे रंग के कपड़े"
     },
     {
       "file": "outfit-examples.webp",
-      "alt": "Four example outfits with pink, cream, pale green and light blue shirts paired with dark pants"
+      "alt": "Four example outfits with pink, cream, pale green and light blue shirts paired with dark pants",
+      "altHi": "गहरे रंग की पैंट के साथ गुलाबी, क्रीम, हल्की हरी और हल्की नीली शर्ट के चार नमूने"
     },
     {
       "file": "closed-box-white.webp",
       "alt": "Red outer sleeve with white Siyaram’s Gifting lettering",
+      "altHi": "गिफ्ट बॉक्स का लाल बाहरी कवर, जिस पर सफ़ेद रंग में Siyaram’s लिखा है",
       "displayScale": 0.985,
       "packagingRole": "sleeve"
     },
     {
       "file": "closed-box-gold.webp",
       "alt": "Red gift box inside the sleeve, with gold Siyaram’s Gifting lettering",
+      "altHi": "कवर के अंदर वाला लाल गिफ्ट बॉक्स, जिस पर सुनहरे रंग में Siyaram’s लिखा है",
       "displayScale": 0.943,
       "packagingRole": "box"
     },
     {
       "file": "branded-side.webp",
       "alt": "Branded side of the red Siyaram’s gift box",
+      "altHi": "लाल गिफ्ट बॉक्स का वह किनारा जिस पर Siyaram’s लिखा है",
       "displayScale": 0.94
     },
     {
       "file": "side-view.webp",
       "alt": "Plain red side of the gift box",
+      "altHi": "गिफ्ट बॉक्स का सादा लाल किनारा",
       "displayScale": 0.953
     }
   ]

@@ -16,41 +16,55 @@
   },
   "phoneEnquiry": true,
   "imageNote": "Images are for illustration only. Actual shirt and pant fabric colours may vary.",
+  "hi": {
+    "name": "Vimal शर्ट और पैंट के कपड़े का गिफ्ट बॉक्स",
+    "description": "शर्ट और पैंट सिलवाने के लिए Vimal के कपड़ों का गिफ्ट बॉक्स।",
+    "colourDescription": "कई रंगों के मेल मिलते हैं। ज़्यादातर कपड़े सादे और हल्के रंगों में हैं।",
+    "imageNote": "तस्वीरें सिर्फ़ नमूने के लिए हैं। असली कपड़ों के रंग अलग हो सकते हैं।",
+    "searchAliases": ["विमल", "विमल लाल बॉक्स"]
+  },
   "imageDir": "/images/vimal-gifting-set/",
   "images": [
     {
       "file": "closed-box.webp",
       "alt": "Angled view of the closed red Vimal gift box",
+      "altHi": "तिरछे कोण से बंद लाल Vimal गिफ्ट बॉक्स",
       "displayScale": 1.05
     },
     {
       "file": "open-box.webp",
       "alt": "Open red Vimal gift box with example shirt and pant fabrics",
+      "altHi": "खुले लाल Vimal गिफ्ट बॉक्स में शर्ट और पैंट के कपड़ों के नमूने",
       "displayScale": 1.02
     },
     {
       "file": "lid.webp",
       "alt": "Red gift box lid with gold Vimal Gifting lettering",
+      "altHi": "लाल गिफ्ट बॉक्स का ढक्कन, जिस पर सुनहरे रंग में Vimal लिखा है",
       "displayScale": 1.09
     },
     {
       "file": "latch.webp",
       "alt": "Side view of the red gift box with its gold latch",
+      "altHi": "बगल से लाल गिफ्ट बॉक्स और उसकी सुनहरी कुंडी",
       "displayScale": 1.04
     },
     {
       "file": "hinges.webp",
       "alt": "Rear edge of the red gift box with two gold hinges",
+      "altHi": "लाल गिफ्ट बॉक्स का पिछला किनारा और उसके दो सुनहरे कब्ज़े",
       "displayScale": 1.01
     },
     {
       "file": "box-back.webp",
       "alt": "Back of the red gift box with the packaging information",
+      "altHi": "लाल गिफ्ट बॉक्स का पिछला हिस्सा, जिस पर पैकेज की जानकारी लिखी है",
       "displayScale": 1.075
     },
     {
       "file": "outfit-example.webp",
-      "alt": "Example tailored outfit with a light pink shirt and dark pants"
+      "alt": "Example tailored outfit with a light pink shirt and dark pants",
+      "altHi": "सिलवाने के बाद की एक झलक: हल्की गुलाबी शर्ट और गहरे रंग की पैंट"
     }
   ]
 }

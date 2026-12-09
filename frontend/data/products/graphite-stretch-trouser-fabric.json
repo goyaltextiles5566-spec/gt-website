@@ -5,6 +5,10 @@
   "available": false,
   "sample": true,
   "description": "A smooth trouser twill with a little give. The deep graphite tone suits both business casual trousers and everyday pants.",
+  "hi": {
+    "name": "गहरा ग्रे स्ट्रेच वाला पैंट का कपड़ा",
+    "description": "पैंट के लिए चिकना ट्विल कपड़ा, जिसमें थोड़ा खिंचाव है। गहरा ग्रे रंग ऑफिस और रोज़ पहनने की पैंट दोनों के लिए अच्छा लगता है।"
+  },
   "material": "Cotton stretch blend",
   "weave": "Twill",
   "width": "150 cm",

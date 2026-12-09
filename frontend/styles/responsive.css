@@ -7,6 +7,13 @@
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 a, button, summary { -webkit-tap-highlight-color: transparent; }
 
+@media (min-width: 866px) and (max-width: 1180px) {
+  .header-inner { grid-template-columns: minmax(0, 1fr) auto auto; gap: clamp(.75rem, 1.6vw, 1.2rem); }
+  .desktop-nav { gap: clamp(1rem, 2vw, 1.7rem); }
+  .header-actions { gap: .45rem; }
+  .header-visit { padding-inline: .7rem; }
+}
+
 @media (max-width: 1050px) {
   .hero-inner { grid-template-columns: 48% 52%; }
   .hero-copy { padding-left: var(--gutter); padding-right: 1.6rem; }

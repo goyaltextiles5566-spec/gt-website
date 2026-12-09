@@ -6,6 +6,10 @@
   "featured": true,
   "sample": true,
   "description": "A softly textured Oxford weave with a crisp hand. The pale blue works for everyday button-downs as well as more formal shirts.",
+  "hi": {
+    "name": "आसमानी ऑक्सफ़र्ड शर्ट का कपड़ा",
+    "description": "हल्की बनावट और साफ़ फ़िनिश वाला ऑक्सफ़र्ड कपड़ा। आसमानी रंग रोज़ की शर्ट और थोड़ी ज़्यादा फ़ॉर्मल शर्ट, दोनों में अच्छा लगता है।"
+  },
   "material": "Cotton",
   "weave": "Oxford",
   "width": "147 cm",

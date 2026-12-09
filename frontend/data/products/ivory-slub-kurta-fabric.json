@@ -7,6 +7,10 @@
   "festival": true,
   "sample": true,
   "description": "A gently irregular weave that brings quiet texture to a simple kurta. The cloth has an airy feel and a relaxed drape.",
+  "hi": {
+    "name": "आइवरी स्लब कुर्ते का कपड़ा",
+    "description": "धागों की हल्की ऊँच-नीच सादे कुर्ते को भी अच्छी बनावट देती है। कपड़ा हवादार है और ढीला, आरामदायक लुक देता है।"
+  },
   "material": "Cotton-linen blend",
   "weave": "Slub plain weave",
   "width": "112 cm",

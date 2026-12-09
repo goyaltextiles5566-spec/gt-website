@@ -7,6 +7,10 @@
   "festival": true,
   "sample": true,
   "description": "A fine windowpane check over deep navy, with a smooth finish and enough body for a structured suit or a tailored blazer.",
+  "hi": {
+    "name": "बड़े चेक वाला गहरा नीला सूट का कपड़ा",
+    "description": "गहरे नेवी ब्लू पर बारीक रेखाओं वाले बड़े चेक। कपड़ा छूने में चिकना है और सूट या ब्लेज़र सिलवाने पर उसका आकार बनाए रखता है।"
+  },
   "material": "Wool blend",
   "weave": "Windowpane",
   "width": "150 cm",

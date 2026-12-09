@@ -19,16 +19,25 @@ Create `frontend/data/products/navy-suiting.json` using the example below or cop
   "name": "Navy Suiting",
   "categorySlug": "suits",
   "description": "Deep navy fabric for tailored suits and blazers.",
+  "hi": {
+    "name": "नेवी सूट का कपड़ा",
+    "description": "सूट और ब्लेज़र सिलवाने के लिए गहरे नेवी रंग का कपड़ा।"
+  },
   "available": true,
   "published": false,
   "imageDir": "/images/navy-suiting/",
   "images": [
-    { "file": "front.webp", "alt": "Folded navy suiting fabric showing the weave" }
+    {
+      "file": "front.webp",
+      "alt": "Folded navy suiting fabric showing the weave",
+      "altHi": "तह किए हुए नेवी सूट के कपड़े की बुनाई"
+    }
   ]
 }
 ```
 
 - Use a category slug from `frontend/data/categories.json`. That file also controls the category order.
+- Add Hindi copy in `hi` for `name`, `description`, and any `colourDescription` or `imageNote`. Give each photo an `altHi` alongside `alt`. Keep brand names, codes and measurements as supplied.
 - Save `front.webp` in `public/images/navy-suiting/`. Use `"images": []` for a placeholder. The first photo becomes the catalogue cover.
 - Use `displayScale` to adjust a photo’s framing across the site and `galleryScale` for the product gallery. A value of `0.9` makes the photo 10% smaller in its frame.
 - For products with an outer sleeve, tag the closed box, sleeve and open box with `"packagingRole": "box"`, `"packagingRole": "sleeve"` and `"packagingRole": "open"`. The closed box becomes the cover. The gallery shows the closed box, the comparison and then the open box.
