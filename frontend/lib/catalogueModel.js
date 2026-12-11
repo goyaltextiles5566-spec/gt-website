@@ -83,6 +83,7 @@ export function createCatalogue({ store, categoryData, productRecords, imageVari
     ...store,
     heroSlides: store.heroSlides?.map((photo) => withResponsiveSources(photo, imageVariants)),
     heroImage: withResponsiveSources(store.heroImage, imageVariants),
+    festivalImage: withResponsiveSources(store.festivalImage, imageVariants),
     storyImage: withResponsiveSources(store.storyImage, imageVariants),
   } : store
   return { store: shop, categories, products, featuredProducts, festivalProducts, festivalCategories }

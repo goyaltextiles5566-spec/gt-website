@@ -34,7 +34,7 @@ export function Home({ store, categories, featured }) {
         </div>
       </section>
       <Collections categories={categories} />
-      <FestivalInvitation />
+      <FestivalInvitation photo={shop.festivalImage} />
       {!!featured.length && (
         <section className="featured section" aria-labelledby="featured-heading" data-reveal>
           <div className="container">

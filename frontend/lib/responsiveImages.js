@@ -4,6 +4,7 @@ export const imageSizes = {
   hero: '(max-width: 780px) 100vw, clamp(46.5rem, 62.4vw, 62.5rem)',
   product: '(max-width: 780px) 43vw, (max-width: 1050px) 28vw, min(21vw, 20rem)',
   collection: '(max-width: 780px) 45vw, (max-width: 1050px) 28vw, min(28vw, 24rem)',
+  festival: '(max-width: 640px) 89vw, clamp(24rem, 38vw, 34rem)',
   detail: '(max-width: 780px) 87vw, min(41vw, 39rem)',
   comparison: '(max-width: 780px) 38vw, min(18vw, 17rem)',
   story: '(max-width: 780px) 89vw, min(42vw, 36rem)',

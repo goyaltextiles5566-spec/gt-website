@@ -80,10 +80,9 @@ export function HeroSlideshow({ images }) {
           sizes={photo.srcSet ? imageSizes.hero : undefined} srcSet={photo.srcSet} src={photo.url}
           ref={(image) => { slideImages.current[index] = image }} />
       ))}
-      <button type="button" className="button button-small hero-slide-control" onClick={() => setRequestedPlayback(!playing)}
+      <button type="button" className="button button-light hero-slide-control" onClick={() => setRequestedPlayback(!playing)}
         aria-label={playing ? t('Pause homepage slideshow', 'होम पेज की तस्वीरें रोकें') : t('Play homepage slideshow', 'होम पेज की तस्वीरें चलाएँ')}>
-        {playing ? <Pause size={15} aria-hidden="true" /> : <Play size={15} aria-hidden="true" />}
-        {playing ? t('Pause', 'रोकें') : t('Play', 'चलाएँ')}
+        {playing ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
       </button>
     </div>
   )

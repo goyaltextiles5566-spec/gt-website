@@ -9,7 +9,7 @@
       "searchAliases": ["सूटिंग", "कोट", "ब्लेजर"]
     },
     "image": {
-      "url": "/images/categories/suits-tailored.webp",
+      "url": "/images/categories/suits-editorial.webp",
       "alt": "A tailored navy suit worn over an ivory shirt",
       "altHi": "आइवरी शर्ट के साथ पहना गया नेवी ब्लू सूट"
     }
@@ -24,7 +24,7 @@
       "searchAliases": ["पेंट", "पतलून", "ट्राउज़र", "ट्राउजर"]
     },
     "image": {
-      "url": "/images/categories/pants-tailored.webp",
+      "url": "/images/categories/pants-editorial.webp",
       "alt": "Slate-grey tailored trousers with a pressed crease",
       "altHi": "बीच में इस्त्री की धार वाली स्लेटी पैंट"
     }
@@ -39,7 +39,7 @@
       "searchAliases": ["शर्टिंग", "कमीज़", "कमीज"]
     },
     "image": {
-      "url": "/images/categories/shirts-tailored.webp",
+      "url": "/images/categories/shirts-editorial.webp",
       "alt": "A pale blue striped shirt with rolled sleeves",
       "altHi": "मुड़ी हुई बाँहों वाली हल्की नीली धारीदार शर्ट"
     }
@@ -54,7 +54,7 @@
       "searchAliases": ["कुरता", "पजामा", "पाजामा", "कुर्ते"]
     },
     "image": {
-      "url": "/images/categories/kurta-pajama-tailored.webp",
+      "url": "/images/categories/kurta-pajama-editorial.webp",
       "alt": "A slate-blue kurta paired with ivory pajama trousers",
       "altHi": "आइवरी पायजामे के साथ स्लेटी-नीला कुर्ता"
     }
@@ -71,9 +71,9 @@
       "searchAliases": ["उपहार", "तोहफ़ा", "तोहफा", "गिफ़्ट", "डिब्बा"]
     },
     "image": {
-      "url": "/images/categories/gifting-boxes.webp",
-      "alt": "An open navy gift box containing folded ivory and navy fabrics",
-      "altHi": "खुले नेवी ब्लू गिफ्ट बॉक्स में तह किए हुए आइवरी और नेवी ब्लू कपड़े"
+      "url": "/images/categories/gifting-boxes-editorial.webp",
+      "alt": "Folded cream and dark blue fabrics in an open burgundy gift box",
+      "altHi": "खुले गहरे लाल गिफ्ट बॉक्स में तह किए हुए क्रीम और गहरे नीले कपड़े"
     }
   }
 ]

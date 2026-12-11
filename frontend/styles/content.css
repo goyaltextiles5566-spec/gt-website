@@ -18,7 +18,16 @@
 .hero-slide[data-slide="previous"] { opacity: 1; }
 .hero-slide[data-slide="active"] { z-index: 1; opacity: 1; }
 .hero-slideshow[data-fading="true"] .hero-slide[data-slide="active"] { animation: gallery-fade 900ms ease-in-out both; }
-.hero-slide-control { position: absolute; z-index: 2; inset-inline-end: 1rem; inset-block-end: 1rem; min-inline-size: 6.25rem; min-height: 2.75rem; }
+.hero-slide-control {
+  position: absolute;
+  z-index: 2;
+  inset-inline-end: 1rem;
+  inset-block-end: 1rem;
+  inline-size: 2.75rem;
+  min-block-size: 2.75rem;
+  padding: 0;
+  border-color: var(--line);
+}
 .photo { position: relative; display: grid; overflow: hidden; width: 100%; min-width: 0; isolation: isolate; background: var(--photo-background); }
 .photo--ink, .photo--blue, .photo--slate, .photo--ocean, .photo--midnight { --photo-text: #f1f6fd; --photo-line: #e6f0fd42; }
 .photo--ink { --photo-background: #142e50; }
@@ -130,20 +139,21 @@
 .festival-invitation { padding-bottom: clamp(3rem, 6vw, 5.5rem); }
 .festival-banner {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 2rem;
-  padding: clamp(1.55rem, 4.8vw, 4rem);
+  overflow: hidden;
   color: #e4edf7;
   background: #153254;
   border: 1px solid #284766;
   border-radius: var(--radius-panel);
 }
+.festival-banner:has(.photo--festival) { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+.festival-banner-copy { padding: clamp(1.55rem, 3.8vw, 3.5rem); }
+.photo--festival { align-self: stretch; }
+.photo--festival img { object-position: left 85%; }
 .festival-banner .eyebrow { color: #c1d7ef; margin-bottom: .55rem; }
 .festival-banner h2 { font: 600 clamp(2.6rem, 4.7vw, 4.8rem)/.98 var(--serif); color: var(--white); letter-spacing: -.045em; }
 .festival-banner p:not(.eyebrow) { margin-top: .7rem; max-width: 34rem; }
 .festival-banner .button { margin-top: 1.2rem; }
-.festival-mark { margin-right: clamp(1rem, 7vw, 6rem); color: #9fbad9; }
 .festival-intro-inner { display: flex; justify-content: space-between; align-items: center; gap: 2rem; }
 .festival-intro .button-row { margin-top: 1.2rem; }
 .festival-intro-mark { margin-right: clamp(0px, 5vw, 4rem); color: var(--blue); }

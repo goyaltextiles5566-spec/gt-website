@@ -131,9 +131,9 @@ a, button, summary { -webkit-tap-highlight-color: transparent; }
   .invitation-inner h2 { font-size: clamp(2.2rem, 8.6vw, 3rem); line-height: 1.02; }
   .invitation-inner p:not(.eyebrow) { margin-top: .7rem; }
   .festival-invitation { padding-bottom: 3rem; }
-  .festival-banner { gap: 1rem; padding: 1.9rem 1.5rem 1.8rem; }
+  .festival-banner-copy { padding: 1.9rem 1.5rem 1.8rem; }
   .festival-banner h2 { font-size: clamp(2.35rem, 9.4vw, 3.4rem); line-height: 1; }
-  .festival-mark, .festival-intro-mark { width: 4rem; height: 4rem; margin-right: 0; }
+  .festival-intro-mark { width: 4rem; height: 4rem; margin-right: 0; }
   .festival-intro-inner { gap: 1rem; }
 
   /* Page introductions */
@@ -220,6 +220,8 @@ a, button, summary { -webkit-tap-highlight-color: transparent; }
   .button-row .text-link { align-self: center; }
   .enquiry-actions { flex-direction: column; }
   .button { min-height: 3.2rem; }
+  .festival-banner:has(.photo--festival) { grid-template-columns: minmax(0, 1fr); }
+  .photo--festival { block-size: clamp(10rem, 42vw, 15rem); }
 }
 
 @media (max-width: 560px) {
@@ -239,8 +241,7 @@ a, button, summary { -webkit-tap-highlight-color: transparent; }
   .photo:not(.photo--hero, .photo--story, .photo--detail) .placeholder-icon { width: 2rem; height: 2rem; }
   .photo:not(.photo--hero, .photo--story, .photo--detail) .placeholder-icon svg { width: 1rem; height: 1rem; }
   .photo:not(.photo--hero, .photo--story, .photo--detail) .photo-placeholder { font-size: .75rem; padding: .45rem; gap: .32rem; }
-  .festival-banner { grid-template-columns: minmax(0, 1fr); }
-  .festival-mark, .festival-intro-mark { display: none; }
+  .festival-intro-mark { display: none; }
   .festival-banner .button { width: 100%; margin-top: 1.4rem; }
   .shop-map-toolbar { flex-direction: column; align-items: stretch; gap: .6rem; }
   .shop-map-toolbar strong { padding-inline: .1rem; }
@@ -263,5 +264,5 @@ a, button, summary { -webkit-tap-highlight-color: transparent; }
   .collection-card h3, .product-card h3 { font-size: 1.2rem; }
   .collection-card p { font-size: .82rem; }
   .collection-card:last-child:nth-child(odd) { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
-  .festival-banner { padding: 1.7rem 1.25rem; }
+  .festival-banner-copy { padding: 1.7rem 1.25rem; }
 }
