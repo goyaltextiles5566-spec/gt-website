@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { MapPin, Menu, Search, X } from 'lucide-react'
+import { Menu, Phone, Search, X } from 'lucide-react'
+import { displayPhone } from '../lib/format.jsx'
+import { EnquiryButton } from './Enquiries.jsx'
 import { catalogueUrl, emptyFilters, localizeStore } from '../catalogue.js'
 import { SiteLink } from './SiteLink.jsx'
 import { SiteSearch } from './SiteSearch.jsx'
@@ -41,7 +43,10 @@ export function Header({ store, page, pathname }) {
   const [scrolled, setScrolled] = useState(false)
 
   useEffect(() => {
-    const update = () => setScrolled(window.scrollY > 8)
+    const update = () => {
+      const top = window.scrollY
+      setScrolled((current) => top > (current ? 10 : 48))
+    }
     update()
     window.addEventListener('scroll', update, { passive: true })
     return () => window.removeEventListener('scroll', update)
@@ -90,7 +95,7 @@ export function Header({ store, page, pathname }) {
   // "/" or Ctrl/Cmd + K opens the search from anywhere on the site.
   useEffect(() => {
     function shortcut(event) {
-      if (event.isComposing) return
+      if (event.isComposing || document.querySelector('dialog[open]')) return
       const target = event.target
       const typing = target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))
       const wanted = (event.key === '/' && !typing && !event.metaKey && !event.ctrlKey && !event.altKey)
@@ -106,22 +111,26 @@ export function Header({ store, page, pathname }) {
   return (
     <>
       <SiteLink className="skip-link" href="#main-content">{t('Skip to content', 'सीधे मुख्य जानकारी पर जाएँ')}</SiteLink>
-      <div className="announcement">{locality && <>{locality} <span aria-hidden="true">·</span> </>}{t(`Wholesale fabric shop since ${store.history.shopOpened}`, `${store.history.shopOpened} से कपड़े की थोक दुकान`)}</div>
+      <div className="announcement">
+        {locality && <>{locality} <span aria-hidden="true">·</span> </>}{t(`Wholesale fabric shop since ${store.history.shopOpened}`, `${store.history.shopOpened} से कपड़े की थोक दुकान`)}
+        {store.phone && <a href={`tel:${store.phone}`}><Phone size={14} aria-hidden="true" />{displayPhone(store.phone)}</a>}
+      </div>
       <header className={`site-header${searchOpen ? ' site-header--searching' : ''}`} data-scrolled={scrolled}>
         <div className="container header-inner" ref={headerRow}>
           <Brand store={store} />
           <nav className="desktop-nav" aria-label={t('Main navigation', 'वेबसाइट के मुख्य लिंक')}>
-            {navLinks.map((link) => (
+            {[...navLinks, visitLink].map((link) => (
               <SiteLink key={link.href} href={link.href} aria-current={currentPage(page, link.page)}>{t(link.label, link.labelHi)}</SiteLink>
             ))}
           </nav>
           <div className="header-actions">
             <LanguageSwitcher />
+            <EnquiryButton onOpen={() => { if (mobileMenu.current) mobileMenu.current.open = false }} />
             <button className="icon-button header-search-toggle" type="button" ref={searchButton}
               aria-label={t('Search the catalogue', 'कैटलॉग में खोजें')} aria-keyshortcuts="/" aria-expanded={searchOpen} onClick={openSearch}>
               <Search size={21} strokeWidth={1.6} aria-hidden="true" />
             </button>
-            <SiteLink className="button button-small header-visit" href={visitLink.href} aria-current={currentPage(page, visitLink.page)}><MapPin size={15} />{t(visitLink.label, visitLink.labelHi)}</SiteLink>
+            {store.phone && <a className="button button-small header-call" href={`tel:${store.phone}`}><Phone size={16} aria-hidden="true" />{t('Call', 'फ़ोन करें')}</a>}
             <details className="mobile-menu" ref={mobileMenu}
               onToggle={(event) => {
                 event.currentTarget.querySelector('nav')?.toggleAttribute('inert', !event.currentTarget.open)

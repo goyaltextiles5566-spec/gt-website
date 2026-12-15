@@ -11,22 +11,29 @@ a, button, summary { -webkit-tap-highlight-color: transparent; }
   .header-inner { grid-template-columns: minmax(0, 1fr) auto auto; gap: clamp(.75rem, 1.6vw, 1.2rem); }
   .desktop-nav { gap: clamp(1rem, 2vw, 1.7rem); }
   .header-actions { gap: .45rem; }
-  .header-visit { padding-inline: .7rem; }
+  .header-call { padding-inline: .7rem; }
 }
 
 @media (max-width: 1050px) {
   .hero-inner { grid-template-columns: 48% 52%; }
   .hero-copy { padding-left: var(--gutter); padding-right: 1.6rem; }
-  .hero h1 { font-size: clamp(4.1rem, 8.5vw, 5.6rem); }
-  .collection-grid:has(.collection-card:nth-child(5)), .product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .hero h1 { font-size: clamp(3rem, 6vw, 4rem); }
+  .product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 866px) and (max-width: 1000px) {
+  .header-inner { gap: .65rem; padding-inline: 3vw; }
+  .desktop-nav { gap: .8rem; }
+  .desktop-nav a { font-size: .9rem; }
+  .header-actions { gap: .1rem; }
+  .header-call { padding-inline: .6rem; }
 }
 
 /* ---- Tablet and phone: navigation ------------------------------------- */
 @media (max-width: 865px) {
-  .site-header { position: sticky; top: 0; z-index: 20; }
+  :root { --header-height: calc(4.25rem + 1px); }
   .header-inner { min-height: 4.25rem; grid-template-columns: minmax(0, 1fr) auto; gap: .5rem; }
   .fallback-header { min-height: 4.25rem; }
-  .desktop-nav, .header-visit { display: none; }
+  .desktop-nav, .header-call, .announcement a { display: none; }
   .header-actions { gap: .1rem; margin-right: -.55rem; }
   .mobile-menu { display: block; }
   .brand-logo { height: 2.6rem; }
@@ -79,9 +86,9 @@ a, button, summary { -webkit-tap-highlight-color: transparent; }
 
   /* Hero: same left-aligned editorial voice as desktop, image beneath. */
   .hero-inner { grid-template-columns: minmax(0, 1fr); min-height: 0; }
-  .hero-copy { align-items: flex-start; padding: 2.6rem var(--gutter) 2.4rem; text-align: left; }
-  .hero h1 { margin-block: .75rem 1.1rem; font-size: clamp(3.4rem, 13.4vw, 5.6rem); line-height: .9; }
-  .hero-description { max-width: 32rem; margin-bottom: 1.5rem; font-size: 1.0625rem; line-height: 1.65; }
+  .hero-copy { padding: 1.45rem var(--gutter); }
+  .hero h1 { margin-block: .5rem .7rem; font-size: clamp(2.45rem, 11vw, 4.4rem); }
+  .hero-description { max-width: 32rem; margin-bottom: 1rem; font-size: 1rem; line-height: 1.45; }
   .hero-slideshow { aspect-ratio: 1.55; border-top: 1px solid var(--line); }
   .photo--hero { min-height: 0; aspect-ratio: 1.55; }
   .photo--hero.is-placeholder::before { inset: .8rem; }
@@ -101,19 +108,18 @@ a, button, summary { -webkit-tap-highlight-color: transparent; }
   }
   .collection-card h3, .product-card h3 { font-size: clamp(1.28rem, 4.9vw, 1.6rem); line-height: 1.08; }
   .collection-content, .product-card-copy { padding: .85rem .8rem 1rem; }
-  .collection-card p { font-size: .875rem; line-height: 1.5; }
-  .card-meta { margin-bottom: .3rem; font-size: .75rem; letter-spacing: .02em; }
+  .card-meta { margin-bottom: .3rem; font-size: .9rem; }
   .card-details { margin-top: .35rem; font-size: .84rem; }
   .product-pricing--compact { margin-top: .5rem; }
   .product-pricing--compact .wholesale-price { font-size: 1.22rem; }
   .product-pricing--compact .retail-price { font-size: .88rem; }
-  .sample-label { top: .5rem; left: .5rem; font-size: .7rem; padding: .15rem .38rem; }
-  .product-card-image--framed { padding: .45rem .45rem 0; }
-
-  /* A lone final collection card becomes a wide, horizontal card instead of an orphan. */
-  .collection-card:last-child:nth-child(odd) { display: grid; grid-column: 1 / -1; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); align-items: stretch; }
-  .collection-card:last-child:nth-child(odd) .photo { aspect-ratio: auto; min-height: 100%; }
-  .collection-card:last-child:nth-child(odd) .collection-content { align-self: center; padding: 1rem 1rem 1.1rem; }
+  .sample-label { top: .5rem; left: .5rem; font-size: .8rem; padding: .15rem .38rem; }
+  .collection-grid:has(.collection-card:nth-child(5)) .collection-card:nth-child(n) { grid-column: auto; }
+  .collection-grid:has(.collection-card:nth-child(5)) .collection-card:last-child,
+  .collection-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .collection-grid .collection-card { aspect-ratio: 1; }
+  .collection-grid .collection-card:last-child:nth-child(odd) { aspect-ratio: 2; }
+  .collection-content svg { width: 1rem; height: 1rem; margin-bottom: .15rem; }
 
   /* Story */
   .story-preview, .product-layout, .visit-layout { grid-template-columns: minmax(0, 1fr); }
@@ -133,13 +139,12 @@ a, button, summary { -webkit-tap-highlight-color: transparent; }
   .festival-invitation { padding-bottom: 3rem; }
   .festival-banner-copy { padding: 1.9rem 1.5rem 1.8rem; }
   .festival-banner h2 { font-size: clamp(2.35rem, 9.4vw, 3.4rem); line-height: 1; }
-  .festival-intro-mark { width: 4rem; height: 4rem; margin-right: 0; }
   .festival-intro-inner { gap: 1rem; }
 
   /* Page introductions */
   .page-intro { padding-block: 1.25rem 2.2rem; }
   .breadcrumb { margin-bottom: 1rem; font-size: .8125rem; }
-  .page-intro h1, .not-found h1 { font-size: clamp(2.9rem, 12.6vw, 4.4rem); line-height: .96; }
+  .page-intro h1, .not-found h1 { font-size: clamp(2.55rem, 10vw, 3.65rem); }
   .page-intro p { margin-top: .75rem; font-size: 1.02rem; line-height: 1.6; }
   .festival-intro .button-row { margin-top: 1.4rem; }
 
@@ -168,12 +173,15 @@ a, button, summary { -webkit-tap-highlight-color: transparent; }
 
   /* Product page */
   .product-page { padding-block: 1.1rem 3rem; }
-  .product-layout { gap: 1.6rem; }
-  .product-layout > .gallery { position: static; }
+  .product-page .breadcrumb { margin-bottom: .75rem; }
+  .product-page .breadcrumb > :nth-last-child(-n+2), .product-details > .eyebrow { display: none; }
+  .product-layout { gap: 1.2rem; grid-template-rows: auto; }
+  .product-layout > .gallery, .product-details, .product-information { grid-area: auto; position: static; }
   .photo--detail { aspect-ratio: 1.25; }
   .photo--detail.has-photo { aspect-ratio: 1; }
-  .product-details h1 { font-size: clamp(2.4rem, 10.4vw, 3.4rem); margin-block: .5rem .9rem; }
-  .product-pricing { padding-block: 1.1rem; }
+  .product-details h1 { font-size: clamp(2rem, 8.5vw, 3rem); margin-block: .4rem .65rem; }
+  .product-status { margin-bottom: .75rem; gap: .35rem .6rem; }
+  .product-details .product-pricing { padding-block: .8rem; margin-bottom: .8rem; }
   .product-description { font-size: 1rem; line-height: 1.68; }
   .colour-options, .specifications { margin-top: 1.5rem; }
   .gallery-arrow { width: 2.5rem; height: 2.5rem; }
@@ -189,7 +197,6 @@ a, button, summary { -webkit-tap-highlight-color: transparent; }
   }
   .thumbnails::-webkit-scrollbar { display: none; }
   .thumbnails button { flex: 0 0 4rem; width: 4rem; scroll-snap-align: start; }
-  .fabric-enquiry { margin-top: 1.5rem; }
 
   /* Visit page */
   .visit-layout { gap: 2rem; }
@@ -216,9 +223,12 @@ a, button, summary { -webkit-tap-highlight-color: transparent; }
   /* Stacked, equal-width calls to action */
   .button-row { flex-direction: column; align-items: stretch; gap: .6rem; }
   .button-row .button { width: 100%; }
-  .hero-copy .button-row { width: 100%; }
+  .hero-copy .button-row { flex-direction: row; gap: .5rem; }
+  .hero-description { display: none; }
+  .hero h1 { margin-bottom: 1rem; }
+  .hero-copy .button-row .button { width: auto; min-height: 2.9rem; padding: .6rem .85rem; }
+  .hero-slideshow .hero-slide-control { min-height: 2.75rem; }
   .button-row .text-link { align-self: center; }
-  .enquiry-actions { flex-direction: column; }
   .button { min-height: 3.2rem; }
   .festival-banner:has(.photo--festival) { grid-template-columns: minmax(0, 1fr); }
   .photo--festival { block-size: clamp(10rem, 42vw, 15rem); }
@@ -241,7 +251,6 @@ a, button, summary { -webkit-tap-highlight-color: transparent; }
   .photo:not(.photo--hero, .photo--story, .photo--detail) .placeholder-icon { width: 2rem; height: 2rem; }
   .photo:not(.photo--hero, .photo--story, .photo--detail) .placeholder-icon svg { width: 1rem; height: 1rem; }
   .photo:not(.photo--hero, .photo--story, .photo--detail) .photo-placeholder { font-size: .75rem; padding: .45rem; gap: .32rem; }
-  .festival-intro-mark { display: none; }
   .festival-banner .button { width: 100%; margin-top: 1.4rem; }
   .shop-map-toolbar { flex-direction: column; align-items: stretch; gap: .6rem; }
   .shop-map-toolbar strong { padding-inline: .1rem; }
@@ -252,9 +261,6 @@ a, button, summary { -webkit-tap-highlight-color: transparent; }
   .specifications dl > div { padding: .75rem .85rem .85rem; }
   .price-line .wholesale-price { font-size: 2.15rem; }
   .story-signoff { flex-direction: column; align-items: flex-start; gap: .4rem; }
-  .whatsapp-shortcut { right: max(1rem, env(safe-area-inset-right)); bottom: max(1rem, env(safe-area-inset-bottom)); width: 3.25rem; height: 3.25rem; }
-  .whatsapp-shortcut svg:first-child { width: 1.7rem; height: 1.7rem; }
-  .whatsapp-shortcut .whatsapp-handset { width: .75rem; height: .75rem; }
 }
 
 @media (max-width: 380px) {
@@ -262,7 +268,5 @@ a, button, summary { -webkit-tap-highlight-color: transparent; }
   .brand-logo { height: 2.35rem; }
   .collection-grid, .product-grid { gap: .65rem; }
   .collection-card h3, .product-card h3 { font-size: 1.2rem; }
-  .collection-card p { font-size: .82rem; }
-  .collection-card:last-child:nth-child(odd) { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
   .festival-banner-copy { padding: 1.7rem 1.25rem; }
 }

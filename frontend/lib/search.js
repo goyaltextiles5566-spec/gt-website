@@ -60,8 +60,8 @@ export function buildSearchIndex(product, category, translated = product, transl
   const tagWords = [...new Set(tokenize([
     category.name, translatedCategory.name, ...(translatedCategory.searchAliases ?? []),
     product.brand, product.code, product.sku,
-    ...[product, translated].flatMap(({ material, weave, weight, colourDescription, colours }) => [
-      material, weave, weight, colourDescription, ...colours.map(({ name }) => name),
+    ...[product, translated].flatMap(({ material, weave, weight, colourDescription, colours, shownColours }) => [
+      material, weave, weight, colourDescription, ...colours.map(({ name }) => name), ...(shownColours ?? []),
     ]),
   ].filter(Boolean).join(' ')))]
   const body = [...new Set([product.description, translated.description])].map(fold).join(' ')
@@ -141,6 +141,7 @@ function rank(items, terms, phrase, fuzzy) {
 // shop name so "Goyal Textiles shirts" ranks the same items as "shirts".
 export function searchProducts(items, query, shopAliases = []) {
   const terms = tokenize(query)
+  if (!terms.length) return { matches: items, fuzzy: false }
   const aliases = shopAliases.map(tokenize).filter((alias) => alias.length).sort((a, b) => b.length - a.length)
   for (const alias of aliases) {
     const start = terms.findIndex((_, index) => alias.every((word, offset) => terms[index + offset] === word))

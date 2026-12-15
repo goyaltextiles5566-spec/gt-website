@@ -28,6 +28,27 @@ export function storeStructuredData(store, origin) {
   }
 }
 
+function productStructuredData({ product, path }, store, origin) {
+  const url = origin + path
+  const price = product.pricing?.wholesale
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    '@id': `${url}#product`,
+    name: product.name,
+    description: product.description,
+    category: product.category,
+    url,
+    image: product.images.map(({ url }) => origin ? new URL(url, origin).href : url),
+    brand: product.brand ? { '@type': 'Brand', name: product.brand } : undefined,
+    offers: Number.isFinite(price) ? {
+      '@type': 'Offer', url, priceCurrency: 'INR', price,
+      availability: product.available ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+      seller: { '@type': 'Store', '@id': `${origin}/#store`, name: store.name },
+    } : undefined,
+  }
+}
+
 const meta = (name, value) => ['meta', { [name.startsWith('og:') ? 'property' : 'name']: name, content: value }]
 const link = (rel, href, attributes = {}) => ['link', { rel, href, ...attributes }]
 
@@ -53,8 +74,9 @@ export function pageHeadTags(page, store, { origin, indexingEnabled }) {
       link('alternate', english, { hreflang: 'x-default' }))
   }
   if (!indexingEnabled || page.noindex) tags.push(meta('robots', 'noindex,follow'))
-  if (page.showStore) {
-    const json = JSON.stringify(storeStructuredData(store, origin)).replace(/</g, '\\u003c')
+  if (page.showStore || (page.product && !page.product.sample)) {
+    const data = page.showStore ? storeStructuredData(store, origin) : productStructuredData(page, store, origin)
+    const json = JSON.stringify(data).replace(/</g, '\\u003c')
     tags.push(['script', { type: 'application/ld+json' }, json])
   }
   return tags

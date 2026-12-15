@@ -7,7 +7,7 @@ const BUDGET_BYTES = 300 * 1024
 const MAX_SIDE = 1600
 const QUALITIES = [92, 88, 84]
 const PHOTO_EXTENSION = /\.(webp|jpe?g|png|gif|avif)$/i
-const isOriginalPhoto = (file) => PHOTO_EXTENSION.test(file) && !/\.w(?:240|800)\.webp$/i.test(file)
+const isOriginalPhoto = (file) => PHOTO_EXTENSION.test(file) && !/\.w\d+\.(webp|avif)$/i.test(file)
 
 const root = await realpath(fileURLToPath(new URL('../public/images/', import.meta.url)))
 const args = process.argv.slice(2)

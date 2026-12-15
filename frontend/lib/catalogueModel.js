@@ -55,8 +55,14 @@ function shapeProduct(record, category, imageVariants) {
     measurements,
     specs,
   }
-  const translated = localizeProduct(product, 'hi')
-  return { ...product, searchIndex: buildSearchIndex(product, category, translated, localizeCategory(category, 'hi')) }
+  // A normal page view doesn't need to tokenize every description. Keep the
+  // cache off enumerable fields so localization and metadata don't trigger it.
+  let index
+  return Object.defineProperty(product, 'searchIndex', {
+    get() {
+      return index ??= buildSearchIndex(product, category, localizeProduct(product, 'hi'), localizeCategory(category, 'hi'))
+    },
+  })
 }
 
 export function createCatalogue({ store, categoryData, productRecords, imageVariants }) {
@@ -85,6 +91,9 @@ export function createCatalogue({ store, categoryData, productRecords, imageVari
     heroImage: withResponsiveSources(store.heroImage, imageVariants),
     festivalImage: withResponsiveSources(store.festivalImage, imageVariants),
     storyImage: withResponsiveSources(store.storyImage, imageVariants),
+    ownerImage: withResponsiveSources(store.ownerImage, imageVariants),
+    storefrontImage: withResponsiveSources(store.storefrontImage, imageVariants),
+    shopPhotos: store.shopPhotos?.map((photo) => withResponsiveSources(photo, imageVariants)),
   } : store
   return { store: shop, categories, products, featuredProducts, festivalProducts, festivalCategories }
 }

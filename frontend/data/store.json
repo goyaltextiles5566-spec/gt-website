@@ -39,16 +39,25 @@
   "heroSlides": [
     {
       "url": "/images/homepage/suiting.webp",
+      "href": "/catalogue/suits/",
+      "label": "Suiting",
+      "labelHi": "सूट का कपड़ा",
       "alt": "A navy suiting roll beside folded grey and ivory fabrics",
       "altHi": "तह किए हुए ग्रे और आइवरी कपड़ों के पास नेवी ब्लू सूट के कपड़े का रोल"
     },
     {
       "url": "/images/homepage/shirting-and-kurta.webp",
+      "href": "/catalogue/shirts/",
+      "label": "Shirting",
+      "labelHi": "शर्ट का कपड़ा",
       "alt": "Folded ivory, pale blue striped and navy fabrics for shirts and kurtas",
       "altHi": "शर्ट और कुर्तों के लिए तह किए हुए आइवरी, हल्की नीली धारियों वाले और नेवी ब्लू कपड़े"
     },
     {
       "url": "/images/homepage/fabric-gifting.webp",
+      "href": "/catalogue/gifting-boxes/",
+      "label": "Gifting boxes",
+      "labelHi": "गिफ्ट बॉक्स",
       "alt": "A stack of folded ivory, grey and navy fabric cuts with a navy ribbon",
       "altHi": "नेवी ब्लू रिबन से बँधे आइवरी, ग्रे और नेवी ब्लू कपड़ों के तह किए हुए कट"
     }

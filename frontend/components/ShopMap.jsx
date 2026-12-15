@@ -1,22 +1,21 @@
 import { useEffect, useRef, useState } from 'react'
 import { MapPin } from 'lucide-react'
 import { useI18n } from '../lib/i18n.jsx'
+import { directionsUrl } from '../lib/contact.js'
 
 const mapTimeout = 8000
 
 export function ShopMap({ store, address }) {
   const { t } = useI18n()
   const panel = useRef(null)
-  const [preview, setPreview] = useState(true)
+  const [preview, setPreview] = useState(false)
   const [map, setMap] = useState({ version: 0, status: 'loading' })
   const hasEmbed = Boolean(store.mapEmbed)
   const { version } = map
   const status = hasEmbed ? map.status : 'unavailable'
   const loaded = status === 'loaded'
   const showIllustration = preview && loaded
-  const directionsUrl = store.address
-    ? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${store.name}, ${store.address}`)}`
-    : store.mapUrl
+  const directions = directionsUrl(store)
 
   useEffect(() => {
     if (status !== 'loading') return
@@ -80,11 +79,11 @@ export function ShopMap({ store, address }) {
       <figcaption className="shop-map-toolbar">
         <strong>{t('Shop location', 'दुकान की जगह')}</strong>
         {hasEmbed && <div className="shop-map-views" role="group" aria-label={t('Shop map view', 'नक्शा देखने के विकल्प')}>
-          <button type="button" aria-pressed={preview} onClick={() => changeView(true)}>{t('3D shop', 'दुकान का 3D मॉडल')}</button>
           <button type="button" aria-pressed={!preview} onClick={() => changeView(false)}>{t('Explore map', 'नक्शा देखें')}</button>
+          <button type="button" aria-pressed={preview} onClick={() => changeView(true)}>{t('3D shop', 'दुकान का 3D मॉडल')}</button>
         </div>}
       </figcaption>
-      <div className="shop-map-frame relative">
+      <div className="shop-map-frame">
         {hasEmbed && <iframe key={version} className="location-embed" data-loaded={loaded} src={store.mapEmbed}
           title={t(`Google Maps location of ${store.name}`, `Google Maps पर ${store.name} का पता`)} referrerPolicy="strict-origin-when-cross-origin"
           loading="lazy" allowFullScreen inert={preview || !loaded ? '' : undefined}
@@ -100,7 +99,7 @@ export function ShopMap({ store, address }) {
             )}
           </div>
         )}
-        <div className="shop-map-illustration pointer-events-none absolute inset-0" data-visible={showIllustration}
+        <div className="shop-map-illustration" data-visible={showIllustration}
           role="img" aria-hidden={!showIllustration} aria-label={t(`3D illustration of ${store.name} at the map pin`, `नक्शे पर ${store.name} की दुकान का 3D मॉडल`)}>
           <span className="shop-map-stem" />
           <div className="shop-model-stage">
@@ -118,10 +117,10 @@ export function ShopMap({ store, address }) {
         </div>
       </div>
       {/* A cross-origin iframe may fire load even when its content is blocked. Keep directions available either way. */}
-      {(address || directionsUrl) && (
+      {(address || directions) && (
         <div className="shop-map-directions">
           {address && <address>{address}</address>}
-          {directionsUrl && <a className="text-link" href={directionsUrl} target="_blank" rel="noopener noreferrer">{t('Get directions', 'दुकान का रास्ता देखें')}</a>}
+          {directions && <a className="text-link" href={directions} target="_blank" rel="noopener noreferrer">{t('Get directions', 'दुकान का रास्ता देखें')}</a>}
         </div>
       )}
     </figure>

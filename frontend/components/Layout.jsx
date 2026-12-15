@@ -1,10 +1,13 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Outlet, useLocation, useNavigationType } from 'react-router-dom'
 import { store } from '../catalogue.js'
 import { basePagePath, pageForPath } from '../lib/pagePaths.js'
 import { Header } from './Header.jsx'
 import { Footer } from './Footer.jsx'
-import { WhatsAppShortcut } from './WhatsApp.jsx'
+import { ContactBar } from './WhatsApp.jsx'
+import { EnquiryProvider } from './Enquiries.jsx'
+import { productMessage } from '../lib/contact.js'
+import { useI18n } from '../lib/i18n.jsx'
 import { shell } from '../lib/shell.js'
 import { useIsoLayoutEffect } from '../lib/useIsoLayoutEffect.js'
 
@@ -18,7 +21,27 @@ function jumpTo(top) {
 
 const scrollPositions = new Map()
 
-export function Layout() {
+// Keep the tabs in view when switching categories from deep in the results.
+// Use the section's normal position because the toolbar itself may already be stuck.
+function catalogueTabTop(tab) {
+  const section = tab.closest('.catalogue-body')
+  const tools = tab.closest('.catalogue-tools')
+  const start = window.scrollY + section.getBoundingClientRect().top + parseFloat(getComputedStyle(section).paddingTop)
+  const header = parseFloat(getComputedStyle(tools).top) || 0
+  return Math.min(window.scrollY, Math.max(0, start - header))
+}
+
+export function Layout({ product, origin }) {
+  const { language } = useI18n()
+  const [siteOrigin, setSiteOrigin] = useState(origin)
+  const [colourIndex, setColourIndex] = useState(-1)
+  const message = product && !product.sample
+    ? productMessage(store, product, product.colours[colourIndex]?.name, language, siteOrigin)
+    : undefined
+  useIsoLayoutEffect(() => {
+    if (!origin) setSiteOrigin(window.location.origin)
+  }, [origin])
+  useIsoLayoutEffect(() => setColourIndex(-1), [product?.slug])
   const location = useLocation()
   const { key } = location
   const pathname = basePagePath(location.pathname)
@@ -37,8 +60,14 @@ export function Layout() {
   }, [])
 
   useIsoLayoutEffect(() => {
+    // A live catalogue query replaces the current history entry. Retain its scroll
+    // position for Back from a product without keeping a key for every keystroke.
+    if (navigationType === 'REPLACE' && locationKey.current !== key) {
+      scrollPositions.delete(locationKey.current)
+      scrollPositions.set(key, window.scrollY)
+    }
     locationKey.current = key
-  }, [key])
+  }, [key, navigationType])
 
   // Entrance animations belong to the first page load only; after that, pages swap in place without replaying them.
   useIsoLayoutEffect(() => {
@@ -47,9 +76,13 @@ export function Layout() {
       return
     }
     document.documentElement.setAttribute('data-navigated', '')
-    const target = navigationType === 'POP' ? (scrollPositions.get(key) ?? 0) : 0
+    const activeTab = navigationType === 'PUSH' && location.state?.fromCatalogueTab
+      ? mainContent.current?.querySelector('.catalogue-tools .category-tabs [aria-current]')
+      : null
+    const target = activeTab ? catalogueTabTop(activeTab) : navigationType === 'POP' ? (scrollPositions.get(key) ?? 0) : 0
     jumpTo(target)
-    mainContent.current?.focus({ preventScroll: true })
+    const focusTarget = activeTab ?? mainContent.current
+    focusTarget?.focus({ preventScroll: true })
     // Re-assert once after layout settles so late layout changes can never leave the page mid-scroll.
     const frame = requestAnimationFrame(() => {
       if (Math.abs(window.scrollY - target) > 1) jumpTo(target)
@@ -69,21 +102,26 @@ export function Layout() {
       }
     }, { rootMargin: '0px 0px 24px' })
 
-    // Start just before a section enters view. Content stays readable while the observer waits.
-    document.querySelectorAll('[data-reveal]:not([data-revealed])').forEach((section) => {
-      if (section.getBoundingClientRect().top < window.innerHeight) return
-      observer.observe(section)
+    // Let the catalogue restore its URL filters before observing the new cards.
+    const frame = requestAnimationFrame(() => {
+      document.querySelectorAll('[data-reveal]:not([data-revealed])').forEach((section) => {
+        if (section.getBoundingClientRect().top < window.innerHeight) return
+        observer.observe(section)
+      })
     })
 
-    return () => observer.disconnect()
-  }, [pathname])
+    return () => {
+      cancelAnimationFrame(frame)
+      observer.disconnect()
+    }
+  }, [pathname, location.search])
 
   return (
-    <>
+    <EnquiryProvider origin={siteOrigin}>
       <Header page={page} pathname={pathname} store={store} />
-      <main id="main-content" ref={mainContent} tabIndex={-1}><Outlet /></main>
-      <Footer store={store} />
-      <WhatsAppShortcut store={store} />
-    </>
+      <main id="main-content" ref={mainContent} tabIndex={-1}><Outlet context={{ colourIndex, setColourIndex, message }} /></main>
+      <Footer store={store} productMessage={message} />
+      <ContactBar store={store} message={message} />
+    </EnquiryProvider>
   )
 }

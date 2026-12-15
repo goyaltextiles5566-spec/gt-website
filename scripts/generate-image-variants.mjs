@@ -6,8 +6,11 @@ import sharp from 'sharp'
 
 const imagesRoot = fileURLToPath(new URL('../public/images/', import.meta.url))
 const manifestPath = fileURLToPath(new URL('../frontend/generated/image-variants.json', import.meta.url))
-const variants = [{ width: 240, quality: 82 }, { width: 800, quality: 88 }]
-const configKey = JSON.stringify(variants)
+const variants = [{ width: 240, quality: 82 }, { width: 800, quality: 88 }, { width: 1600, quality: 90 }]
+const maxDisplayWidth = variants.at(-1).width
+const budget = 300 * 1024
+const avif = { quality: 60, thumbnailQuality: 52, effort: 4 }
+const configKey = JSON.stringify({ variants, budget, avif })
 
 async function readManifest() {
   try {
@@ -38,8 +41,32 @@ async function fileExists(file) {
   }
 }
 
+function variantPath(file, width, format) {
+  return file.replace(/\.webp$/i, `.w${width}.${format}`)
+}
+
+// A <picture> source replaces the whole WebP set. Only offer AVIF if every
+// size is present and saves bytes, so a thumbnail never requests a large photo.
+async function makeAvifSet(file, original, originalWidth, widths) {
+  const outputs = []
+  for (const width of widths) {
+    const webpSize = width === originalWidth
+      ? original.length
+      : (await stat(variantPath(file, width, 'webp'))).size
+    const encoded = await sharp(original)
+      .autoOrient()
+      .resize({ width, withoutEnlargement: true })
+      .avif({ quality: width <= 240 ? avif.thumbnailQuality : avif.quality, effort: avif.effort })
+      .toBuffer()
+    if (encoded.length >= webpSize) return []
+    outputs.push({ target: variantPath(file, width, 'avif'), encoded })
+  }
+  for (const { target, encoded } of outputs) await writeAtomic(target, encoded)
+  return widths
+}
+
 const originalFiles = (await readdir(imagesRoot, { withFileTypes: true, recursive: true }))
-  .filter((entry) => entry.isFile() && /\.webp$/i.test(entry.name) && !/\.w(?:240|800)\.webp$/i.test(entry.name))
+  .filter((entry) => entry.isFile() && /\.webp$/i.test(entry.name) && !/\.w(?:240|800|1600)\.webp$/i.test(entry.name))
   .map((entry) => join(entry.parentPath, entry.name))
   .sort()
 
@@ -61,7 +88,7 @@ for (const file of originalFiles) {
 
   for (const { width, quality } of variants) {
     if (originalWidth <= width) continue
-    const target = file.replace(/\.webp$/i, `.w${width}.webp`)
+    const target = variantPath(file, width, 'webp')
     if (previous?.hash !== hash || !(await fileExists(target))) {
       const resized = await sharp(original)
         .autoOrient()
@@ -74,7 +101,25 @@ for (const file of originalFiles) {
     widths.push(width)
   }
 
-  if (widths.length) photos[name] = { hash, originalWidth, widths }
+  // Larger originals are available on demand in the zoom viewer.
+  const capped = originalWidth > maxDisplayWidth
+  let avifWidths
+  if (original.length > budget) {
+    const cached = previous?.hash === hash && previous.avifWidths
+    const present = cached && await Promise.all(cached.map((width) => fileExists(variantPath(file, width, 'avif'))))
+    // An empty cached list records an encode that didn't reduce file size.
+    if (present && present.every(Boolean)) {
+      avifWidths = cached
+    } else {
+      try {
+        avifWidths = await makeAvifSet(file, original, originalWidth, capped ? widths : [...widths, originalWidth])
+        written += avifWidths.length
+      } catch (error) {
+        console.warn(`Using WebP for ${name}. AVIF generation failed: ${error.message}`)
+      }
+    }
+  }
+  if (widths.length || avifWidths) photos[name] = { hash, originalWidth, widths, capped: capped || undefined, avifWidths }
 }
 
 const manifestText = `${JSON.stringify({ configKey, photos }, null, 2)}\n`

@@ -5,7 +5,7 @@ import { displayPhone } from '../lib/format.jsx'
 import { useI18n } from '../lib/i18n.jsx'
 import { localizeStore } from '../catalogue.js'
 
-export function Footer({ store }) {
+export function Footer({ store, productMessage }) {
   const { language, t } = useI18n()
   const { address, locality } = localizeStore(store, language)
   return (
@@ -25,7 +25,7 @@ export function Footer({ store }) {
           {(address || locality) && <address>{address || locality}</address>}
           {store.phone && <SiteLink href={`tel:${store.phone}`}>{displayPhone(store.phone)}</SiteLink>}
           {store.email && <SiteLink href={`mailto:${store.email}`}>{store.email}</SiteLink>}
-          <WhatsApp store={store} className="footer-whatsapp" message={t(`Hello ${store.name}, I’d like to ask about your fabrics.`, `नमस्ते ${store.name}, मुझे आपके कपड़ों के बारे में जानकारी चाहिए।`)} />
+          <WhatsApp store={store} className="footer-whatsapp" message={productMessage || t(`Hello ${store.name}, I’d like to ask about your fabrics.`, `नमस्ते ${store.name}, मुझे आपके कपड़ों के बारे में जानकारी चाहिए।`)} />
           {!address && !store.phone && !store.email && !store.whatsapp && <SiteLink href="/visit/">{t('Store information', 'दुकान की जानकारी')}</SiteLink>}
         </div>
       </div>

@@ -2,7 +2,7 @@ import { copyFile, writeFile } from 'node:fs/promises'
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import tailwindcss from '@tailwindcss/vite'
+import { languageForPath } from './frontend/lib/pagePaths.js'
 import { defineConfig, loadEnv, normalizePath } from 'vite'
 import store from './frontend/data/store.json' with { type: 'json' }
 import categoryData from './frontend/data/categories.json' with { type: 'json' }
@@ -16,6 +16,12 @@ const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (character) => e
 function renderHeadTag([tag, attributes, content]) {
   const attrs = Object.entries(attributes).map(([name, value]) => `${name}="${escapeHtml(value)}"`).join(' ')
   return `<${tag} ${attrs} data-page-meta>${content === undefined ? '' : `${content}</${tag}>`}`
+}
+
+// Let Vite resolve and fingerprint the font URLs before choosing each page's preloads.
+function localizedPreloads(html, language) {
+  return html.replace(/<link\b[^>]*data-font-locale="(en|hi)"[^>]*>/gi,
+    (link, locale) => locale === language ? link : '')
 }
 
 const productsDirectory = normalizePath(fileURLToPath(new URL('./frontend/data/products', import.meta.url)))
@@ -48,6 +54,20 @@ function photoProblems(product, publicFiles) {
     }
 
     const { url, alt } = productPhoto(entry, product.imageDir)
+    for (const field of ['videoUrl', 'zoomUrl']) {
+      const value = entry[field]
+      if (value === undefined) continue
+      if (!isText(value) || !/^(?:\/(?!\/)|https?:\/\/)/i.test(value) || value.includes('\\') || !URL.canParse(value, 'https://catalogue.invalid')) {
+        problems.push(`${label} needs a site path or HTTP(S) URL for ${field}.`)
+      } else if (value.startsWith('/')) {
+        try {
+          const path = decodeURIComponent(new URL(value, 'https://catalogue.invalid').pathname)
+          if (publicFiles && !publicFiles.has(path)) problems.push(`${label} ${field} refers to missing file "public${path}".`)
+        } catch {
+          problems.push(`${label} has invalid encoding in ${field}.`)
+        }
+      }
+    }
     if (!isText(alt)) problems.push(`${label}${url ? ` ("${url}")` : ''} needs descriptive "alt" text.`)
     const local = url.startsWith('/') && !url.startsWith('//') && !url.includes('\\')
     const base = 'https://catalogue.invalid'
@@ -89,6 +109,11 @@ function productProblems(record, publicFiles) {
   }
   if (record.colours !== undefined && (!Array.isArray(record.colours) || record.colours.some((colour) => !isText(colour?.name)))) {
     problems.push('"colours" must be an array of objects with a "name".')
+  }
+  for (const field of ['shownColours', 'occasions']) {
+    if (record[field] !== undefined && (!Array.isArray(record[field]) || !record[field].every(isText))) {
+      problems.push(`"${field}" must be an array of labels.`)
+    }
   }
   if (record.pricing != null && (!isRecord(record.pricing) || !isPrice(record.pricing.wholesale)
     || (record.pricing.retailMrp != null && !isPrice(record.pricing.retailMrp)))) {
@@ -162,13 +187,14 @@ function publishedCatalogue(getProducts) {
 
 function warnAboutLargeImages(publicFiles) {
   const heavy = [...publicFiles]
-    .filter((file) => file.startsWith('/images/') && /\.(webp|jpe?g|png|gif|avif)$/i.test(file))
+    .filter((file) => file.startsWith('/images/') && /\.(webp|jpe?g|png|gif|avif)$/i.test(file)
+      && !/\.w\d+\.(webp|avif)$/i.test(file))
     .map((file) => ({ file, bytes: statSync(join(publicDirectory, file.slice(1))).size }))
     .filter(({ bytes }) => bytes > IMAGE_BUDGET_KB * 1024)
     .sort((a, b) => b.bytes - a.bytes)
   if (heavy.length) {
     const list = heavy.map(({ file, bytes }) => `  ${Math.ceil(bytes / 1024)} KB  public${file}`).join('\n')
-    console.warn(`\nPhotos over ${IMAGE_BUDGET_KB} KB:\n${list}\nUse the image tool described in README.md to shrink selected WebP photos.\n`)
+    console.warn(`\nOriginal photos over ${IMAGE_BUDGET_KB} KB:\n${list}\nKeep full-size zoom originals. Responsive variants are generated separately.\n`)
   }
 }
 
@@ -185,7 +211,13 @@ export default defineConfig(({ command, mode }) => {
   const { origin, indexingEnabled } = settings
 
   return {
-    plugins: [publishedCatalogue(getProducts), tailwindcss()],
+    plugins: [publishedCatalogue(getProducts), {
+      name: 'dev-font-preloads',
+      apply: 'serve',
+      transformIndexHtml(html, context) {
+        return localizedPreloads(html, languageForPath(context.originalUrl || context.path))
+      },
+    }],
     esbuild: { jsx: 'automatic' },
     ssgOptions: {
       entry: 'frontend/main.jsx',
@@ -194,7 +226,8 @@ export default defineConfig(({ command, mode }) => {
       onBeforePageRender(path, html) {
         const page = (buildMetadata ?? getMetadata()).pageMetadata(path)
         const tags = pageHeadTags(page, store, settings).map(renderHeadTag).join('\n    ')
-        return html.replace(/(<html\b[^>]*\blang=")[^"]*"/, (_, opening) => `${opening}${page.language}-IN"`)
+        return localizedPreloads(html, page.language)
+          .replace(/(<html\b[^>]*\blang=")[^"]*"/, (_, opening) => `${opening}${page.language}-IN"`)
           .replace(/<title>[^<]*<\/title>/, () => `<title>${escapeHtml(page.title)}</title>\n    ${tags}`)
       },
       async onFinished(directory) {

@@ -4,7 +4,7 @@ export const rupees = new Intl.NumberFormat('en-IN', {
 
 export const percentage = new Intl.NumberFormat('en-IN', { style: 'percent', maximumFractionDigits: 0 })
 
-// Wraps every number in a string so it can use the dedicated numeral font.
+// Keep measurements aligned with tabular figures in both languages.
 export function Num({ children }) {
   return String(children).split(/(\d[\d.,]*)/).map((part, index) => (
     index % 2 ? <span className="num" key={index}>{part}</span> : part

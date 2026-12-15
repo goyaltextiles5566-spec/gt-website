@@ -13,11 +13,12 @@ const SUGGESTION_LIMIT = 5
 function Thumb({ product }) {
   if (product.image) {
     return (
-      <span className="hs-thumb hs-thumb--photo" aria-hidden="true">
+      <picture className="hs-thumb hs-thumb--photo" aria-hidden="true">
+        {product.image.avifSrcSet && <source type="image/avif" sizes={imageSizes.searchThumb} srcSet={product.image.avifSrcSet} />}
         <img alt="" loading="lazy" decoding="async"
           sizes={product.image.srcSet ? imageSizes.searchThumb : undefined} srcSet={product.image.srcSet} src={product.image.url}
           style={product.image.displayScale ? { '--photo-display-scale': product.image.displayScale } : undefined} />
-      </span>
+      </picture>
     )
   }
   const swatches = product.colours.map(({ swatch }) => swatch).filter(Boolean)

@@ -24,6 +24,10 @@ export function PrivacyAndTerms({ store }) {
           <section>
             <h2>{t('Website privacy', 'वेबसाइट पर आपकी गोपनीयता')}</h2>
             <p>{t(
+              'Your enquiry list is saved in this browser when local storage is available. You can remove items or clear the list at any time. Opening WhatsApp shares the draft with WhatsApp. The shop receives it only when you send it.',
+              'अगर आपका ब्राउज़र इसकी अनुमति देता है, तो पूछताछ की सूची इसी में सेव होती है। आप कभी भी कोई कपड़ा हटा सकते हैं या पूरी सूची खाली कर सकते हैं। WhatsApp खोलने पर वहाँ संदेश तैयार दिखता है। दुकान को संदेश तभी मिलता है जब आप उसे भेजते हैं।',
+            )}</p>
+            <p>{t(
               'Catalogue searches run in your browser. Our hosting provider may process technical details such as your IP address, browser information and the pages you request to deliver and secure the site.',
               'कैटलॉग की खोज आपके ब्राउज़र में होती है। वेबसाइट चलाने और उसे सुरक्षित रखने के लिए हमारी होस्टिंग सेवा आपके IP पते, ब्राउज़र और आपके खोले गए पेजों जैसी तकनीकी जानकारी इस्तेमाल कर सकती है।',
             )}</p>

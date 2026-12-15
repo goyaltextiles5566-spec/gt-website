@@ -21,10 +21,13 @@ export function Photo({ photo, tone = 'ink', variant = '', eager = false, decora
   return (
     <div className={`photo photo--${tone} ${variant ? `photo--${variant}` : ''} ${photo ? 'has-photo' : 'is-placeholder'}`}>
       {photo ? (
-        <img ref={image} alt={decorative ? '' : photo.alt} loading={eager ? 'eager' : 'lazy'} data-ready={ready}
+        <picture>
+          {photo.avifSrcSet && <source type="image/avif" srcSet={photo.avifSrcSet} sizes={sizes} />}
+          <img ref={image} alt={decorative ? '' : photo.alt} loading={eager ? 'eager' : 'lazy'} data-ready={ready}
             style={displayScale ? { '--photo-display-scale': displayScale } : undefined}
             fetchpriority={eager ? 'high' : 'auto'} decoding={onSettled ? 'sync' : 'async'}
             sizes={photo.srcSet ? sizes : undefined} srcSet={photo.srcSet} src={photo.url} onLoad={settle} onError={settle} />
+        </picture>
       ) : (
         <div className="photo-placeholder" aria-hidden={decorative || undefined}>
           <span className="placeholder-icon"><ImageIcon size={22} strokeWidth={1.25} /></span>

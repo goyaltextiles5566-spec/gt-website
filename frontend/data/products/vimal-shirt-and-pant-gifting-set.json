@@ -4,6 +4,7 @@
   "published": true,
   "available": true,
   "brand": "Vimal",
+  "shownColours": ["Ivory", "Charcoal", "Pink"],
   "description": "A boxed set of Vimal fabric for tailoring a shirt and pants.",
   "shirtLength": "2.25 m",
   "shirtWidth": "90 cm",

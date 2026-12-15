@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import { useLocation } from 'react-router-dom'
 import { cataloguePage, categories, featuredProducts, festivalCategories, festivalProducts, pageMetadata, products, store } from './catalogue.js'
 import { localizedPath, registerPage } from './lib/pagePaths.js'
@@ -26,9 +27,9 @@ function PageView({ page, ...props }) {
 
 function SiteLayout() {
   const { pathname } = useLocation()
+  const metadata = useMemo(() => pageMetadata(pathname), [pathname])
 
   useIsoLayoutEffect(() => {
-    const metadata = pageMetadata(pathname)
     document.title = metadata.title
     document.head.querySelectorAll('[data-page-meta]').forEach((element) => element.remove())
     for (const [tag, attributes, content] of pageHeadTags(metadata, store, settings)) {
@@ -38,9 +39,9 @@ function SiteLayout() {
       if (content) element.textContent = content
       document.head.append(element)
     }
-  }, [pathname])
+  }, [metadata])
 
-  return <Layout />
+  return <Layout product={metadata.product} origin={settings.origin} />
 }
 
 function pagePair(pathname, page, props = {}) {
@@ -53,13 +54,22 @@ function pagePair(pathname, page, props = {}) {
   })
 }
 
+// Only the first five in each category can appear in its four related slots.
+const relatedByCategory = new Map()
+for (const product of products) {
+  const { categorySlug } = product
+  if (!relatedByCategory.has(categorySlug)) relatedByCategory.set(categorySlug, [])
+  const group = relatedByCategory.get(categorySlug)
+  if (group.length < 5) group.push(product)
+}
+
 const pageRoutes = [
   ...pagePair('/', 'home', { categories, featured: featuredProducts }),
   ...pagePair('/catalogue/', 'catalogue'),
   ...categories.flatMap((category) => pagePair(category.url, 'catalogue', { category })),
   ...products.flatMap((product) => pagePair(product.url, 'product', {
     product,
-    related: products.filter((item) => item.categorySlug === product.categorySlug && item.slug !== product.slug).slice(0, 4),
+    related: relatedByCategory.get(product.categorySlug).filter((item) => item.slug !== product.slug).slice(0, 4),
   })),
   ...pagePair('/festivals/', 'festival', { categories: festivalCategories, products: festivalProducts }),
   ...pagePair('/our-story/', 'story'),

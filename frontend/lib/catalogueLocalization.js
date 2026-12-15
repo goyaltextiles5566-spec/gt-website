@@ -38,6 +38,10 @@ const valuesHi = {
   Sand: 'रेतीला बेज',
   Navy: 'नेवी ब्लू',
   'Pale Blue': 'हल्का नीला',
+  Cream: 'क्रीम',
+  'Light Grey': 'हल्का ग्रे',
+  Pink: 'गुलाबी',
+  'Pale Green': 'हल्का हरा',
 }
 
 const unitsHi = { cm: 'सेमी', m: 'मीटर' }
@@ -69,6 +73,7 @@ export function localizeProduct(product, language) {
     width: localizeValue(product.width),
     weight: localizeValue(product.weight),
     colours: product.colours.map((colour) => ({ ...colour, name: localizeValue(colour.name) })),
+    shownColours: product.shownColours?.map(localizeValue),
     images,
     image: images[0] ?? null,
     measurements: product.measurements.map(({ name, length, width }) => ({
@@ -110,6 +115,10 @@ export function localizeStore(store, language) {
     heroSlides: store.heroSlides?.map(localizePhoto),
     heroImage: localizePhoto(store.heroImage),
     storyImage: localizePhoto(store.storyImage),
+    ownerImage: localizePhoto(store.ownerImage),
+    storefrontImage: localizePhoto(store.storefrontImage),
+    shopPhotos: store.shopPhotos?.map(localizePhoto),
+    localDirections: hi.localDirections,
   }
 }
 

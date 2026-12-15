@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
-import { Pause, Play } from 'lucide-react'
+import { ArrowRight, Pause, Play } from 'lucide-react'
+import { SiteLink } from './SiteLink.jsx'
 import { Photo } from './Photo.jsx'
 import { useI18n } from '../lib/i18n.jsx'
 import { imageSizes } from '../lib/responsiveImages.js'
@@ -9,6 +10,7 @@ export function HeroSlideshow({ images }) {
   const { t } = useI18n()
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false)
   const [requestedPlayback, setRequestedPlayback] = useState(null)
+  const [readingLink, setReadingLink] = useState(false)
   const [{ active, previous }, setFrame] = useState({ active: 0, previous: null })
   const slideImages = useRef([])
   const playing = requestedPlayback ?? !prefersReducedMotion
@@ -28,7 +30,7 @@ export function HeroSlideshow({ images }) {
   }, [images.length])
 
   useIsoLayoutEffect(() => {
-    if (!playing || images.length < 2) return undefined
+    if (!playing || readingLink || images.length < 2) return undefined
 
     let timer
     let cycle = 0
@@ -67,23 +69,38 @@ export function HeroSlideshow({ images }) {
       window.clearTimeout(timer)
       document.removeEventListener('visibilitychange', schedule)
     }
-  }, [active, images.length, playing])
+  }, [active, images.length, playing, readingLink])
 
   if (images.length < 2) return <Photo photo={images[0]} variant="hero" eager />
+  const current = images[active]
 
   return (
     <div className="hero-slideshow" role="group" aria-label={t('Homepage slideshow', 'होम पेज की तस्वीरें')} data-fading={previous !== null}>
       {images.map((photo, index) => (
-        <img key={photo.url} alt={photo.alt} className="hero-slide" data-fit={photo.fit}
-          data-slide={index === active ? 'active' : index === previous ? 'previous' : undefined}
-          aria-hidden={index !== active || undefined} fetchpriority={index === 0 ? 'high' : 'low'} decoding="async"
-          sizes={photo.srcSet ? imageSizes.hero : undefined} srcSet={photo.srcSet} src={photo.url}
-          ref={(image) => { slideImages.current[index] = image }} />
+        <picture key={photo.url}>
+          {photo.avifSrcSet && <source type="image/avif" sizes={imageSizes.hero} srcSet={photo.avifSrcSet} />}
+          <img alt={photo.alt} className="hero-slide" data-fit={photo.fit}
+            data-slide={index === active ? 'active' : index === previous ? 'previous' : undefined}
+            aria-hidden={index !== active || undefined} fetchpriority={index === 0 ? 'high' : 'low'} decoding="async"
+            sizes={photo.srcSet ? imageSizes.hero : undefined} srcSet={photo.srcSet} src={photo.url}
+            ref={(image) => { slideImages.current[index] = image }} />
+        </picture>
       ))}
-      <button type="button" className="button button-light hero-slide-control" onClick={() => setRequestedPlayback(!playing)}
-        aria-label={playing ? t('Pause homepage slideshow', 'होम पेज की तस्वीरें रोकें') : t('Play homepage slideshow', 'होम पेज की तस्वीरें चलाएँ')}>
-        {playing ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
-      </button>
+      <div className="hero-controls">
+        <button type="button" className="button button-light hero-slide-control" onClick={() => setRequestedPlayback(!playing)}
+          title={playing ? t('Pause slideshow', 'तस्वीरें रोकें') : t('Play slideshow', 'तस्वीरें चलाएँ')}
+          aria-label={playing ? t('Pause homepage slideshow', 'होम पेज की तस्वीरें रोकें') : t('Play homepage slideshow', 'होम पेज की तस्वीरें चलाएँ')}>
+          {playing ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
+        </button>
+        {current.href && (
+          <SiteLink className="slide-link" href={current.href}
+            onFocus={() => setReadingLink(true)} onBlur={() => setReadingLink(false)}
+            onPointerEnter={(event) => { if (event.pointerType === 'mouse') setReadingLink(true) }}
+            onPointerLeave={(event) => { if (!event.currentTarget.matches(':focus-visible')) setReadingLink(false) }}>
+            {t(current.label, current.labelHi)} <ArrowRight size={16} aria-hidden="true" />
+          </SiteLink>
+        )}
+      </div>
     </div>
   )
 }

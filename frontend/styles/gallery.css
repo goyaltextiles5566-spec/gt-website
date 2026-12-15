@@ -1,0 +1,152 @@
+.gallery-slides {
+  position: relative;
+  touch-action: pan-y pinch-zoom;
+}
+
+.gallery-expand {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: start end;
+  padding: .35rem;
+  border: 0;
+  background: transparent;
+  color: var(--navy);
+  cursor: zoom-in;
+  outline-offset: -3px;
+}
+
+.gallery-expand svg {
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: .5rem;
+  border-radius: 50%;
+  background: #fffffff2;
+  box-shadow: 0 2px 10px #0d1e371c;
+}
+
+.gallery-video {
+  position: absolute;
+  inset-inline-start: .5rem;
+  inset-block-end: .5rem;
+  z-index: 3;
+}
+
+.gallery .thumbnails button { position: relative; }
+.gallery-video-symbol {
+  position: absolute;
+  inset-inline-end: .15rem;
+  inset-block-end: .15rem;
+  border-radius: 50%;
+  padding: .15rem;
+  color: var(--white);
+  background: var(--navy);
+}
+
+/* Reuse the same selection buttons for phone dots, including their accessible labels. */
+@media (max-width: 640px) {
+  .gallery .thumbnails {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin: .25rem 0 0;
+    padding: 0;
+    overflow: visible;
+    gap: 0;
+  }
+  .gallery .thumbnails button {
+    flex: 0 0 1.9rem;
+    display: grid;
+    place-items: center;
+    width: 1.9rem;
+    height: 2.25rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    opacity: 1;
+  }
+  .gallery .thumbnails button[aria-pressed="true"] { box-shadow: none; }
+  .gallery .thumbnails :is(.photo, .packaging-thumbnail) { display: none; }
+  .gallery .thumbnails button:not([data-video])::before {
+    content: '';
+    width: .5rem;
+    height: .5rem;
+    border-radius: 50%;
+    background: #8998a9;
+    transition: background-color var(--motion-fast), scale var(--motion-fast) var(--ease-out);
+  }
+  .gallery .thumbnails button[aria-pressed="true"]::before { background: var(--navy); scale: 1.3; }
+  .gallery .thumbnails .gallery-video-symbol { position: static; }
+  .gallery .thumbnails button[aria-pressed="false"] .gallery-video-symbol { background: var(--muted); }
+}
+
+html:has(.gallery-viewer[open]) { overflow: hidden; }
+.gallery-viewer {
+  --gallery-arrow-inset: clamp(.5rem, 2vw, 1.5rem);
+  width: min(100%, 80rem);
+  height: min(100%, 64rem);
+  height: min(100dvh, 64rem);
+  max-width: 100%;
+  max-height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-panel);
+  color: var(--navy);
+  background: var(--white);
+  overscroll-behavior: contain;
+}
+.gallery-viewer[open] { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); }
+.gallery-viewer::backdrop { background: #09172ac7; }
+.gallery-viewer-toolbar {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  padding: max(.5rem, env(safe-area-inset-top)) .9rem .5rem;
+  background: var(--surface);
+  font-weight: 600;
+}
+.gallery-viewer-toolbar span { margin-inline-end: auto; }
+.gallery-viewer-stage { position: relative; min-height: 0; }
+.gallery-viewport { position: absolute; inset: 0; overflow: auto; overscroll-behavior: contain; }
+.gallery-viewport[data-zoomed="false"] { touch-action: pan-y pinch-zoom; }
+.gallery-canvas {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  background: transparent;
+  cursor: zoom-in;
+  outline-offset: -3px;
+}
+.gallery-viewport[data-zoomed="true"] .gallery-canvas {
+  width: 225%;
+  height: 225%;
+  cursor: zoom-out;
+}
+.gallery-canvas > span {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  width: 50%;
+  height: 100%;
+  min-width: 0;
+  max-height: 100vw;
+  padding-block-end: 1rem;
+  font-weight: 600;
+}
+.gallery-viewer img, .gallery-viewer video {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  object-fit: contain;
+}
+.gallery-viewer [role="alert"] { place-self: center; padding: 1rem; }
+@media (max-width: 780px) {
+  .gallery-viewer { border-radius: 0; }
+}

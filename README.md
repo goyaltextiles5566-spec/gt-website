@@ -40,6 +40,9 @@ Create `frontend/data/products/navy-suiting.json` using the example below or cop
 - Add Hindi copy in `hi` for `name`, `description`, and any `colourDescription` or `imageNote`. Give each photo an `altHi` alongside `alt`. Keep brand names, codes and measurements as supplied.
 - Save `front.webp` in `public/images/navy-suiting/`. Use `"images": []` for a placeholder. The first photo becomes the catalogue cover.
 - Use `displayScale` to adjust a photo’s framing across the site and `galleryScale` for the product gallery. A value of `0.9` makes the photo 10% smaller in its frame.
+- For close-ups, supply the original photo at 2,000 px or larger when possible. The zoom viewer uses the original by default. An optional `zoomUrl` on a photo can point to a separate full-resolution image. Add `videoUrl` on the same photo to offer a muted looping fabric video. Use a path starting with `/images/` or a full HTTPS URL. Both fields are optional.
+- Use `colours` for selectable swatches. Use `shownColours` for an array of colour names illustrated in photos, without promising those combinations are in stock. Keep colour labels in sync with `frontend/lib/catalogueLocalization.js`.
+- Occasion filters use the category and fabric details by default. To override them for one item, add `occasions` as an array of the relevant values from `wedding`, `office`, `festive` and `gifting`.
 - For products with an outer sleeve, tag the closed box, sleeve and open box with `"packagingRole": "box"`, `"packagingRole": "sleeve"` and `"packagingRole": "open"`. The closed box becomes the cover. The gallery shows the closed box, the comparison and then the open box.
 - `featured`, `festival` and `sample` default to `false`. `colours` can be omitted. To add prices, use `"pricing": { "wholesale": 550, "retailMrp": 699 }`. `retailMrp` is optional.
 - Set `"published": true` when the entry is ready. Drafts and hidden samples are excluded from generated pages and JavaScript. Vite copies images in `public/` to the deployed site, so keep private photos outside that folder until you publish them.
@@ -48,11 +51,23 @@ Create `frontend/data/products/navy-suiting.json` using the example below or cop
 
 The build names the product file when a published entry has an unknown category, a missing or duplicate photo, or a photo without `alt` text.
 
+## Shop details
+
+Edit `frontend/data/store.json` to update the address, contact information and hours. The Visit page checks opening times in India. Use `href`, `label` and `labelHi` on each slide to link it to the matching category.
+
+The following fields are optional. Sections without content stay hidden.
+
+- Add `storefrontImage` for Home and Visit, `ownerImage` for Our Story, and `shopPhotos` for an array of counter and shop photos. Each photo uses `url`, `alt` and `altHi`. Use real photographs and get permission before including identifiable customers.
+- Add verified Metro, landmark and lane instructions in `localDirections` and `hi.localDirections`.
+- Add approved testimonials to `customerQuotes` as an array of objects with `quote`, `quoteHi`, optional `name` and `approved`. A quote appears only with both translations and `approved` set to `true`.
+
+Enquiry lists store product slugs in the visitor’s browser. WhatsApp opens a draft with links in the current language. Set `VITE_SITE_URL` to the public HTTPS origin for production links and structured data. The current browser origin is used for enquiries when no public URL is configured.
+
 ## Keep photos small
 
-Keep the full-size WebP in `public/images/` and refer to it in the catalogue as usual. The preview launcher and `npm run build` generate 800 px copies for smaller image slots and 240 px copies for thumbnails. No catalogue edits are needed for the generated copies. Run `npm run images:variants` if you add an original while the preview is already running.
+Keep the full-size WebP in `public/images/` and refer to it in the catalogue as usual. The preview launcher and `npm run build` generate 240, 800 and 1,600 px WebP copies when smaller than the original. For originals over 300 KB, the generator also tries AVIF and offers it only when every size saves bytes. Zoom still uses the full-size image. No catalogue edits are needed for the generated copies. Restart the preview after adding photos to pick up new variants.
 
-The build warns about photos over 300 KB. Run `npm run images` to list them, or pass a path to shrink an original explicitly.
+The build warns about originals over 300 KB. Run `npm run images` to list them, or pass a path to shrink an original explicitly. Keep high-resolution zoom originals out of this manual resizing step.
 
 ```powershell
 npm run images -- public/images/navy-suiting

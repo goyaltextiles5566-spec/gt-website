@@ -33,20 +33,21 @@ function describePages({ store, categories, products }, language) {
       `जानें कि ${store.name} कैटलॉग से जुड़े सवालों का जवाब कैसे देता है और Google Maps और WhatsApp का इस्तेमाल कैसे होता है।`,
     )]],
     ...categories.map((category) => [category.url, [category.name, category.description, category.image]]),
-    ...products.map((product) => [product.url, [product.name, product.description, product.image, product.sample]]),
+    ...products.map((product) => [product.url, [product.name, product.description, product.image, product.sample, product]]),
   ])
 
   const publicPagePaths = Array.from(pageDetails).filter(([, details]) => !details[3]).map(([path]) => path)
 
   function pageMetadata(path) {
     const normalizedPath = path.endsWith('/') ? path : `${path}/`
-    const [heading, description, image, noindex = false] = pageDetails.get(normalizedPath) || notFound
+    const [heading, description, image, noindex = false, product] = pageDetails.get(normalizedPath) || notFound
     const summary = description.replace(/\s+/g, ' ').trim()
     return {
       title: `${heading} | ${store.name}`,
       description: summary.length > 155 ? `${summary.slice(0, 154)}…` : summary,
       image: image || { url: '/images/og-image-1200x630.webp', alt: store.name },
       noindex,
+      product,
     }
   }
 
@@ -57,11 +58,14 @@ function describePages({ store, categories, products }, language) {
 export function createPageMetadata(catalogue) {
   const { store, categories, products } = catalogue
   const en = describePages(catalogue, 'en')
-  const hi = describePages({
-    store: localizeStore(store, 'hi'),
-    categories: categories.map((category) => localizeCategory(category, 'hi')),
-    products: products.map((product) => localizeProduct(product, 'hi')),
-  }, 'hi')
+  let hindiPages
+  function hindiMetadata() {
+    return hindiPages ??= describePages({
+      store: localizeStore(store, 'hi'),
+      categories: categories.map((category) => localizeCategory(category, 'hi')),
+      products: products.map((product) => localizeProduct(product, 'hi')),
+    }, 'hi')
+  }
 
   function pageMetadata(pathname) {
     // The static renderer supplies paths like `hi/visit`, whereas the router includes the leading slash.
@@ -69,7 +73,7 @@ export function createPageMetadata(catalogue) {
     const language = languageForPath(absolute)
     const base = basePagePath(absolute)
     const path = base.endsWith('/') ? base : `${base}/`
-    const page = (language === 'hi' ? hi : en).pageMetadata(path)
+    const page = (language === 'hi' ? hindiMetadata() : en).pageMetadata(path)
     return {
       ...page,
       language,
