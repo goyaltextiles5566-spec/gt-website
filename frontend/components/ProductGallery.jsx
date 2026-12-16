@@ -10,20 +10,38 @@ import '../styles/gallery.css'
 function useSwipe(stepPhoto, enabled) {
   const start = useRef(null)
   const swiped = useRef(false)
+
+  function resetDrag(event) {
+    start.current = null
+    if (!event.currentTarget.dataset.dragging) return
+    event.currentTarget.style.removeProperty('--gallery-drag')
+    delete event.currentTarget.dataset.dragging
+  }
+
   return {
     onPointerDown(event) {
       swiped.current = false
-      start.current = enabled && event.isPrimary && event.pointerType === 'touch'
-        ? { x: event.clientX, y: event.clientY } : null
+      if (!enabled || !event.isPrimary || event.pointerType !== 'touch') return resetDrag(event)
+      start.current = { x: event.clientX, y: event.clientY, mobile: window.matchMedia('(max-width: 865px)').matches }
     },
-    onPointerCancel() {
-      start.current = null
+    onPointerMove(event) {
+      if (!start.current?.mobile) return
+      const dx = event.clientX - start.current.x
+      const dy = event.clientY - start.current.y
+      if (!swiped.current) {
+        if (Math.abs(dx) < 9 || Math.abs(dx) < Math.abs(dy) * 1.5) return
+        swiped.current = true
+        event.currentTarget.dataset.dragging = 'true'
+      }
+      // Give the photo a little travel under the finger without re-rendering the gallery.
+      event.currentTarget.style.setProperty('--gallery-drag', `${Math.max(-24, Math.min(24, dx * .3))}px`)
     },
+    onPointerCancel: resetDrag,
     onPointerUp(event) {
       if (!start.current) return
       const dx = event.clientX - start.current.x
       const dy = event.clientY - start.current.y
-      start.current = null
+      resetDrag(event)
       if (Math.abs(dx) < 36 || Math.abs(dx) < Math.abs(dy) * 1.5) return
       swiped.current = true
       stepPhoto(dx < 0 ? 1 : -1)
@@ -208,11 +226,11 @@ export function ProductGallery({ images, showColourNote = false, tone }) {
     setViewer(mode)
   }
 
-  function selectPhoto(index) {
+  function selectPhoto(index, direction = Math.sign(index - active)) {
     setSelection((current) => {
       if (index === current.active) return current
-      if (index === current.previous) return { active: index, visible: index, previous: current.visible }
-      return { ...current, active: index }
+      if (index === current.previous) return { active: index, visible: index, previous: current.visible, direction }
+      return { ...current, active: index, direction }
     })
   }
 
@@ -220,13 +238,13 @@ export function ProductGallery({ images, showColourNote = false, tone }) {
     // Keep the current photo in place until the next image is ready to show.
     setSelection((current) => (
       index === current.active && index !== current.visible
-        ? { active: index, visible: index, previous: current.visible }
+        ? { ...current, visible: index, previous: current.visible }
         : current
     ))
   }
 
   function stepPhoto(direction) {
-    selectPhoto((active + direction + images.length) % images.length)
+    selectPhoto((active + direction + images.length) % images.length, direction)
   }
 
   function handleGalleryKey(event) {
@@ -237,7 +255,8 @@ export function ProductGallery({ images, showColourNote = false, tone }) {
   }
 
   return (
-    <div className="gallery" role="group" aria-label={t('Product photos', 'इस सेट की फ़ोटो')} onKeyDown={handleGalleryKey}>
+    <div className="gallery" role="group" aria-label={t('Product photos', 'इस सेट की फ़ोटो')} onKeyDown={handleGalleryKey}
+      data-direction={selection.direction}>
       <div className={`gallery-stage${hasPhotos ? ' gallery-stage--framed' : ''}`} data-has-comparison={comparisonIndex >= 0 || undefined}>
         <div className="gallery-slides" {...swipe}>
           {hasPhotos ? slideIndices.map((index) => (

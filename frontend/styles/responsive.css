@@ -150,8 +150,12 @@ a, button, summary { -webkit-tap-highlight-color: transparent; }
   .story-preview, .product-layout, .visit-layout { grid-template-columns: minmax(0, 1fr); }
   .story-preview { gap: 1.5rem; }
   .photo--story, .photo--story.has-photo { aspect-ratio: 4 / 3; }
-  .story-opening .story-preview-copy > p:not(.eyebrow) { font-size: 1.02rem; line-height: 1.72; }
-  .story-opening .story-preview-copy > p + p { margin-top: 1rem; }
+  .story-timeline p, .story-chapter p { font-size: 1.02rem; line-height: 1.72; }
+  .story-article { padding-bottom: 3rem; }
+  .story-chapters { margin-top: 2.25rem; }
+  .story-chapter h2 { font-size: clamp(1.85rem, 7vw, 2.4rem); }
+  .story-chapter p + p { margin-top: 1rem; }
+  .story-signoff { padding-top: .4rem; }
 
   /* Banners and calls to action */
   .visit-invitation .invitation-inner { display: grid; gap: 1.5rem; padding-block: 3rem; }
@@ -251,6 +255,7 @@ a, button, summary { -webkit-tap-highlight-color: transparent; }
 }
 
 @media (max-width: 480px) {
+  .story-signoff { flex-direction: column; align-items: flex-start; gap: .4rem; }
   .collection-content, .product-card-copy { padding: .75rem .7rem .9rem; }
   .photo:not(.photo--hero, .photo--story, .photo--detail) .placeholder-icon { width: 2rem; height: 2rem; }
   .photo:not(.photo--hero, .photo--story, .photo--detail) .placeholder-icon svg { width: 1rem; height: 1rem; }

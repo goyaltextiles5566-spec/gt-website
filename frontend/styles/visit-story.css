@@ -47,7 +47,7 @@
 .visit-layout > .photo--story.has-photo { grid-column: 1 / -1; aspect-ratio: 3 / 1; }
 .visit-layout > .photo--story img { object-fit: contain; background: var(--surface); }
 
-:is(.visit-links, .story-preview-copy, .policy-links, .festival-categories) .text-link {
+:is(.visit-links, .story-signoff, .policy-links, .festival-categories) .text-link {
   display: inline-flex;
   align-items: center;
   gap: .45rem;
@@ -56,16 +56,113 @@
 }
 .visit-links .text-link svg { flex-shrink: 0; }
 
+/* A short introduction on the home page. Keep the illustration uncropped. */
+.home-story {
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 1.25rem;
+}
+.home-story .eyebrow {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+}
+.home-story .eyebrow::before {
+  content: '';
+  inline-size: 2rem;
+  block-size: 2px;
+  background: var(--gold);
+}
+.story-preview h2, .story-chapter h2 { text-wrap: balance; }
+.story-milestones {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  max-width: 34rem;
+  color: var(--muted);
+}
+.story-milestones li {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 1rem;
+  align-items: baseline;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+.story-milestones li + li { margin-top: 1rem; }
+.story-milestones time {
+  font-variant-numeric: tabular-nums;
+  color: var(--blue);
+  font-weight: 700;
+}
+.story-milestones p { border-inline-start: 2px solid var(--gold); padding-inline-start: 1rem; }
+.story-link { gap: .6rem; }
+@media (min-width: 650px) {
+  .home-story:has(> .photo) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      'art .'
+      'art title'
+      'art dates'
+      'art link'
+      'art .';
+    grid-template-rows: 1fr auto auto auto 1fr;
+    column-gap: clamp(1.5rem, 6vw, 6rem);
+  }
+  .home-story .photo { grid-area: art; }
+  .home-story:has(> .photo) .story-preview-copy { grid-area: title; }
+  .home-story:has(> .photo) .story-milestones { grid-area: dates; }
+  .home-story:has(> .photo) .story-link { grid-area: link; }
+}
+
 /* Family history and visit invitation */
-.story-photos { display: grid; gap: 1rem; }
-.story-opening .story-preview-copy:only-child { grid-column: 1 / -1; }
-.story-opening .story-preview-copy .text-link { margin-top: .7rem; }
-@media (min-width: 866px) and (min-height: 40rem) {
-  .story-photos:has(> :only-child) { position: sticky; top: calc(var(--header-height, 5rem) + 1rem); }
-  .story-photos > .photo--story:only-child { max-height: 70vh; }
+.story-timeline { list-style: none; margin: 1.6rem 0 0; padding: 0; }
+.story-timeline li { position: relative; padding-inline-start: 1.4rem; }
+.story-timeline li:not(:last-child) { padding-bottom: 1.5rem; }
+.story-timeline li::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  top: .45rem;
+  width: .65rem;
+  height: .65rem;
+  background: var(--gold);
+  border-radius: 50%;
+}
+.story-timeline li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  inset-inline-start: .325rem;
+  top: 1.1rem;
+  bottom: -.45rem;
+  width: 1px;
+  background: var(--gold);
+}
+.story-timeline strong { color: var(--ochre); }
+.story-timeline p { margin-top: .65rem; }
+.story-quote {
+  margin: 1.15rem 0 0;
+  color: var(--navy);
+  font: 600 clamp(1.6rem, 2.3vw, 2.15rem)/1.18 var(--serif);
+  text-wrap: pretty;
+}
+html:lang(hi) .story-quote { font-size: clamp(1.25rem, 1.8vw, 1.7rem); line-height: 1.45; }
+.story-chapter .story-quote { padding-inline-start: 1rem; border-inline-start: 3px solid var(--gold); }
+@media (min-width: 866px) {
+  .story-opening {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    grid-template-rows: auto auto 1fr;
+    gap: 0 clamp(2rem, 5vw, 5rem);
+  }
+  .story-opening .story-preview-copy { display: contents; }
+  .story-opening .photo--story { grid-area: 3 / 1; margin-top: 1.5rem; }
+  .story-opening .story-timeline {
+    grid-column: 2;
+    grid-row: 1 / -1;
+    margin-top: 0;
+  }
 }
 .invitation-inner > div { flex: 1 1 26rem; max-width: 42rem; }
-.customer-quotes > div {
+.shop-photos, .customer-quotes > div {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
   gap: 1.25rem;
@@ -92,7 +189,7 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
   }
-  .visit-layout.section, .story-opening.section, .section:has(> .policy-content) { padding-top: 1.25rem; }
+  .visit-layout.section, .story-article, .section:has(> .policy-content) { padding-top: 1.25rem; }
 
   /* Put the address and hours within reach even if the map never loads. */
   .visit-title { gap: .35rem .85rem; justify-content: space-between; }
@@ -111,12 +208,13 @@
   .visit-invitation .invitation-inner { gap: 1rem; padding-block: 2rem; }
   .invitation-inner > .button { justify-self: start; }
 
-  /* Keep the first paragraph close to the photo, including with two shop photos. */
-  .story-photos { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: .65rem; }
-  .story-photos .photo--story:only-child { aspect-ratio: 1.85; max-height: 18rem; }
-  .story-opening h2 { font-size: clamp(1.85rem, 7vw, 2.45rem); }
-  html:lang(hi) .story-opening h2 { font-size: clamp(1.4rem, 5vw, 1.85rem); }
-  .story-opening .story-preview-copy > p:not(.eyebrow) { margin-top: .75rem; font-size: 1rem; line-height: 1.6; }
+  .story-preview h2 { font-size: clamp(1.85rem, 7vw, 2.45rem); }
+  html:lang(hi) :is(.story-preview, .story-chapter) h2 { font-size: clamp(1.4rem, 5vw, 1.85rem); }
+  .home-story { row-gap: 1rem; }
+  .home-story .eyebrow { font-size: .8rem; margin-bottom: .45rem; }
+  .story-milestones li { gap: .7rem; }
+  .story-milestones p { padding-inline-start: .75rem; }
+  .story-link { min-height: 48px; }
 
   .festival-intro-inner .button-row {
     display: grid;
@@ -135,4 +233,18 @@
   .not-found h1 { font-size: clamp(2.2rem, 8vw, 3rem); }
   html:lang(hi) .not-found h1 { font-size: clamp(1.75rem, 6vw, 2.4rem); }
   .not-found .button { width: min(100%, 22rem); margin-top: .4rem; }
+}
+
+@media (max-width: 649px) {
+  .home-story { max-width: 32rem; }
+  .home-story .story-link {
+    width: 100%;
+    justify-content: space-between;
+    padding-inline: 1rem;
+    background: var(--surface);
+    border-radius: var(--radius-control);
+    text-decoration: none;
+    font-size: 1rem;
+  }
+  .home-story .story-link:active { background: var(--navy); color: var(--white); }
 }

@@ -65,6 +65,11 @@
   "festivalImage": {
     "url": "/images/homepage/festival-fabrics.webp"
   },
+  "storyImage": {
+    "url": "/images/our-story.webp",
+    "alt": "Illustration of two people examining fabric in a textile shop",
+    "altHi": "कपड़े की दुकान में कपड़ा देखते हुए दो लोगों का चित्र"
+  },
   "headerLogo": "/images/logo-header.svg",
   "footerLogo": "/images/logo-stacked.svg",
   "siteUrl": "",

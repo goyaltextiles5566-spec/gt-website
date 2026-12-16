@@ -74,7 +74,7 @@ Edit `frontend/data/store.json` to update the address, contact information and h
 
 The following fields are optional. Sections without content stay hidden.
 
-- Add `storefrontImage` for Visit and Our Story, `ownerImage` for the portrait and `shopPhotos` for counter or shop photos. Our Story shows up to two photos, starting with the portrait and storefront. Without those photos, it uses `storyImage` or a fabric photo from the slideshow. Each photo uses `url`, `alt` and `altHi`. Use real photographs and get permission before including identifiable customers.
+- Our Story uses the original `storyImage` illustration unless you supply an `ownerImage` portrait. Add `shopPhotos` for photos below the timeline and `storefrontImage` for Visit. Each image uses `url`, `alt` and `altHi`. Get permission before including identifiable customers.
 - Set `heroSlides` and `festivalImage` in `frontend/data/store.json` and the five category images in `frontend/data/categories.json`. Phones show only the first hero slide. A Hindi phone opening the root page defaults to Hindi unless the visitor has already chosen a language. Links to specific pages keep their own language.
 - Add verified Metro, landmark and lane instructions in `localDirections` and `hi.localDirections`.
 - Add approved testimonials to `customerQuotes` as an array of objects with `quote`, `quoteHi`, optional `name` and `approved`. A quote appears only with both translations and `approved` set to `true`.

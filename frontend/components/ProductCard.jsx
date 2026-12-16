@@ -62,7 +62,7 @@ function CardPhoto({ product, rail }) {
   )
 }
 
-// Keep the comparison line short. The full shade names stay on the box page.
+// Exact shades are shown only with the detailed desktop colour list.
 const cardShades = {
   'Light and cool shades': ['Cool tones', 'हल्के ठंडे रंग'],
   'Soft light shades': ['Soft tones', 'हल्के रंग'],
@@ -80,14 +80,15 @@ function GiftSummary({ product }) {
   const shirt = shortShade(shirtShades[0])
   const shirting = shirtShades.length > 1
     ? t(`${shirtShades.length} shirt shades`, `शर्ट के ${shirtShades.length} रंग`)
-    : <>{shirt}{shirtStyle === 'checked' && <span className="check-description">{t(' checks', ' चेक')}</span>}</>
+    : shirt + (shirtStyle === 'checked' ? t(' checks', ' चेक') : '')
   const suiting = pantShades.length > 1
     ? t(`${pantShades.length} pant shades`, `पैंट के ${pantShades.length} रंग`)
-    : pantShades[0] === 'Dark' && language === 'en'
-      ? <>Dark<span className="suiting-description"> suiting</span></>
-      : shortShade(pantShades[0])
+    : shortShade(pantShades[0])
   return (
-    <p className="gift-summary">{shirting} · {suiting}</p>
+    <p className="gift-summary">
+      <span className="gift-shades">{shirting} · {suiting}</span>
+      <span className="gift-fabrics">{t('Shirt + pant fabric', 'शर्ट और पैंट का कपड़ा')}</span>
+    </p>
   )
 }
 

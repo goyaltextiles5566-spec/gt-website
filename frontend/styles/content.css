@@ -169,7 +169,13 @@
 .story-preview-copy .text-link { margin-top: 1.3rem; }
 .story-article { padding-block: clamp(2.75rem, 6vw, 5.5rem); }
 .story-opening { align-items: start; }
-.story-opening .story-preview-copy > p:not(.eyebrow) { line-height: 1.7; }
+.story-timeline p, .story-chapter p { color: var(--muted); line-height: 1.7; }
+.story-chapters { max-width: 42rem; margin: clamp(2.1rem, 4.5vw, 4rem) auto 0; }
+.story-chapter { padding-top: clamp(1.5rem, 3.25vw, 2.3rem); border-top: 1px solid var(--line); }
+.story-chapter + .story-chapter { margin-top: clamp(1.6rem, 3.5vw, 2.5rem); }
+.story-chapter h2 { font: 600 clamp(2rem, 3.5vw, 3rem)/1.04 var(--serif); letter-spacing: -.025em; }
+.story-chapter p { margin-top: .9rem; }
+.story-signoff { display: flex; flex-wrap: wrap; align-items: baseline; gap: .55rem 1.3rem; margin-top: 1.4rem; color: var(--navy); }
 .visit-invitation { background: var(--navy); color: #e4edf7; }
 .invitation-inner { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.4rem 3rem; padding-block: clamp(2.6rem, 5vw, 4.4rem); }
 .invitation-inner .eyebrow { color: #c6d5e1; margin-bottom: .65rem; }

@@ -1,5 +1,5 @@
 import { FabricNote } from './FabricNote.jsx'
-import { FabricCutDiagram, MeasurementValues, MobileMeasurements } from './FabricMeasurements.jsx'
+import { FabricCutDiagram, MeasurementValues } from './FabricMeasurements.jsx'
 import { useI18n } from '../lib/i18n.jsx'
 
 // Illustrations only. A fan represents a family of shades, not individual stock options.
@@ -12,6 +12,7 @@ const clothColours = {
   'Dark Charcoal': ['#34363b'],
   'Light and cool shades': ['#cbdcef', '#d0e5df', '#e0e7ee'],
   'Soft light shades': ['#e8cfc9', '#e3dbc8', '#f4eadf'],
+  'Light and medium': ['#e7b4be', '#e7d6b8', '#a9c8e4'],
   Dark: ['#515560', '#28384e', '#282b31'],
 }
 
@@ -49,15 +50,18 @@ function FabricShades({ colours, names, pattern }) {
 }
 
 function FabricRow({ label, piece, product, sourceProduct }) {
+  const { t } = useI18n()
   const style = product[`${piece}Style`]
   const shades = product[`${piece}Shades`]
   const cut = product.measurements.find((item) => item.piece === piece)
+  const shirt = piece === 'shirt'
   return (
     <div className="box-fabric">
       <div className="box-cloth" data-alternatives={shades?.length > 1 || undefined}>
         <div className="box-fabric-name">
           <h3>{label}</h3>
           {style && <span className="box-fabric-style">{style}</span>}
+          <ClothSample shade={shirt ? 'Light and medium' : 'Dark'} pattern={sourceProduct[`${piece}Style`]} />
         </div>
         <FabricShades colours={sourceProduct[`${piece}Shades`]} names={shades} pattern={sourceProduct[`${piece}Style`]} />
       </div>
@@ -67,6 +71,12 @@ function FabricRow({ label, piece, product, sourceProduct }) {
           {cut.aspectRatio && <FabricCutDiagram cut={cut} />}
         </div>
       )}
+      <div className="box-shade-guide">
+        <p>{shirt
+          ? t('Light and medium shades, such as blue, beige and pink.', 'हल्के और मध्यम रंग, जैसे नीला, बेज और गुलाबी।')
+          : t('Darker shades, such as navy, charcoal and black.', 'गहरे रंग, जैसे नेवी ब्लू, गहरा स्लेटी और काला।')}</p>
+        <p>{t('Ask us if your shade is in stock.', 'किसी खास रंग के लिए हमसे पूछें।')}</p>
+      </div>
     </div>
   )
 }
@@ -83,7 +93,6 @@ export function BoxContents({ product, sourceProduct }) {
         </svg>
       </h2>
       {product.boxContentsNote && <p className="box-contents-note"><FabricNote text={product.boxContentsNote} /></p>}
-      <MobileMeasurements measurements={product.measurements} />
       <div className="box-fabrics">
         <FabricRow label={t('Shirt fabric', 'शर्ट का कपड़ा')} piece="shirt" product={product} sourceProduct={sourceProduct} />
         <FabricRow label={t('Pant fabric', 'पैंट का कपड़ा')} piece="pant" product={product} sourceProduct={sourceProduct} />

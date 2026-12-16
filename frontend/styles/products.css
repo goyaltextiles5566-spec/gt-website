@@ -49,7 +49,8 @@
 .price-off > span { white-space: nowrap; }
 .price-off-dot { width: 3px; height: 3px; border-radius: 50%; background: currentColor; opacity: .6; }
 
-.product-shortcuts, .cut-table, .fabric-width { display: none; }
+.product-shortcuts, .fabric-width, .fabric-reference, .box-shade-guide, .gift-fabrics,
+.box-fabric-name .cloth-sample, .measurement-values dt svg { display: none; }
 .product-actions {
   display: flex;
   align-items: center;
@@ -369,71 +370,79 @@ html:lang(hi) .box-contents h2 { font-size: 1.4rem; line-height: 1.4; }
   .product-information .specifications dd { margin: 0; line-height: 1.45; }
   .product-information .box-contents-note { line-height: 1.5; }
 
-  /* Keep the two dimensions on the same axes regardless of shade count. */
-  .box-cut, .fabric-measurements .measurement-grid { display: none; }
-  .fabric-measurements { container-type: inline-size; }
-  .cut-table {
-    display: table;
-    width: 100%;
-    border-spacing: 0;
+  /* Keep each cut together, including its diagram and the corresponding shade guide. */
+  .product-layout .gallery .gallery-colour-label, .box-cloth .box-shades, .gift-shades { display: none; }
+  .gift-fabrics { display: inline; }
+  .box-fabrics, .measurement-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: .85rem;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  .box-fabric, .measurement-card {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: .7rem;
+    padding: .95rem;
     border: 1px solid var(--line);
     border-radius: var(--radius-panel);
-    overflow: hidden;
-    color: var(--navy);
-    line-height: 1.4;
-    text-align: center;
-    overflow-wrap: normal;
+    background: white;
+    container: cut / inline-size;
   }
-  .box-contents .cut-table { margin-top: .85rem; }
-  .cut-table :is(th, td) { padding: .68rem .25rem; }
-  .cut-table thead th {
-    background: #eef3f9;
-    color: var(--blue);
-    font-size: .9rem;
-    font-weight: 650;
-    padding-block: .57rem;
+  .box-fabric + .box-fabric { border-top: 1px solid var(--line); }
+  .box-fabric .box-cloth { display: block; }
+  .box-fabric .box-cloth .box-fabric-name { flex-direction: row; align-items: center; column-gap: .65rem; }
+  .box-fabric-name h3, .measurement-card h3 { font-size: 1.08rem; font-weight: 700; }
+  .box-fabric-name .cloth-sample {
+    display: grid;
+    margin-left: auto;
+    width: 2.55rem;
+    height: 1.75rem;
   }
-  .cut-table th:first-child { padding-left: 1rem; text-align: left; }
-  .cut-table thead svg { vertical-align: -.17em; margin-right: .32em; }
-  .cut-table tbody :is(th, td) { border-top: 1px solid var(--line); }
-  .cut-table td { width: 32%; font-size: .95rem; font-weight: 500; }
-  .cut-table td { border-left: 1px solid var(--line); }
-  .cut-table .num { font-size: clamp(1.15rem, 5.6cqi, 1.35rem); font-weight: 700; }
-  .cut-label { display: flex; align-items: center; gap: .55rem; font-weight: 600; }
-  .cut-label .fabric-cut-diagram { --cut-size: 1.55rem; flex-shrink: 0; margin-inline: auto; }
-  .cut-label:has(.fabric-cut-diagram) { display: grid; grid-template-columns: 2.5rem auto; }
-  @container (max-width: 20rem) {
-    .cut-table th:first-child { padding-left: .75rem; }
-    .cut-label:has(.fabric-cut-diagram) { display: flex; }
-    .cut-label .fabric-cut-diagram { display: none; }
-    .cut-table td { width: 35%; }
+  .box-fabric .box-cut, .measurement-card {
+    grid-template-columns: minmax(0, 1fr) 3.45rem;
+    gap: .55rem;
+    align-items: center;
+    padding: .72rem .8rem;
+    border: 0;
+    border-radius: var(--radius-control);
+    background: #f1f5fa;
   }
-  @container (max-width: 16rem) {
-    .cut-table thead svg { display: none; }
-    .cut-table th:first-child { padding-left: .25rem; }
-    .cut-table { overflow-wrap: anywhere; }
-    .cut-table .num { white-space: nowrap; }
+  .product-information .measurement-values {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0;
+    margin: 0;
+    line-height: 1.35;
   }
-
-  /* Give colours a full row of their own. A choice of shades stays together. */
-  .box-fabrics { margin-top: .75rem; }
-  .box-fabric { display: block; padding-block: .85rem; }
-  .box-cloth:not([data-alternatives]) { grid-template-columns: 38% minmax(0, 1fr); }
-  .box-cloth:not([data-alternatives]) .box-fabric-name { flex-direction: column; }
-  .box-fabric-name h3 { font-size: .97rem; }
-  .box-cloth[data-alternatives] ul { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .7rem .3rem; }
-  .box-cloth[data-alternatives] li { flex-direction: column; text-align: center; text-wrap: balance; }
-  .box-cloth[data-alternatives] .cloth-sample { width: 2.9rem; height: 2.1rem; }
-  @container box-contents (max-width: 20rem) {
-    .box-cloth[data-alternatives] ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .box-cloth[data-alternatives] li { flex-direction: row; text-align: left; }
-    .box-cloth[data-alternatives] .cloth-sample { width: 2.1rem; height: 1.7rem; }
-    .box-shades li { gap: .32rem; font-size: .9rem; }
-    .cloth-sample { width: 2.5rem; height: 2rem; }
+  .measurement-card .measurement-values { margin-top: .5rem; }
+  .measurement-values > div { display: block; }
+  .measurement-values > div + div { padding-left: clamp(.45rem, 4cqi, 1rem); border-left: 1px solid #cdd9e8; }
+  .measurement-values dt { display: flex; align-items: center; gap: .24rem; font-weight: 550; color: var(--blue); }
+  .measurement-values dt svg { display: block; flex: none; }
+  .product-information .measurement-values dd { margin-top: .18rem; font-weight: 500; white-space: normal; overflow-wrap: normal; }
+  .product-information .measurement-values .num { font-size: clamp(1.25rem, 7.5cqi, 1.48rem); font-weight: 700; }
+  .product-information .fabric-cut-diagram { display: block; --cut-size: 2.55rem; color: var(--blue); }
+  .product-information .fabric-cut-swatch { background: #dfe9f6; }
+  .box-shade-guide { display: grid; gap: .22rem; font-size: .95rem; line-height: 1.45; }
+  .box-shade-guide p + p, .fabric-reference { color: var(--muted); font-size: max(.875rem, 14px); }
+  .fabric-reference { display: flex; align-items: start; gap: .55rem; line-height: 1.5; }
+  .fabric-reference svg { margin-top: .13rem; flex: none; color: var(--blue); }
+  @container cut (max-width: 16rem) {
+    .box-fabric .box-cut { padding-inline: .6rem; grid-template-columns: minmax(0, 1fr) 3rem; }
+    .product-information .fabric-cut-diagram { --cut-size: 2rem; }
+    .measurement-values dt svg { display: none; }
+  }
+  @container cut (max-width: 13.5rem) {
+    .box-fabric .box-cut { grid-template-columns: minmax(0, 1fr); }
+    .product-information .fabric-cut-diagram, .box-fabric-name .cloth-sample { display: none; }
+    .product-information .measurement-values { grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.4rem), 1fr)); gap: .4rem; }
+    .measurement-values > div + div { border: 0; padding: 0; }
   }
 }
 @media (max-width: 649px) {
-  /* A wide, horizontal box card shows price, shade pair and stock together.
+  /* A wide, horizontal box card shows price, fabric pair and stock together.
      The list button stays clear of the product and the box lid. */
   .product-grid:not(.product-rail) .product-card[data-gift-box] {
     grid-column: 1 / -1;
@@ -469,8 +478,6 @@ html:lang(hi) .box-contents h2 { font-size: 1.4rem; line-height: 1.4; }
     .product-card[data-gift-box] .sample-label { top: .35rem; left: .35rem; }
   }
   @container box-card (max-width: 21.5rem) {
-    .gift-summary .check-description { display: none; }
-    .gift-summary .suiting-description { display: none; }
     .product-card[data-gift-box] .product-card-copy { padding-inline: .6rem; }
     .product-card[data-gift-box] .product-price-amounts { gap: .22rem .4rem; }
   }
@@ -501,7 +508,6 @@ html:lang(hi) .box-contents h2 { font-size: 1.4rem; line-height: 1.4; }
   .product-actions > .button { display: inline-flex; }
   .product-actions { flex: 1 1 100%; gap: .55rem; }
   .product-actions .enquiry-toggle button[aria-pressed] span { display: none; }
-  .cut-table tbody :is(th, td) { padding-block: .38rem; }
 }
 @media (max-width: 865px) and (prefers-reduced-motion: no-preference) {
   .product-rail { scroll-behavior: smooth; }

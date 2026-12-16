@@ -1,5 +1,5 @@
 import { useOutletContext } from 'react-router-dom'
-import { ArrowLeft, Check, Ruler } from 'lucide-react'
+import { ArrowLeft, Check, Info, Ruler } from 'lucide-react'
 import { EnquiryToggle } from '../components/Enquiries.jsx'
 import { SiteLink } from '../components/SiteLink.jsx'
 import { BoxContents } from '../components/BoxContents.jsx'
@@ -109,6 +109,13 @@ export function FabricDetail({ store, product: sourceProduct, related }) {
                     </div>
                   ))}</dl>
                 </div>
+              )}
+              {product.images.length > 0 && (
+                <p className="fabric-reference">
+                  <Info size={17} aria-hidden="true" />
+                  {t('Fabric photos and colours are for reference only. Actual designs and shades may vary.',
+                    'कपड़े की तस्वीरें और रंग सिर्फ़ उदाहरण के लिए हैं। असली डिज़ाइन और रंग थोड़े अलग हो सकते हैं।')}
+                </p>
               )}
             </div>
           </div>

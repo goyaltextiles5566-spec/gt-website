@@ -22,6 +22,7 @@ html:lang(hi) .hero h1 em { font-style: normal; }
   html:lang(hi) :is(.section-head h2, .story-preview h2, .contact-panel h2, .invitation-inner h2) {
     font-size: clamp(2.05rem, 3.05vw, 3.25rem);
   }
+  html:lang(hi) .story-chapter h2 { font-size: clamp(1.9rem, 2.5vw, 2.5rem); }
   html:lang(hi) .policy-content h2 { font-size: 1.75rem; }
 
   html:lang(hi) :is(.collection-card h3, .product-card h3) { font-size: clamp(1.28rem, 1.65vw, 1.55rem); }

@@ -3,6 +3,33 @@
   touch-action: pan-y pinch-zoom;
 }
 
+@media (max-width: 865px) and (prefers-reduced-motion: no-preference) {
+  .gallery { --gallery-travel: 24px; }
+  .gallery[data-direction="-1"] { --gallery-travel: -24px; }
+  .gallery-viewport[data-zoomed="false"] { overflow: clip; }
+  .gallery-slide[data-slide="visible"], .gallery-viewport[data-zoomed="false"] .gallery-canvas {
+    translate: var(--gallery-drag, none);
+    transition: translate var(--motion-fast) var(--ease-out);
+  }
+  .gallery-slides[data-dragging] .gallery-slide[data-slide="visible"],
+  .gallery-viewport[data-dragging][data-zoomed="false"] .gallery-canvas {
+    transition: none;
+  }
+  .gallery-slide[data-slide="previous"] {
+    opacity: 0;
+    translate: calc(-1 * var(--gallery-travel));
+    transition: opacity var(--motion-normal) ease-out, translate var(--motion-normal) var(--ease-out);
+  }
+  /* Wait for the pending photo to load, then move both frames in the swipe direction. */
+  .gallery .gallery-slide[data-slide="previous"] ~ .gallery-slide[data-slide="visible"],
+  .gallery[data-direction] .gallery-canvas > :is(img, span) {
+    animation: gallery-enter var(--motion-normal) var(--ease-out) backwards;
+  }
+  @keyframes gallery-enter {
+    from { translate: var(--gallery-travel); opacity: 0; }
+  }
+}
+
 .gallery-expand {
   position: absolute;
   inset: 0;

@@ -6,8 +6,8 @@ export function MeasurementValues({ length, width }) {
   const { t } = useI18n()
   return (
     <dl className="measurement-values">
-      {length && <div><dt>{t('Length', 'लंबाई')}</dt><dd><Num>{length}</Num></dd></div>}
-      {width && <div><dt>{t('Width', 'चौड़ाई')}</dt><dd><Num>{width}</Num></dd></div>}
+      {length && <div><dt><ArrowUpDown size={15} aria-hidden="true" />{t('Length', 'लंबाई')}</dt><dd><Num>{length}</Num></dd></div>}
+      {width && <div><dt><ArrowLeftRight size={15} aria-hidden="true" />{t('Width', 'चौड़ाई')}</dt><dd><Num>{width}</Num></dd></div>}
     </dl>
   )
 }
@@ -22,45 +22,6 @@ export function FabricCutDiagram({ cut }) {
   )
 }
 
-// A shared header keeps the two cuts comparable even when one has many shades.
-// Use the same localized values as the desktop diagrams, including their units.
-export function MobileMeasurements({ measurements }) {
-  const { t } = useI18n()
-  if (!measurements.length) return null
-
-  function dimension(value) {
-    return value
-      ? <Num>{value}</Num>
-      : <><span aria-hidden="true">—</span><span className="visually-hidden">{t('Not listed', 'जानकारी नहीं है')}</span></>
-  }
-
-  return (
-    <table className="cut-table" aria-label={t('Fabric measurements', 'कपड़े का नाप')}>
-      <thead>
-        <tr>
-          <th scope="col">{t('Fabric', 'कपड़ा')}</th>
-          <th scope="col"><ArrowUpDown size={15} aria-hidden="true" />{t('Length', 'लंबाई')}</th>
-          <th scope="col"><ArrowLeftRight size={15} aria-hidden="true" />{t('Width', 'चौड़ाई')}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {measurements.map((cut) => (
-          <tr key={cut.piece}>
-            <th scope="row">
-              <div className="cut-label">
-                {cut.aspectRatio && <FabricCutDiagram cut={cut} />}
-                {cut.piece === 'shirt' ? t('Shirt', 'शर्ट') : cut.piece === 'pant' ? t('Pants', 'पैंट') : cut.name}
-              </div>
-            </th>
-            <td>{dimension(cut.length)}</td>
-            <td>{dimension(cut.width)}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  )
-}
-
 export function FabricMeasurements({ measurements }) {
   const { t } = useI18n()
   if (!measurements.length) return null
@@ -68,7 +29,6 @@ export function FabricMeasurements({ measurements }) {
   return (
     <section className="fabric-measurements" aria-labelledby="fabric-measurements-heading">
       <h2 id="fabric-measurements-heading" tabIndex={-1}>{t('Fabric measurements', 'कपड़े का नाप')}</h2>
-      <MobileMeasurements measurements={measurements} />
       <div className="measurement-grid">
         {measurements.map((cut) => (
           <div className="measurement-card" key={cut.piece}>
