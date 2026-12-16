@@ -12,11 +12,6 @@
   from { opacity: .52; translate: 0 10px; }
   to { opacity: 1; translate: none; }
 }
-@keyframes warm-highlight {
-  0% { opacity: .68; scale: .97; }
-  55% { background: #f6dfac; }
-  100% { opacity: 1; scale: 1; }
-}
 @keyframes photo-loading {
   from { background-position: 100% 0; }
   to { background-position: -100% 0; }
@@ -28,7 +23,6 @@
   background: linear-gradient(105deg, #eeeae3 30%, var(--surface) 50%, #eeeae3 70%) 0 0 / 220% 100%;
   animation: photo-loading 1.45s ease-in-out infinite;
 }
-.price-off { transform-origin: left; animation: warm-highlight 560ms var(--ease-out) 100ms backwards; }
 
 :where(html:not([data-navigated])) :is(.hero-copy, .page-intro > .container, .product-details, .contact-panel,
   .policy-content, .not-found),
@@ -39,10 +33,19 @@
 :is(.collection-card, .product-card)[data-revealed]:nth-child(4n+4) { animation-delay: 165ms; }
 .location-embed[data-loaded="true"] { animation: map-fade-in var(--motion-fast) ease-out both; }
 
+@media (max-width: 865px) {
+  /* Keep large, already visible surfaces still during quick phone scrolls. */
+  [data-revealed] { animation: none; }
+  .product-rail .product-card, .collection-card, .product-card {
+    transition: background-color var(--motion-fast), transform 130ms var(--ease-out);
+  }
+  .product-rail .product-card:active, .collection-card:active, .product-card:active { transform: scale(.987); }
+  .product-card:has(.enquiry-toggle:active) { transform: none; }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .mobile-menu::details-content { transition: none; }
   .button:not(:disabled):active, .icon-button:active, .collection-card:active,
-  .product-card:active, .category-tabs a:active, .colour-list button:active,
-  .gallery-arrow:active, .thumbnails button:active, .shop-map-views button:active { transform: none; }
+  .product-card:active, .product-rail .product-card:active, .category-tabs a:active, .colour-list button:active,
+  .gallery-arrow:active, .thumbnails button:active { transform: none; }
 }

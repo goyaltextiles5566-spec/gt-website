@@ -1,7 +1,18 @@
-import { useMemo, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { Search, SlidersHorizontal, X } from 'lucide-react'
-import { catalogueFacets, emptyFilters, localizeSearchSuggestion } from '../catalogue.js'
+import { emptyFilters, localizeSearchSuggestion } from '../catalogue.js'
 import { useI18n } from '../lib/i18n.jsx'
+
+function sortLabels(t) {
+  return {
+    '': t('Recommended', 'हमारी पसंद'),
+    'price-asc': t('Price, low to high', 'कीमत, कम से ज़्यादा'),
+    'price-desc': t('Price, high to low', 'कीमत, ज़्यादा से कम'),
+    available: t('Available first', 'पहले जो उपलब्ध हैं'),
+    brand: t('Brand name', 'ब्रांड का नाम'),
+    colour: t('Colour name', 'रंग का नाम'),
+  }
+}
 
 function SortOrder({ value, onChange }) {
   const { t } = useI18n()
@@ -9,127 +20,60 @@ function SortOrder({ value, onChange }) {
     <label className="catalogue-sort">
       <span>{t('Sort by', 'क्रम चुनें')}</span>
       <select value={value} onChange={(event) => onChange(event.target.value)}>
-        <option value="">{t('Recommended', 'हमारी पसंद')}</option>
-        <option value="price-asc">{t('Price, low to high', 'कीमत, कम से ज़्यादा')}</option>
-        <option value="price-desc">{t('Price, high to low', 'कीमत, ज़्यादा से कम')}</option>
-        <option value="available">{t('Available first', 'पहले जो उपलब्ध हैं')}</option>
-        <option value="brand">{t('Brand name', 'ब्रांड का नाम')}</option>
-        <option value="colour">{t('Colour name', 'रंग का नाम')}</option>
+        {Object.entries(sortLabels(t)).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
       </select>
     </label>
   )
 }
 
-// Keep a selection from another category visible so it can still be removed.
-function withCurrent(values, selected) {
-  return selected && !values.includes(selected) ? [selected, ...values] : values
-}
-
-function FilterDialog({ filters, selectedCount, onChange, items }) {
-  const { language, t } = useI18n()
+function FilterDialog({ filters, selectedCount, onChange, items, occasions }) {
+  const { t } = useI18n()
   const dialog = useRef(null)
-  const [draft, setDraft] = useState(filters)
-  const facets = useMemo(() => catalogueFacets(items), [items])
-  const brands = withCurrent(facets.brands, draft.brand)
-  const colours = withCurrent(facets.colours, draft.colour)
-  const showPrice = facets.hasPrices || draft.minPrice || draft.maxPrice
-  const invalidRange = draft.minPrice && draft.maxPrice && Number(draft.minPrice) > Number(draft.maxPrice)
-  const update = (key, value) => setDraft((current) => ({ ...current, [key]: value }))
+  const [Fields, setFields] = useState(null)
+  const [failed, setFailed] = useState(false)
   const close = () => dialog.current.close()
 
-  function open() {
-    setDraft(filters)
-    dialog.current.showModal()
+  async function loadFields() {
+    setFailed(false)
+    try {
+      const module = await import('./CatalogueFilters.jsx')
+      if (dialog.current?.open) setFields(() => module.default)
+    } catch {
+      if (dialog.current?.open) setFailed(true)
+    }
   }
 
-  function apply(event) {
-    event.preventDefault()
-    if (invalidRange) {
-      event.currentTarget.elements.maxPrice.focus()
-      return
-    }
-    close()
-    onChange(draft)
+  function open() {
+    dialog.current.showModal()
+    loadFields()
   }
 
   return (
     <>
       <button type="button" className="button button-small button-outline catalogue-filter-toggle"
-        aria-haspopup="dialog" aria-controls="catalogue-filter-dialog" onClick={open}>
+        aria-haspopup="dialog" aria-controls="catalogue-filter-dialog" onClick={open}
+        data-active={Boolean(selectedCount || filters.sort) || undefined}>
         <SlidersHorizontal size={17} aria-hidden="true" />
-        {t('Filters', 'फ़िल्टर')}<span className="catalogue-mobile-sort">{t('& sort', 'और क्रम')}</span>
+        <span>{t('Filters', 'फ़िल्टर')}<span className="catalogue-mobile-sort">{t(' & sort', ' और क्रम')}</span></span>
         {selectedCount > 0 && <span className="catalogue-filter-count">{selectedCount}</span>}
       </button>
       <dialog className="catalogue-filter-dialog" ref={dialog} id="catalogue-filter-dialog"
-        aria-labelledby="catalogue-filter-title" onKeyDown={(event) => event.stopPropagation()}
+        aria-labelledby="catalogue-filter-title" onClose={() => setFields(null)} onKeyDown={(event) => event.stopPropagation()}
         onClick={(event) => { if (event.target === event.currentTarget) close() }}>
-        <form onSubmit={apply}>
-          <div className="catalogue-dialog-heading">
-            <h2 id="catalogue-filter-title">{t('Filters & sorting', 'फ़िल्टर और क्रम')}</h2>
-            <button className="icon-button" type="button" onClick={close} aria-label={t('Close filters', 'फ़िल्टर बंद करें')}>
-              <X size={20} aria-hidden="true" />
-            </button>
+        <div className="catalogue-dialog-heading">
+          <h2 id="catalogue-filter-title">{t('Filters & sorting', 'फ़िल्टर और क्रम')}</h2>
+          <button className="icon-button" type="button" onClick={close} aria-label={t('Close filters', 'फ़िल्टर बंद करें')}>
+            <X size={20} aria-hidden="true" />
+          </button>
+        </div>
+        {Fields ? (
+          <Fields filters={filters} items={items} onChange={onChange} close={close} SortOrder={SortOrder} occasions={occasions} />
+        ) : failed ? (
+          <div className="catalogue-filter-message" role="alert">
+            <p>{t('Could not load filters.', 'फ़िल्टर नहीं खुल पाए।')}</p>
+            <button type="button" className="button button-outline" onClick={loadFields}>{t('Try again', 'फिर कोशिश करें')}</button>
           </div>
-          <div className="catalogue-filter-fields">
-            <SortOrder value={draft.sort} onChange={(value) => update('sort', value)} />
-            {brands.length > 0 && (
-              <label>
-                <span>{t('Brand', 'ब्रांड')}</span>
-                <select value={draft.brand} onChange={(event) => update('brand', event.target.value)}>
-                  <option value="">{t('All brands', 'सभी ब्रांड')}</option>
-                  {brands.map((brand) => <option key={brand} value={brand}>{brand}</option>)}
-                </select>
-              </label>
-            )}
-            {colours.length > 0 && (
-              <label>
-                <span>{t('Fabric colour', 'कपड़े का रंग')}</span>
-                <select value={draft.colour} onChange={(event) => update('colour', event.target.value)}
-                  aria-describedby={facets.hasExamples ? 'catalogue-colour-note' : undefined}>
-                  <option value="">{t('All colours', 'सभी रंग')}</option>
-                  {colours.map((colour) => (
-                    <option key={colour} value={colour}>{localizeSearchSuggestion(colour, language)}</option>
-                  ))}
-                </select>
-              </label>
-            )}
-            {facets.hasExamples && <p id="catalogue-colour-note">{t(
-              'Gift box colours are examples from the photos. Ask us which colours are available.',
-              'गिफ्ट बॉक्स के रंग तस्वीरों के हिसाब से दिखाए गए हैं। कौन से रंग मिलेंगे, यह हमसे पूछ लें।',
-            )}</p>}
-            {showPrice && (
-              <div className="catalogue-price-range" role="group" aria-label={t('Price range', 'कीमत की सीमा')}>
-                {['minPrice', 'maxPrice'].map((key) => (
-                  <label key={key}>
-                    <span>{key === 'minPrice' ? t('Min price (₹)', 'कम से कम (₹)') : t('Max price (₹)', 'ज़्यादा से ज़्यादा (₹)')}</span>
-                    <input type="text" name={key} inputMode="numeric" maxLength={9} value={draft[key]}
-                      aria-invalid={Boolean(invalidRange)} aria-describedby={invalidRange ? 'catalogue-price-error' : undefined}
-                      onChange={(event) => { if (/^\d*$/.test(event.target.value)) update(key, event.target.value) }} />
-                  </label>
-                ))}
-                {invalidRange && <p role="alert" id="catalogue-price-error">{t(
-                  'The maximum price must be at least the minimum price.',
-                  'ऊपरी कीमत निचली कीमत से कम नहीं हो सकती।',
-                )}</p>}
-              </div>
-            )}
-            <label>
-              <span>{t('Availability', 'उपलब्धता')}</span>
-              <select value={draft.availability} onChange={(event) => update('availability', event.target.value)}>
-                <option value="">{t('All items', 'सभी')}</option>
-                <option value="available">{t('Available', 'उपलब्ध')}</option>
-                <option value="unavailable">{t('Currently unavailable', 'अभी उपलब्ध नहीं')}</option>
-              </select>
-            </label>
-          </div>
-          <div className="catalogue-dialog-actions">
-            <button type="button" className="text-link link-button"
-              onClick={() => setDraft({ ...emptyFilters, q: filters.q, occasion: filters.occasion })}>
-              {t('Reset filters', 'फ़िल्टर हटाएँ')}
-            </button>
-            <button type="submit" className="button">{t('Show results', 'नतीजे देखें')}</button>
-          </div>
-        </form>
+        ) : <p className="catalogue-filter-message" role="status">{t('Loading filters…', 'फ़िल्टर खुल रहे हैं…')}</p>}
       </dialog>
     </>
   )
@@ -151,6 +95,12 @@ export function CatalogueTools({ items, filters, onChange, onSubmit, children })
     [filters.availability && (filters.availability === 'available'
       ? t('Available', 'उपलब्ध') : t('Currently unavailable', 'अभी उपलब्ध नहीं')), { availability: '' }],
   ].filter(([label]) => label)
+  // On phones the occasion buttons and sort menu live inside the sheet.
+  const chips = [...active]
+  const occasion = occasions.find(([key]) => key === filters.occasion)
+  if (occasion) chips.push([occasion[1], { occasion: '' }])
+  const selectedCount = chips.length
+  if (filters.sort) chips.push([sortLabels(t)[filters.sort], { sort: '' }])
   return (
     <>
       <div className="catalogue-tools">
@@ -165,9 +115,17 @@ export function CatalogueTools({ items, filters, onChange, onSubmit, children })
             <input type="search" name="q" value={filters.q} maxLength={120} enterKeyHint="search"
               aria-label={t('Search by fabric, brand or colour', 'कपड़े, ब्रांड या रंग से खोजें')}
               placeholder={t('Search', 'खोजें')} onChange={(event) => onChange({ q: event.target.value })} />
+            {filters.q && <button className="icon-button catalogue-search-clear" type="button"
+              aria-label={t('Clear search', 'खोज हटाएँ')}
+              onClick={(event) => {
+                event.currentTarget.form.elements.q.focus()
+                onChange({ q: '' })
+              }}>
+              <X size={17} aria-hidden="true" />
+            </button>}
           </form>
           <SortOrder value={filters.sort} onChange={(sort) => onChange({ sort })} />
-          <FilterDialog filters={filters} selectedCount={active.length} onChange={onChange} items={items} />
+          <FilterDialog filters={filters} selectedCount={selectedCount} occasions={occasions} onChange={onChange} items={items} />
         </div>
       </div>
       <div className="catalogue-occasions" role="group" aria-label={t('Shop by occasion', 'मौके के हिसाब से चुनें')}>
@@ -179,14 +137,22 @@ export function CatalogueTools({ items, filters, onChange, onSubmit, children })
           </button>
         ))}
       </div>
-      {active.length > 0 && (
-        <div className="catalogue-active" role="group" aria-label={t('Active filters', 'चुने हुए फ़िल्टर')}>
-          {active.map(([label, clear]) => (
-            <button type="button" key={Object.keys(clear)[0]} onClick={() => onChange(clear)}
-              aria-label={t('Remove ' + label, label + ' हटाएँ')}>
-              {label} <X size={15} aria-hidden="true" />
+      {chips.length > 0 && (
+        <div className="catalogue-active-row" data-mobile-only={!active.length || undefined}>
+          <div className="catalogue-active" role="group" aria-label={t('Active filters', 'चुने हुए फ़िल्टर')}>
+            {chips.map(([label, clear], index) => (
+              <button type="button" key={Object.keys(clear)[0]} onClick={() => onChange(clear)}
+                data-mobile-only={index >= active.length || undefined} aria-label={t('Remove ' + label, label + ' हटाएँ')}>
+                {label} <X size={15} aria-hidden="true" />
+              </button>
+            ))}
+          </div>
+          {chips.length > 1 && (
+            <button type="button" className="text-link link-button catalogue-clear-filters"
+              onClick={() => onChange({ ...emptyFilters, q: filters.q })}>
+              {t('Clear filters', 'फ़िल्टर हटाएँ')}
             </button>
-          ))}
+          )}
         </div>
       )}
     </>

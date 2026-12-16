@@ -1,10 +1,11 @@
 import { useOutletContext } from 'react-router-dom'
+import { ArrowLeft, Check, Ruler } from 'lucide-react'
 import { EnquiryToggle } from '../components/Enquiries.jsx'
-import { MapPin, Phone, Check } from 'lucide-react'
 import { SiteLink } from '../components/SiteLink.jsx'
+import { BoxContents } from '../components/BoxContents.jsx'
 import { FabricNote } from '../components/FabricNote.jsx'
 import { WhatsApp } from '../components/WhatsApp.jsx'
-import { ProductGrid, ProductPricing } from '../components/ProductCard.jsx'
+import { ProductRail, ProductPricing } from '../components/ProductCard.jsx'
 import { Breadcrumb } from '../components/Breadcrumb.jsx'
 import { ProductGallery } from '../components/ProductGallery.jsx'
 import { FabricMeasurements } from '../components/FabricMeasurements.jsx'
@@ -18,50 +19,74 @@ export function FabricDetail({ store, product: sourceProduct, related }) {
   const { colourIndex, setColourIndex, message } = useOutletContext()
   const product = localizeProduct(sourceProduct, language)
   const specs = Object.entries(product.specs)
+  const isBox = product.categorySlug === 'gifting-boxes'
+  const hasBoxContents = isBox && (product.shirtShades?.length || product.pantShades?.length) > 0
+  const measurementTarget = hasBoxContents ? 'box-contents-heading' : 'fabric-measurements-heading'
+
+  function showMeasurements() {
+    const target = document.getElementById(measurementTarget)
+    target?.focus({ preventScroll: true })
+    target?.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })
+  }
+
   return (
     <>
       <div className="container product-page">
-        <Breadcrumb><SiteLink href="/catalogue/">{t('Catalogue', 'कैटलॉग')}</SiteLink><span aria-hidden="true">/</span><SiteLink href={product.categoryUrl}>{product.category}</SiteLink><span aria-hidden="true">/</span><span aria-current="page">{product.name}</span></Breadcrumb>
-        <div className="product-layout">
-          <div className="product-details">
-            <p className="eyebrow">{product.category}</p>
-            <h1>{product.name}</h1>
-            <div className="product-status">
-              {product.sample && <span className="sample-label sample-label--inline">{t('Sample listing', 'नमूना')}</span>}
-              <span className={`status ${product.available ? 'status--available' : ''}`}>
-                {product.available && <Check size={15} strokeWidth={2.4} aria-hidden="true" />}
-                {product.sample && t('Example status: ', 'उदाहरण के लिए: ')}
-                {product.available ? t('Available', 'उपलब्ध है') : t('Currently unavailable', 'अभी उपलब्ध नहीं है')}
-              </span>
-              {product.brand && <span className="product-brand">{t(`by ${product.brand}`, `ब्रांड ${product.brand}`)}</span>}
-              <p className="product-fabric-note"><FabricNote /></p>
-            </div>
-            <ProductPricing pricing={product.pricing} />
-            <div className="product-actions">
-              {!product.sample && <WhatsApp store={store} message={message}>WhatsApp</WhatsApp>}
-              {!product.sample && store.phone && <a className="button button-outline" href={`tel:${store.phone}`}><Phone size={16} aria-hidden="true" />{t('Call', 'फ़ोन करें')}</a>}
-              <SiteLink className="button button-outline" href="/visit/"><MapPin size={16} aria-hidden="true" />{t('Visit', 'दुकान आएँ')}</SiteLink>
-            </div>
-            <EnquiryToggle product={product} />
-          </div>
-          <ProductGallery key={product.slug} images={product.images} note={product.imageNote} tone={tones[product.categorySlug] || 'slate'} />
-          <div className="product-information">
-            {(product.measurements.length > 0 || product.boxContentsNote) && (
-              <div className="fabric-measurements">
-                <FabricMeasurements measurements={product.measurements} />
-                {product.boxContentsNote && <p className="box-contents-note"><FabricNote text={product.boxContentsNote} /></p>}
+        <Breadcrumb>
+          <SiteLink href="/catalogue/">{t('Catalogue', 'कैटलॉग')}</SiteLink><span aria-hidden="true">/</span>
+          <SiteLink href={product.categoryUrl}>{product.category}</SiteLink><span aria-hidden="true">/</span>
+          <span aria-current="page">{product.name}</span>
+        </Breadcrumb>
+        <div className="product-shortcuts">
+          <SiteLink href={product.categoryUrl} className="product-back">
+            <ArrowLeft size={18} aria-hidden="true" />{product.category}
+          </SiteLink>
+          {product.measurements.length > 0 && (
+            <button type="button" onClick={showMeasurements} aria-controls={measurementTarget}>
+              <Ruler size={17} aria-hidden="true" />
+              {t('Measurements', 'नाप देखें')}
+            </button>
+          )}
+        </div>
+        <div className="product-layout" key={product.slug}>
+          <ProductGallery images={product.images} showColourNote={isBox} tone={tones[product.categorySlug] || 'slate'} />
+          <div className="product-copy">
+            <div className="product-details">
+              <p className="eyebrow">{product.category}</p>
+              <h1>{product.name}</h1>
+              <div className="product-status">
+                {product.sample && <span className="sample-label sample-label--inline">{t('Sample only', 'सिर्फ़ नमूना')}</span>}
+                <span className={`status ${product.available ? 'status--available' : ''}`}>
+                  {product.available && <Check size={15} strokeWidth={2.4} aria-hidden="true" />}
+                  {product.available ? t('Available', 'उपलब्ध है') : t('Currently unavailable', 'अभी उपलब्ध नहीं है')}
+                </span>
+                {product.brand && !product.name.includes(product.brand) && <span className="product-brand">{t(`by ${product.brand}`, `ब्रांड ${product.brand}`)}</span>}
+                {product.width && (
+                  <span className="fabric-width">
+                    <Ruler size={16} aria-hidden="true" />
+                    {t('Width', 'चौड़ाई')} <strong><Num>{product.width}</Num></strong>
+                  </span>
+                )}
               </div>
-            )}
-            <p className="buying-note">{product.sample
-              ? t('This is an example of a catalogue listing.', 'यह कैटलॉग में दिखाया गया एक नमूना है।')
-              : t('For personal or bulk orders, ask us about stock, minimum quantity, GST invoices and delivery.',
-                'अपने लिए लें या थोक में, हमसे पूछें कि कितना स्टॉक है और कम से कम कितना लेना होगा। GST बिल और डिलीवरी की जानकारी भी ले लें।')}</p>
-            <p className="product-description">{product.description}</p>
-            {(product.colourDescription || product.colours.length > 0) && (
-              <div className="colour-options">
-                <h2>{t('Colours', 'रंग')}</h2>
-                {product.colourDescription && <p className="product-description">{product.colourDescription}</p>}
-                {product.colours.length > 0 && (
+              <div className="product-offer">
+                <ProductPricing pricing={product.pricing} />
+                {!product.sample && store.whatsapp && (
+                  <div className="product-actions">
+                    <WhatsApp store={store} message={message} />
+                    <EnquiryToggle product={product} />
+                  </div>
+                )}
+              </div>
+            </div>
+            <div className="product-information">
+              {hasBoxContents && <BoxContents product={product} sourceProduct={sourceProduct} />}
+              {isBox && !hasBoxContents && product.boxContentsNote && (
+                <p className="box-contents-note"><FabricNote text={product.boxContentsNote} /></p>
+              )}
+              {!isBox && product.description && <p className="product-description">{product.description}</p>}
+              {!isBox && product.colours.length > 0 && (
+                <div className="colour-options">
+                  <h2>{t('Colours', 'रंग')}</h2>
                   <div className="colour-list">
                     {sourceProduct.colours.map((option, index) => (
                       <button type="button" key={option.name} aria-pressed={index === colourIndex}
@@ -71,15 +96,21 @@ export function FabricDetail({ store, product: sourceProduct, related }) {
                       </button>
                     ))}
                   </div>
-                )}
-              </div>
-            )}
-            {!!specs.length && (
-              <div className="specifications">
-                <h2>{t('Product details', 'कपड़े की जानकारी')}</h2>
-                <dl>{specs.map(([label, value]) => <div key={label}><dt>{label}</dt><dd><Num>{value}</Num></dd></div>)}</dl>
-              </div>
-            )}
+                </div>
+              )}
+              {!hasBoxContents && product.measurements.length > 0 && (
+                <FabricMeasurements measurements={product.measurements} />
+              )}
+              {specs.length > 0 && (
+                <div className="specifications">
+                  <dl>{specs.map(([label, value]) => (
+                    <div key={label} className={label === t('Width', 'चौड़ाई') ? 'width-spec' : undefined}>
+                      <dt>{label}</dt><dd><Num>{value}</Num></dd>
+                    </div>
+                  ))}</dl>
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </div>
@@ -90,7 +121,7 @@ export function FabricDetail({ store, product: sourceProduct, related }) {
               <h2 id="related-heading">{t(`More ${product.category.toLowerCase()}`, `और ${product.category}`)}</h2>
               <SiteLink className="text-link" href={product.categoryUrl}>{t('View collection', 'कलेक्शन देखें')}</SiteLink>
             </div>
-            <ProductGrid products={related} />
+            <ProductRail products={related} />
           </div>
         </section>
       )}

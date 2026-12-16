@@ -2,10 +2,10 @@
   {
     "name": "Suits",
     "slug": "suits",
-    "description": "Structured fabrics for suits, blazers and occasions.",
+    "description": "Suit and blazer fabrics for work and weddings.",
     "hi": {
       "name": "सूट",
-      "description": "सूट, ब्लेज़र और खास मौकों के लिए ऐसे कपड़े जो सिलने के बाद अपना आकार बनाए रखें।",
+      "description": "ऑफ़िस और शादी के लिए सूट और ब्लेज़र का कपड़ा।",
       "searchAliases": ["सूटिंग", "कोट", "ब्लेजर"]
     },
     "image": {
@@ -17,10 +17,10 @@
   {
     "name": "Pants",
     "slug": "pants",
-    "description": "Versatile twills and cloth for tailored trousers.",
+    "description": "Twill and other fabrics for everyday pants.",
     "hi": {
       "name": "पैंट",
-      "description": "सिलवाने वाली पैंट के लिए ट्विल और दूसरे कपड़े।",
+      "description": "रोज़ पहनने की पैंट के लिए ट्विल और दूसरे कपड़े।",
       "searchAliases": ["पेंट", "पतलून", "ट्राउज़र", "ट्राउजर"]
     },
     "image": {
@@ -32,10 +32,10 @@
   {
     "name": "Shirts",
     "slug": "shirts",
-    "description": "Crisp cottons, soft textures and everyday shirting.",
+    "description": "Cotton and other shirt fabrics for daily wear.",
     "hi": {
       "name": "शर्ट",
-      "description": "शर्ट के लिए सूती, मुलायम और रोज़ पहनने के कपड़े।",
+      "description": "रोज़ पहनने की शर्ट के लिए सूती और दूसरे कपड़े।",
       "searchAliases": ["शर्टिंग", "कमीज़", "कमीज"]
     },
     "image": {
@@ -47,10 +47,10 @@
   {
     "name": "Kurta Pajama",
     "slug": "kurta-pajama",
-    "description": "Fabrics for everyday kurtas and occasion wear.",
+    "description": "Kurta pajama fabrics for daily wear and festivals.",
     "hi": {
       "name": "कुर्ता-पायजामा",
-      "description": "रोज़ पहनने के कुर्तों और खास मौकों के लिए कपड़े।",
+      "description": "रोज़ पहनने और त्योहारों के लिए कुर्ता-पायजामे का कपड़ा।",
       "searchAliases": ["कुरता", "पजामा", "पाजामा", "कुर्ते"]
     },
     "image": {
@@ -62,12 +62,12 @@
   {
     "name": "Gifting Boxes",
     "slug": "gifting-boxes",
-    "description": "Explore fabric gifting options for celebrations and special occasions.",
+    "description": "Each gift box has fabric for one shirt and one pair of pants.",
     "boxContentsNote": "Each box contains unstitched fabric for one person to have a shirt and a pair of pants made.",
     "hi": {
       "name": "गिफ्ट बॉक्स",
-      "description": "त्योहारों और खास मौकों पर देने के लिए कपड़े के गिफ्ट बॉक्स देखें।",
-      "boxContentsNote": "हर बॉक्स में एक व्यक्ति की एक शर्ट और एक पैंट सिलवाने के लिए बिना सिला कपड़ा है।",
+      "description": "हर गिफ्ट बॉक्स में एक शर्ट और एक पैंट का कपड़ा है।",
+      "boxContentsNote": "हर बॉक्स में एक व्यक्ति के लिए एक शर्ट और एक पैंट सिलवाने का बिना सिला कपड़ा है।",
       "searchAliases": ["उपहार", "तोहफ़ा", "तोहफा", "गिफ़्ट", "डिब्बा"]
     },
     "image": {

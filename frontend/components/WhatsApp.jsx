@@ -10,13 +10,13 @@ export function WhatsApp({ store, message, children, className = 'button' }) {
   return <SiteLink className={className} href={href} target="_blank" rel="noopener noreferrer"><MessageCircle size={18} aria-hidden="true" />{children ?? t('Ask on WhatsApp', 'WhatsApp पर पूछें')}</SiteLink>
 }
 
-export function ContactBar({ store, message }) {
+export function ContactBar({ store, message, mobileOnly = false }) {
   const { t } = useI18n()
   const directions = directionsUrl(store)
   return (
-    <nav className="contact-bar" aria-label={t('Contact the shop', 'दुकान से संपर्क करें')}>
+    <nav className="contact-bar" data-mobile-only={mobileOnly || undefined} aria-label={t('Contact the shop', 'दुकान से संपर्क करें')}>
       {store.phone && <a href={`tel:${store.phone}`}><Phone size={18} aria-hidden="true" />{t('Call', 'फ़ोन करें')}</a>}
-      <WhatsApp store={store} message={message} className="contact-chat">WhatsApp</WhatsApp>
+      <WhatsApp store={store} message={message} className="contact-chat"><span>WhatsApp</span></WhatsApp>
       {directions && <a href={directions} target="_blank" rel="noopener noreferrer"><Navigation size={18} aria-hidden="true" />{t('Directions', 'रास्ता देखें')}</a>}
     </nav>
   )

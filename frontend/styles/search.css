@@ -4,7 +4,6 @@
    from the magnifying glass, with the suggestions dropping beneath it.
    ========================================================================== */
 .site-header.site-header--searching { z-index: 60; transition-delay: 0s; }
-html.search-open { overflow: hidden; }
 
 .hs {
   position: absolute;
@@ -66,25 +65,32 @@ html.search-open { overflow: hidden; }
 }
 .hs-input::placeholder { color: #75849a; opacity: 1; }
 .hs-clear {
+  isolation: isolate;
   position: relative;
   display: grid;
   flex: none;
   align-self: center;
   place-items: center;
-  width: 1.65rem;
-  height: 1.65rem;
-  margin-right: .6rem;
+  width: 44px;
+  height: 44px;
+  margin-right: .1rem;
   padding: 0;
   border: 0;
-  border-radius: 50%;
-  background: #e8eef6;
+  background: transparent;
   color: var(--navy);
   cursor: pointer;
   touch-action: manipulation;
+}
+.hs-clear::before {
+  content: '';
+  position: absolute;
+  inset: .55rem;
+  z-index: -1;
+  border-radius: 50%;
+  background: #e8eef6;
   transition: background-color var(--motion-fast);
 }
-.hs-clear::after { content: ""; position: absolute; inset: -.55rem; }
-.hs-clear:hover { background: #d5e0ee; }
+.hs-clear:hover::before { background: #d5e0ee; }
 .hs-submit {
   display: grid;
   flex: none;
@@ -154,13 +160,12 @@ html.search-open { overflow: hidden; }
   transition-delay: var(--search-close-duration);
 }
 
-.hs-language { display: flex; justify-content: end; padding: .6rem 1.2rem 0; }
 .hs-label {
   margin: 0;
   padding: .95rem 1.2rem .4rem;
   overflow: hidden;
   color: var(--blue);
-  font-size: .72rem;
+  font-size: .8125rem;
   font-weight: 700;
   line-height: 1.3;
   letter-spacing: .14em;
@@ -171,6 +176,7 @@ html.search-open { overflow: hidden; }
 .hs-label--centered { margin-top: 1.25rem; padding-inline: 0; }
 .hs-list { margin: 0; padding: 0; list-style: none; }
 .hs-list > li:last-child { position: sticky; bottom: 0; z-index: 1; }
+.hs-dropdown[data-short] .hs-list > li:last-child { position: static; }
 
 .hs-option {
   position: relative;
@@ -235,15 +241,15 @@ html.search-open { overflow: hidden; }
   letter-spacing: .005em;
   overflow-wrap: anywhere;
 }
-.hs-hit { padding: 0; background: none; color: inherit; }
-.hs-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .15rem .4rem; color: var(--muted); font-size: .8rem; line-height: 1.35; }
+.hs-hit { padding: 0; background: #e1ecf8; color: var(--navy); }
+.hs-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .15rem .4rem; color: var(--muted); font-size: .875rem; line-height: 1.35; }
 .hs-meta i { font-style: normal; opacity: .55; }
 .hs-meta em {
   padding: .06rem .38rem;
   border: 1px solid var(--line);
   border-radius: var(--radius-small);
   color: #775041;
-  font-size: .66rem;
+  font-size: .8125rem;
   font-style: normal;
   font-weight: 700;
   letter-spacing: .09em;
@@ -303,7 +309,7 @@ html.search-open { overflow: hidden; }
 .hs-chips :is(a, button) {
   display: inline-flex;
   align-items: center;
-  min-height: 2.6rem;
+  min-height: 2.75rem;
   padding: 0 1rem;
   border: 1px solid var(--line);
   border-radius: var(--radius-control);
@@ -346,30 +352,51 @@ html.search-open { overflow: hidden; }
 /* ---- Tablet and phone: the dropdown becomes a full-width sheet under the header ---- */
 @media (max-width: 865px) {
   html { scrollbar-gutter: stable; }
-  .hs-bar { gap: .2rem; }
+  html:has(.hs[data-open="true"]) { overflow: hidden; }
+  .hs {
+    --search-edge: max(1rem, env(safe-area-inset-left), env(safe-area-inset-right));
+    position: fixed;
+    inset: var(--hs-offset, 0px) 0 auto;
+    height: var(--header-height);
+    padding-top: env(safe-area-inset-top);
+  }
+  .hs-bar { padding-inline: var(--search-edge) calc(var(--search-edge) - .5rem); gap: .25rem; }
   .hs-box { position: static; max-width: none; }
-  .hs-field { height: 3rem; }
-  .hs-close { min-width: 3rem; margin-right: -.55rem; }
-  .hs-close-text { display: block; }
-  .hs-close-icon { display: none; }
+  .hs-field, .hs[data-open="true"] .hs-field { height: 2.875rem; clip-path: none; }
+  .hs-input { padding-inline: .75rem .2rem; font-size: max(1rem, 16px); }
+  .hs-submit { width: 2.875rem; }
+  .hs-close { background: var(--surface); border-radius: 50%; }
   .hs-dropdown {
     top: 100%;
-    max-height: var(--hs-room, calc(100dvh - 7rem));
+    max-height: calc(var(--hs-room, 85dvh) - max(.5rem, env(safe-area-inset-bottom)));
+    overflow-anchor: none;
     border-width: 1px 0 0;
     border-radius: 0 0 var(--radius-panel) var(--radius-panel);
     box-shadow: 0 1.4rem 2rem -1.2rem #0d1e3770;
+    transition-duration: var(--motion-fast);
   }
-  .hs-label, .hs-chips, .hs-empty, .hs-language { padding-inline: var(--gutter); }
+  .hs[data-open="true"] .hs-dropdown { transition-delay: 0s; }
+  .hs-dropdown:not([data-short]) .hs-option { scroll-margin-bottom: 3rem; }
+  .hs-label, .hs-chips, .hs-empty, .hs-option, .hs-all { padding-inline: var(--search-edge); }
+  .hs-label { padding-block: .75rem .3rem; }
+  .hs-chips { gap: .4rem; padding-bottom: .65rem; }
+  .hs-chips :is(a, button) { padding-inline: .8rem; }
+  .hs-chips a { background: var(--surface); }
+  .hs-empty { grid-template-columns: minmax(0, 1fr); padding-block: 1rem .5rem; }
+  .hs-empty-title { font-size: 1.45rem; }
+  .hs-empty .hs-label { margin-top: .25rem; }
   .hs-empty .hs-chips { padding-inline: 0; }
-  .hs-option, .hs-all { padding-inline: var(--gutter); }
-  .hs-option { grid-template-columns: 3.25rem minmax(0, 1fr) auto; gap: .85rem; min-height: 4.5rem; }
-  .hs-thumb { width: 3.25rem; }
-  .hs-name { font-size: 1.28rem; }
+  .hs-option { grid-template-columns: 3rem minmax(0, 1fr) auto; gap: .65rem; min-height: 4rem; padding-block: .5rem; }
+  .hs-thumb { width: 3rem; }
+  .hs-name { font-size: 1.2rem; }
+  html:lang(hi) .hs-option .hs-name { font-size: 1.05rem; line-height: 1.4; }
+  .hs-meta { gap: .1rem .3rem; }
+  .hs-all { min-height: 3rem; padding-block: .5rem; }
   .hs-go { display: none; }
-  .hs-chips :is(a, button) { min-height: 2.75rem; }
+  .hs-kbd { display: none; }
+  .hs-dropdown[data-short] .hs-empty > svg { display: none; }
+  .hs-dropdown[data-short] .hs-label { padding-block: .45rem .1rem; }
 }
 @media (max-width: 380px) {
-  .hs-field { height: 2.9rem; }
-  .hs-submit { width: 3.1rem; }
   .hs-swatches span:nth-child(n + 3) { display: none; }
 }

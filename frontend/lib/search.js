@@ -54,22 +54,56 @@ export function searchHighlightParts(label, query) {
   return parts
 }
 
+const garmentTerms = {
+  shirt: tokenize('shirt shirts shirting शर्ट शर्टिंग कमीज़'),
+  pant: tokenize('pant pants trouser trousers पैंट पेंट पतलून ट्राउज़र'),
+}
+const styleAliases = {
+  plain: 'solid सादी सादे प्लेन',
+  checked: 'checks चेक्स चौखाने चेकदार वाली वाले',
+  patterned: 'पैटर्न डिजाइनदार वाली वाले',
+}
+
+function garmentWords(product, translated, garment) {
+  const style = product[garment + 'Style']
+  const shades = product[garment + 'Shades']
+  if (!style && !shades?.length) return []
+  const words = tokenize([
+    style, styleAliases[style], translated[garment + 'Style'],
+    ...(shades ?? []), ...(translated[garment + 'Shades'] ?? []),
+  ].join(' '))
+  // Hindi adjectives change with the garment and the number of shades.
+  if (words.includes('light')) words.push('हल्का', 'हल्की', 'हल्के')
+  if (words.includes('dark')) words.push('गहरा', 'गहरी', 'गहरे')
+  if (words.includes('grey')) words.push('gray')
+  if (words.includes('charcoal')) words.push('स्लेटी', 'gray', 'grey')
+  if (words.includes('blue')) words.push('नीला', 'नीली', 'नीले')
+  if (words.includes('green')) words.push('हरा', 'हरी', 'हरे')
+  return [...new Set(words)]
+}
+
 export function buildSearchIndex(product, category, translated = product, translatedCategory = category) {
-  const names = [...new Set([product.name, translated.name, ...(translated.searchAliases ?? [])].map(fold))]
+  const names = [...new Set([product.name, translated.name, ...(product.searchAliases ?? []), ...(translated.searchAliases ?? [])].map(fold))]
   const nameWords = [...new Set(names.flatMap(tokenize))]
+  const shirt = garmentWords(product, translated, 'shirt')
+  const pant = garmentWords(product, translated, 'pant')
+  const garments = shirt.length || pant.length ? { shirt, pant, both: [...new Set([...shirt, ...pant])] } : null
   const tagWords = [...new Set(tokenize([
-    category.name, translatedCategory.name, ...(translatedCategory.searchAliases ?? []),
+    category.name, translatedCategory.name, ...(category.searchAliases ?? []), ...(translatedCategory.searchAliases ?? []),
     product.brand, product.code, product.sku,
-    ...[product, translated].flatMap(({ material, weave, weight, colourDescription, colours, shownColours }) => [
-      material, weave, weight, colourDescription, ...colours.map(({ name }) => name), ...(shownColours ?? []),
+    ...(shirt.length ? garmentTerms.shirt : []), ...(pant.length ? garmentTerms.pant : []),
+    ...[product, translated].flatMap(({ material, weave, weight, colours, shownColours }) => [
+      material, weave, weight, ...colours.map(({ name }) => name), ...(garments ? [] : shownColours ?? []),
     ]),
   ].filter(Boolean).join(' ')))]
-  const body = [...new Set([product.description, translated.description])].map(fold).join(' ')
+  const body = [...new Set([product.description, translated.description, product.boxContentsNote, translated.boxContentsNote])]
+    .filter(Boolean).map(fold).join(' ')
   const bodyWords = tokenize(body)
   return {
     names,
     nameWords,
     tagWords,
+    garments,
     bodyWords,
     body,
     vocabulary: Array.from(new Set([...nameWords, ...tagWords, ...bodyWords])),
@@ -100,10 +134,10 @@ function withinEdits(a, b, max) {
 }
 
 // How well one search term matches one product. Higher is better, 0 is no match.
-function scoreTerm(term, index) {
+function scoreTerm(term, index, fabric) {
   if (index.names.some((name) => name.startsWith(term))) return 100
   if (index.nameWords.some((word) => word.startsWith(term))) return 80
-  if (index.tagWords.some((word) => word.startsWith(term))) return 65
+  if (index.tagWords.some((word) => word.startsWith(term)) || fabric?.some((word) => word.startsWith(term))) return 65
   if (term.length > 1 && index.names.some((name) => name.includes(term))) return 50
   const bodyHits = index.bodyWords.filter((word) => word.startsWith(term)).length
   if (bodyHits) return 20 + Math.min(bodyHits, 5)
@@ -112,23 +146,31 @@ function scoreTerm(term, index) {
 }
 
 // Forgiving match for typos ("shrit", "oxfrod"), only used when nothing matches exactly.
-function scoreTermFuzzy(term, index) {
+function scoreTermFuzzy(term, index, fabric) {
   if (term.length < 4) return 0
   const max = term.length >= 8 ? 2 : 1
-  return index.vocabulary.some((word) => withinEdits(term, word, max) || (word.length > term.length && withinEdits(term, word.slice(0, term.length), max))) ? 30 : 0
+  const matches = (word) => withinEdits(term, word, max) || (word.length > term.length && withinEdits(term, word.slice(0, term.length), max))
+  return (index.vocabulary.some(matches) || fabric?.some(matches)) ? 30 : 0
 }
 
 function rank(items, terms, phrase, fuzzy) {
   const ranked = []
+  // “Plain shirt” must not match a checked shirt just because the pants are plain.
+  // With no garment specified, search both fabrics in the set.
+  const shirt = terms.some((term) => garmentTerms.shirt.includes(term))
+  const pant = terms.some((term) => garmentTerms.pant.includes(term))
+  const garment = shirt === pant ? 'both' : shirt ? 'shirt' : 'pant'
   for (const product of items) {
+    const index = product.searchIndex
+    const fabric = index.garments?.[garment]
     let score = 0
     for (const term of terms) {
-      const termScore = scoreTerm(term, product.searchIndex) || (fuzzy ? scoreTermFuzzy(term, product.searchIndex) : 0)
+      const termScore = scoreTerm(term, index, fabric) || (fuzzy ? scoreTermFuzzy(term, index, fabric) : 0)
       if (!termScore) { score = 0; break }
       score += termScore
     }
     if (!score) continue
-    if (product.searchIndex.names.some((name) => name.startsWith(phrase))) score += 40
+    if (index.names.some((name) => name.startsWith(phrase))) score += 40
     ranked.push({ product, score })
   }
   return ranked.sort((a, b) => b.score - a.score
@@ -137,17 +179,15 @@ function rank(items, terms, phrase, fuzzy) {
     || compareProducts(a.product, b.product)).map(({ product }) => product)
 }
 
-// A shop name identifies this catalogue rather than a product. Drop a matching
-// shop name so "Goyal Textiles shirts" ranks the same items as "shirts".
+// Ignore shop names and trade terms even when combined, e.g. “गोयल थोक शर्ट”.
 export function searchProducts(items, query, shopAliases = []) {
   const terms = tokenize(query)
   if (!terms.length) return { matches: items, fuzzy: false }
   const aliases = shopAliases.map(tokenize).filter((alias) => alias.length).sort((a, b) => b.length - a.length)
-  for (const alias of aliases) {
-    const start = terms.findIndex((_, index) => alias.every((word, offset) => terms[index + offset] === word))
-    if (start === -1) continue
-    terms.splice(start, alias.length)
-    break
+  for (let i = 0; i < terms.length;) {
+    const match = aliases.find((alias) => alias.every((word, offset) => terms[i + offset] === word))
+    if (match) terms.splice(i, match.length)
+    else i += 1
   }
   if (!terms.length) return { matches: items, fuzzy: false }
   const phrase = terms.join(' ')

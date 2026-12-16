@@ -27,7 +27,8 @@ function catalogueTabTop(tab) {
   const section = tab.closest('.catalogue-body')
   const tools = tab.closest('.catalogue-tools')
   const start = window.scrollY + section.getBoundingClientRect().top + parseFloat(getComputedStyle(section).paddingTop)
-  const header = parseFloat(getComputedStyle(tools).top) || 0
+  const sticky = getComputedStyle(tools).display === 'contents' ? tools.querySelector('.catalogue-controls') : tools
+  const header = parseFloat(getComputedStyle(sticky).top) || 0
   return Math.min(window.scrollY, Math.max(0, start - header))
 }
 
@@ -48,7 +49,7 @@ export function Layout({ product, origin }) {
   const navigationType = useNavigationType()
   const page = pageForPath(pathname)
   const mainContent = useRef(null)
-  const mounted = useRef(false)
+  const previousPage = useRef(null)
   const locationKey = useRef(key)
 
   useIsoLayoutEffect(() => {
@@ -71,10 +72,13 @@ export function Layout({ product, origin }) {
 
   // Entrance animations belong to the first page load only; after that, pages swap in place without replaying them.
   useIsoLayoutEffect(() => {
-    if (!mounted.current) {
-      mounted.current = true
-      return
-    }
+    const previous = previousPage.current
+    previousPage.current = { pathname, language }
+    if (!previous) return
+    // A fresh search from the header may push another entry for /catalogue/.
+    // Keep the scroll position during live edits and language switches.
+    if (previous.pathname === pathname &&
+        (page !== 'catalogue' || previous.language !== language || navigationType === 'REPLACE')) return
     document.documentElement.setAttribute('data-navigated', '')
     const activeTab = navigationType === 'PUSH' && location.state?.fromCatalogueTab
       ? mainContent.current?.querySelector('.catalogue-tools .category-tabs [aria-current]')
@@ -89,10 +93,11 @@ export function Layout({ product, origin }) {
     })
     return () => cancelAnimationFrame(frame)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pathname])
+  }, [pathname, language, key])
 
   useEffect(() => {
-    if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined
+    if (!('IntersectionObserver' in window) ||
+        window.matchMedia('(prefers-reduced-motion: reduce), (max-width: 865px)').matches) return undefined
 
     const observer = new IntersectionObserver((entries) => {
       for (const entry of entries) {
@@ -120,8 +125,8 @@ export function Layout({ product, origin }) {
     <EnquiryProvider origin={siteOrigin}>
       <Header page={page} pathname={pathname} store={store} />
       <main id="main-content" ref={mainContent} tabIndex={-1}><Outlet context={{ colourIndex, setColourIndex, message }} /></main>
-      <Footer store={store} productMessage={message} />
-      <ContactBar store={store} message={message} />
+      <Footer store={store} productPage={page === 'product'} />
+      {page !== 'visit' && <ContactBar store={store} message={message} mobileOnly={Boolean(message)} />}
     </EnquiryProvider>
   )
 }

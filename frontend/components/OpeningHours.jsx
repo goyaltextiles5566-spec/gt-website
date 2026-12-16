@@ -7,21 +7,20 @@ const hindiWeekdays = {
 }
 
 export function HoursRange({ opens, closes }) {
-  const { language, t } = useI18n()
-  const timeFormat = new Intl.DateTimeFormat(language === 'hi' ? 'hi-IN' : 'en-IN', {
-    hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'UTC',
-    ...(language === 'hi' ? { dayPeriod: 'long' } : {}),
-  })
+  const { t } = useI18n()
 
   function formatTime(time) {
-    const [hour, minute] = time.split(':').map(Number)
-    return timeFormat.format(Date.UTC(2000, 0, 1, hour, minute))
+    const [hours, minute] = time.split(':')
+    const hour = Number(hours)
+    const clock = `${hour % 12 || 12}:${minute}`
+    const period = hour < 5 || hour >= 20 ? 'रात' : hour < 12 ? 'सुबह' : hour < 17 ? 'दोपहर' : 'शाम'
+    return t(`${clock}\u00a0${hour < 12 ? 'am' : 'pm'}`, `${period}\u00a0${clock}\u00a0बजे`)
   }
 
   return (
-    <>
-      <time dateTime={opens}>{formatTime(opens)}</time>{t('–', ' बजे से ')}<time dateTime={closes}>{formatTime(closes)}</time>{t('', ' बजे तक')}
-    </>
+    <span className="hours-range">
+      <time dateTime={opens}>{formatTime(opens)}</time>{t('–', ' से ')}<time dateTime={closes}>{formatTime(closes)}</time>{t('', ' तक')}
+    </span>
   )
 }
 
@@ -74,7 +73,7 @@ export function ShopStatus({ hours }) {
   if (!hours?.length) return null
   return (
     <span className="shop-status" data-open={open} role="status">
-      {open !== null && (open ? t('Open now', 'अभी दुकान खुली है') : t('Closed now', 'अभी दुकान बंद है'))}
+      {open !== null && (open ? t('Open now', 'अभी खुली है') : t('Closed now', 'अभी बंद है'))}
     </span>
   )
 }

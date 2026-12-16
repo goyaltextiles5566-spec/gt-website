@@ -4,24 +4,23 @@
   "published": true,
   "available": true,
   "brand": "Vimal",
-  "shownColours": ["Ivory", "Charcoal", "Pink"],
+  "shirtStyle": "plain",
+  "shirtShades": ["Soft light shades"],
+  "pantStyle": "plain",
+  "pantShades": ["Dark"],
   "description": "A boxed set of Vimal fabric for tailoring a shirt and pants.",
   "shirtLength": "2.25 m",
   "shirtWidth": "90 cm",
   "pantLength": "1.2 m",
   "pantWidth": "150 cm",
-  "colourDescription": "Assorted colour combinations, mainly plain fabrics in soft, light shades.",
   "pricing": {
     "wholesale": 450,
     "retailMrp": 1089
   },
   "phoneEnquiry": true,
-  "imageNote": "Images are for illustration only. Actual shirt and pant fabric colours may vary.",
   "hi": {
     "name": "Vimal शर्ट और पैंट के कपड़े का गिफ्ट बॉक्स",
     "description": "शर्ट और पैंट सिलवाने के लिए Vimal के कपड़ों का गिफ्ट बॉक्स।",
-    "colourDescription": "कई रंगों के मेल मिलते हैं। ज़्यादातर कपड़े सादे और हल्के रंगों में हैं।",
-    "imageNote": "तस्वीरें सिर्फ़ नमूने के लिए हैं। असली कपड़ों के रंग अलग हो सकते हैं।",
     "searchAliases": ["विमल", "विमल लाल बॉक्स"]
   },
   "imageDir": "/images/vimal-gifting-set/",

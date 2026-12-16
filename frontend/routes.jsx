@@ -1,13 +1,12 @@
 import { useMemo } from 'react'
 import { useLocation } from 'react-router-dom'
-import { cataloguePage, categories, featuredProducts, festivalCategories, festivalProducts, pageMetadata, products, store } from './catalogue.js'
+import { categories, featuredProducts, festivalCategories, festivalProducts, pageMetadata, products, store } from './catalogue.js'
 import { localizedPath, registerPage } from './lib/pagePaths.js'
 import { LanguageProvider, useI18n } from './lib/i18n.jsx'
 import { pageHeadTags, siteSettings } from './lib/pageHead.js'
 import { useIsoLayoutEffect } from './lib/useIsoLayoutEffect.js'
 import { Layout } from './components/Layout.jsx'
 import { Home } from './pages/Home.jsx'
-import { Catalogue } from './pages/Catalogue.jsx'
 import { FabricDetail } from './pages/FabricDetail.jsx'
 import { Story } from './pages/Story.jsx'
 import { Festival } from './pages/Festival.jsx'
@@ -15,14 +14,23 @@ import { Visit } from './pages/Visit.jsx'
 import { PrivacyAndTerms } from './pages/PrivacyAndTerms.jsx'
 import { NotFound } from './pages/NotFound.jsx'
 
-const pages = { home: Home, catalogue: Catalogue, product: FabricDetail, story: Story, festival: Festival, visit: Visit, privacyAndTerms: PrivacyAndTerms, notFound: NotFound }
+const pages = { home: Home, product: FabricDetail, story: Story, festival: Festival, visit: Visit, privacyAndTerms: PrivacyAndTerms, notFound: NotFound }
 const settings = siteSettings(store, import.meta.env.VITE_SITE_URL)
 
 function PageView({ page, ...props }) {
   const Page = pages[page]
-  const { language } = useI18n()
-  if (page === 'catalogue') return <Page store={store} {...cataloguePage(props.category, language)} />
   return <Page store={store} {...props} />
+}
+
+function CatalogueError() {
+  const { t } = useI18n()
+  const { pathname, search } = useLocation()
+  return (
+    <div className="container section" role="alert">
+      <p>{t('The catalogue couldn’t load.', 'कैटलॉग नहीं खुल पाया।')}</p>
+      <a className="text-link" href={pathname + search}>{t('Try again', 'फिर कोशिश करें')}</a>
+    </div>
+  )
 }
 
 function SiteLayout() {
@@ -47,9 +55,12 @@ function SiteLayout() {
 function pagePair(pathname, page, props = {}) {
   registerPage(pathname, page)
   // Both routes share the page key, so switching language preserves local state.
-  const element = <PageView key={pathname} page={page} {...props} />
   return ['en', 'hi'].map((language) => {
     const path = localizedPath(pathname, language).replace(/^\/|\/$/g, '')
+    if (page === 'catalogue') {
+      return { path, lazy: () => import('./pages/Catalogue.jsx'), errorElement: <CatalogueError /> }
+    }
+    const element = <PageView key={pathname} page={page} {...props} />
     return path ? { path, element } : { index: true, element }
   })
 }
@@ -66,7 +77,7 @@ for (const product of products) {
 const pageRoutes = [
   ...pagePair('/', 'home', { categories, featured: featuredProducts }),
   ...pagePair('/catalogue/', 'catalogue'),
-  ...categories.flatMap((category) => pagePair(category.url, 'catalogue', { category })),
+  ...categories.flatMap((category) => pagePair(category.url, 'catalogue')),
   ...products.flatMap((product) => pagePair(product.url, 'product', {
     product,
     related: relatedByCategory.get(product.categorySlug).filter((item) => item.slug !== product.slug).slice(0, 4),

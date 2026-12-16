@@ -5,56 +5,68 @@ import { useI18n } from '../lib/i18n.jsx'
 
 export function PrivacyAndTerms({ store }) {
   const { t } = useI18n()
+  const title = t('Privacy & terms', 'गोपनीयता और शर्तें')
 
   return (
     <>
       <section className="page-intro">
         <div className="container">
-          <Breadcrumb><span aria-current="page">{t('Privacy & terms', 'गोपनीयता और शर्तें')}</span></Breadcrumb>
-          <h1>{t('Privacy & terms', 'गोपनीयता और शर्तें')}</h1>
-          <p>{t(`Using the ${store.name} catalogue and getting in touch with our shop.`, `${store.name} का कैटलॉग इस्तेमाल करने और दुकान से संपर्क करने की जानकारी।`)}</p>
+          <Breadcrumb><span aria-current="page">{title}</span></Breadcrumb>
+          <h1>{title}</h1>
         </div>
       </section>
       <div className="section container">
         <div className="policy-content">
           <section>
-            <h2>{t('Using the catalogue', 'कैटलॉग का इस्तेमाल')}</h2>
-            <p>{t('The catalogue helps you browse fabrics and plan a shop visit. Contact us to confirm current prices, colours and stock, or to discuss bulk orders. Items marked Sample are illustrative.', 'कैटलॉग में आप कपड़े देख सकते हैं और दुकान आने की तैयारी कर सकते हैं। मौजूदा दाम, रंग और स्टॉक की जानकारी या थोक ऑर्डर के लिए हमसे संपर्क करें। जिन चीज़ों पर “नमूना” लिखा है, वे उदाहरण के तौर पर दिखाई गई हैं।')}</p>
-          </section>
-          <section>
-            <h2>{t('Website privacy', 'वेबसाइट पर आपकी गोपनीयता')}</h2>
+            <h2>{t('Catalogue', 'कैटलॉग')}</h2>
             <p>{t(
-              'Your enquiry list is saved in this browser when local storage is available. You can remove items or clear the list at any time. Opening WhatsApp shares the draft with WhatsApp. The shop receives it only when you send it.',
-              'अगर आपका ब्राउज़र इसकी अनुमति देता है, तो पूछताछ की सूची इसी में सेव होती है। आप कभी भी कोई कपड़ा हटा सकते हैं या पूरी सूची खाली कर सकते हैं। WhatsApp खोलने पर वहाँ संदेश तैयार दिखता है। दुकान को संदेश तभी मिलता है जब आप उसे भेजते हैं।',
-            )}</p>
-            <p>{t(
-              'Catalogue searches run in your browser. Our hosting provider may process technical details such as your IP address, browser information and the pages you request to deliver and secure the site.',
-              'कैटलॉग की खोज आपके ब्राउज़र में होती है। वेबसाइट चलाने और उसे सुरक्षित रखने के लिए हमारी होस्टिंग सेवा आपके IP पते, ब्राउज़र और आपके खोले गए पेजों जैसी तकनीकी जानकारी इस्तेमाल कर सकती है।',
+              'Items marked “Sample” are examples. Please confirm the price, shade and availability before buying.',
+              '“नमूना” का मतलब है कि कपड़ा सिर्फ़ उदाहरण के लिए दिखाया गया है। खरीदने से पहले दाम और अपनी पसंद के रंग की उपलब्धता पूछ लें।',
             )}</p>
           </section>
           <section>
-            <h2>{t('Phone and WhatsApp enquiries', 'फ़ोन और WhatsApp पर पूछताछ')}</h2>
-            <p>{t('When you contact us, we use your phone number and the details you share to respond to and follow up on your enquiry. WhatsApp handles messages according to its own privacy policy.', 'जब आप हमसे संपर्क करते हैं, तो हम आपके सवाल का जवाब देने और ज़रूरत पड़ने पर दोबारा संपर्क करने के लिए आपका फ़ोन नंबर और आपकी दी हुई जानकारी इस्तेमाल करते हैं। WhatsApp संदेशों को अपनी गोपनीयता नीति के हिसाब से संभालता है।')}</p>
+            <h2>{t('Your browser', 'आपका ब्राउज़र')}</h2>
+            <p>{t(
+              'Searches run in your browser. It may save your language and enquiry list. You can clear the list at any time.',
+              'खोज आपके ब्राउज़र में होती है। इसमें आपकी भाषा और पूछताछ की सूची सेव हो सकती है। सूची आप कभी भी खाली कर सकते हैं।',
+            )}</p>
+            <p>{t(
+              'Our hosting provider may use your IP address, browser details and pages visited to run and protect the site.',
+              'वेबसाइट चलाने और सुरक्षित रखने के लिए होस्टिंग कंपनी आपके IP पते, ब्राउज़र और खोले गए पेजों की जानकारी इस्तेमाल कर सकती है।',
+            )}</p>
+          </section>
+          <section>
+            <h2>{t('Calls and WhatsApp', 'फ़ोन और WhatsApp')}</h2>
+            <p>{t(
+              'Opening WhatsApp shares the draft with WhatsApp. We receive it only when you send it. We use your number and the details you share to reply.',
+              'WhatsApp खोलते ही तैयार संदेश वहाँ पहुँच जाता है। हमें वह तभी मिलता है जब आप उसे भेजते हैं। जवाब देने के लिए हम आपके नंबर और आपकी दी हुई जानकारी का इस्तेमाल करते हैं।',
+            )}</p>
             <p className="policy-links">
-              <SiteLink className="text-link" href="https://www.whatsapp.com/legal/privacy-policy">{t('WhatsApp Privacy Policy', 'WhatsApp की गोपनीयता नीति')}</SiteLink>
+              <SiteLink className="text-link" href="https://www.whatsapp.com/legal/privacy-policy">{t('WhatsApp privacy policy', 'WhatsApp की गोपनीयता नीति')}</SiteLink>
             </p>
           </section>
           {store.mapEmbed && (
             <section>
               <h2>Google Maps</h2>
-              <p>{t('When the embedded map loads on the Visit the shop page, your browser connects to Google. Google may use cookies depending on your browser settings. Use of the map is subject to Google’s terms and privacy policy.', '“दुकान पर आएँ” पेज पर नक्शा खुलते ही आपका ब्राउज़र Google से जुड़ता है। आपके ब्राउज़र की सेटिंग के हिसाब से Google कुकीज़ इस्तेमाल कर सकता है। नक्शे के इस्तेमाल पर Google की शर्तें और गोपनीयता नीति लागू होती हैं।')}</p>
+              <p>{t(
+                'Loading the shop map connects your browser to Google, which may use cookies depending on your settings.',
+                'दुकान का नक्शा खुलने पर आपका ब्राउज़र Google से जुड़ता है। आपकी सेटिंग के हिसाब से Google कुकीज़ इस्तेमाल कर सकता है।',
+              )}</p>
               <p className="policy-links">
-                <SiteLink className="text-link" href="https://www.google.com/help/terms_maps/">{t('Google Maps Terms', 'Google Maps की शर्तें')}</SiteLink>
-                <SiteLink className="text-link" href="https://policies.google.com/privacy">{t('Google Privacy Policy', 'Google की गोपनीयता नीति')}</SiteLink>
+                <SiteLink className="text-link" href="https://www.google.com/help/terms_maps/">{t('Google Maps terms', 'Google Maps की शर्तें')}</SiteLink>
+                <SiteLink className="text-link" href="https://policies.google.com/privacy">{t('Google privacy policy', 'Google की गोपनीयता नीति')}</SiteLink>
               </p>
             </section>
           )}
           <section>
-            <h2>{t('Privacy questions', 'गोपनीयता से जुड़े सवाल')}</h2>
-            <p>{t('Contact the shop if you have a privacy question or want to ask us to correct or delete personal details you shared with us.', 'अगर आपका गोपनीयता से जुड़ा कोई सवाल है या आप हमें दी हुई अपनी निजी जानकारी ठीक करवाना या हटवाना चाहते हैं, तो दुकान से संपर्क करें।')}</p>
+            <h2>{t('Your personal details', 'आपकी निजी जानकारी')}</h2>
+            <p>{t(
+              'You can ask us to correct or delete details you shared with us. Call us for any information.',
+              'आप हमें दी हुई जानकारी ठीक करवा सकते हैं या हटाने के लिए कह सकते हैं। किसी भी जानकारी के लिए फ़ोन करें।',
+            )}</p>
             <p className="policy-links">
-              {store.phone && <SiteLink className="text-link" href={`tel:${store.phone}`}>{t(`Call ${displayPhone(store.phone)}`, `${displayPhone(store.phone)} पर फ़ोन करें`)}</SiteLink>}
-              <SiteLink className="text-link" href="/visit/">{t('Shop contact details', 'दुकान से संपर्क की जानकारी')}</SiteLink>
+              {store.phone && <SiteLink className="text-link" href={`tel:${store.phone}`}>{displayPhone(store.phone)}</SiteLink>}
+              <SiteLink className="text-link" href="/visit/">{t('Shop details', 'दुकान की जानकारी')}</SiteLink>
             </p>
           </section>
         </div>

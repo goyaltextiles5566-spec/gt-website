@@ -173,7 +173,7 @@ function PackagingComparison({ sleeve, box, onSettled }) {
   )
 }
 
-export function ProductGallery({ images, note, tone }) {
+export function ProductGallery({ images, showColourNote = false, tone }) {
   const { t } = useI18n()
   const [selection, setSelection] = useState({ active: 0, visible: 0, previous: null })
   const { active, visible, previous } = selection
@@ -184,8 +184,17 @@ export function ProductGallery({ images, note, tone }) {
   const comparisonIndex = box ? images.findIndex((photo) => photo.packagingRole === 'sleeve') : -1
   const comparisonLabel = t('outer sleeve and gift box', 'बाहरी कवर और गिफ्ट बॉक्स')
   const [viewer, setViewer] = useState(null)
+  const choices = useRef(null)
   const swipe = useSwipe(stepPhoto, hasNavigation)
   const position = (index) => t(`Photo ${index + 1} of ${images.length}`, `${images.length} में से फ़ोटो ${index + 1}`)
+
+  // A long set of photos should never add a second row or move the page.
+  useIsoLayoutEffect(() => {
+    const strip = choices.current
+    const target = strip?.children[active]
+    if (!target || strip.scrollWidth <= strip.clientWidth) return
+    strip.scrollLeft = target.offsetLeft - (strip.clientWidth - target.clientWidth) / 2
+  }, [active])
 
   function thumbnailLabel(photo, index) {
     const label = index === comparisonIndex
@@ -253,6 +262,9 @@ export function ProductGallery({ images, note, tone }) {
             </button>
           )}
         </div>
+        {showColourNote && hasPhotos && (
+          <span className="gallery-colour-label">{t('Colours shown are examples', 'रंग सिर्फ़ उदाहरण के लिए हैं')}</span>
+        )}
         {hasNavigation && (
           <>
             <GalleryArrows stepPhoto={stepPhoto} />
@@ -264,7 +276,7 @@ export function ProductGallery({ images, note, tone }) {
         )}
       </div>
       {hasNavigation && (
-        <div className="thumbnails" role="group" aria-label={t('Choose a photo', 'फ़ोटो चुनें')}>
+        <div className="thumbnails" ref={choices} role="group" aria-label={t('Choose a photo', 'फ़ोटो चुनें')}>
           {images.map((photo, index) => (
             <button type="button" key={photo.url} aria-label={thumbnailLabel(photo, index)} data-video={photo.videoUrl ? true : undefined}
               aria-pressed={active === index} onClick={() => selectPhoto(index)}>
@@ -279,7 +291,6 @@ export function ProductGallery({ images, note, tone }) {
           ))}
         </div>
       )}
-      {note && <p className="gallery-note">{note}</p>}
       {viewer && (
         <GalleryViewer photo={images[active]} box={active === comparisonIndex ? box : null}
           position={position(active)} showVideo={viewer === 'video'}

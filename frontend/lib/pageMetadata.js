@@ -8,21 +8,21 @@ function describePages({ store, categories, products }, language) {
     `कपड़ों और गिफ्ट सेट के लिए ${store.name} का कैटलॉग देखें।`,
   ), null, true]
   const pageDetails = new Map([
-    ['/', [t('Wholesale Fabrics & Family Fabric Shop', 'हमारी थोक कपड़े की दुकान'), t(
-      `Browse fabrics for suits, pants, shirts and kurta pajama, plus gifting boxes, at ${store.name} in ${store.locality || 'our shop'}.`,
-      `${store.locality ? `${store.locality} में ` : ''}${store.name} की दुकान पर सूट, पैंट, शर्ट और कुर्ता-पायजामा के कपड़े और गिफ्ट बॉक्स देखें।`,
+    ['/', [t(`Wholesale and Retail Fabrics in ${store.locality}`, `${store.locality} में थोक और खुदरा कपड़े`), t(
+      `Visit ${store.name} in ${store.locality} for wholesale and retail fabrics, from suit and shirt lengths to kurta cloth and gift boxes. No minimum order.`,
+      `${store.locality} में ${store.name} पर सूट, शर्ट, पैंट और कुर्ते के कपड़े और गिफ्ट बॉक्स थोक और खुदरा में मिलते हैं। जितना चाहें, उतना खरीदें।`,
     )]],
     ['/catalogue/', [t('The Fabric Catalogue', 'कपड़ों का कैटलॉग'), t(
-      'Browse fabrics for suits, pants, shirts and kurta pajama, plus gifting boxes.',
-      'सूट, पैंट, शर्ट और कुर्ता-पायजामा के कपड़े और गिफ्ट बॉक्स देखें।',
+      'Browse wholesale and retail fabrics for suits, pants, shirts and kurta pajama, plus fabric gift boxes.',
+      'थोक और खुदरा में सूट, पैंट, शर्ट और कुर्ता-पायजामे के कपड़े और गिफ्ट बॉक्स देखें।',
     )]],
     ['/festivals/', [t('Festival Collection', 'त्योहारों के लिए'), t(
-      `Explore festive fabrics and gifting boxes from ${store.name}. Ask about colours, availability and bulk orders.`,
-      `${store.name} में त्योहारों के लिए कपड़े और गिफ्ट बॉक्स देखें। रंग, स्टॉक और थोक ऑर्डर के बारे में पूछें।`,
+      `Explore fabrics and gift boxes for weddings and Diwali at ${store.name}.`,
+      `${store.name} पर शादी और दिवाली के लिए कपड़े और गिफ्ट बॉक्स देखें।`,
     )]],
     ['/our-story/', [t('Our Story', 'हमारी कहानी'), t(
-      `Our family entered the fabric trade in ${store.history.familyTradeSince}. ${store.owner} tells how he and his brother opened ${store.name} in ${store.history.shopOpened}.`,
-      `हमारे परिवार ने ${store.history.familyTradeSince} में कपड़े का कारोबार शुरू किया। ${store.owner} बताते हैं कि उन्होंने अपने भाई के साथ ${store.history.shopOpened} में ${store.name} कैसे खोली।`,
+      `Our family’s fabric business began in ${store.history.firstMarket} in ${store.history.familyTradeSince}. ${store.owner} and his brother opened ${store.name} in ${store.history.shopOpened}.`,
+      `हमारे परिवार का कपड़े का कारोबार ${store.history.familyTradeSince} में ${store.history.firstMarket} में शुरू हुआ। ${store.history.shopOpened} में ${store.owner} और उनके भाई ने ${store.name} खोली।`,
     )]],
     ['/visit/', [t('Visit the Shop', 'दुकान पर आएँ'), t(
       `Find the location, opening hours and contact details for ${store.name} and browse fabrics in person.`,

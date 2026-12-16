@@ -8,6 +8,31 @@ import { searchHighlightParts } from '../lib/search.js'
 
 const SUGGESTION_LIMIT = 5
 
+function Highlight({ text, term }) {
+  return searchHighlightParts(text, term).map(({ text, hit }, index) => (
+    hit ? <mark className="hs-hit" key={index}>{text}</mark> : text
+  ))
+}
+
+// A colour search can match a fabric that isn't mentioned in the box name.
+// Use the existing metadata line so the suggestion stays compact on phones.
+function SuggestionDetail({ product, term }) {
+  const { t } = useI18n()
+  if (term.length > 1 && product.categorySlug === 'gifting-boxes') {
+    for (const [label, shades] of [
+      [t('Shirt fabric', 'शर्ट का कपड़ा'), product.shirtShades],
+      [t('Pant fabric', 'पैंट का कपड़ा'), product.pantShades],
+    ]) {
+      const match = shades?.find((shade) => searchHighlightParts(shade, term).some((part) => part.hit))
+      if (match) return <>{label} <i aria-hidden="true">·</i> <span><Highlight text={match} term={term} /></span></>
+    }
+  }
+  return <>
+    <span><Highlight text={product.category} term={term} /></span>
+    {product.material && <><i aria-hidden="true">·</i> <span><Highlight text={product.material} term={term} /></span></>}
+  </>
+}
+
 // A small tile for each suggestion: the product photo when there is one,
 // otherwise a swatch of its own colours so every row still looks like fabric.
 function Thumb({ product }) {
@@ -53,12 +78,13 @@ function CategoryChips({ onNavigate }) {
   )
 }
 
-export function SiteSearch({ open, initialQuery = '', inputRef, languageSwitcher, onClose, onSearch, onNavigate }) {
+export function SiteSearch({ open, initialQuery = '', inputRef, onClose, onSearch, onNavigate }) {
   const { language, t } = useI18n()
   const uid = useId()
   const listId = `${uid}-list`
   const optionId = (index) => `${uid}-option-${index}`
   const [query, setQuery] = useState(initialQuery)
+  const popular = useMemo(popularSearches, [])
   const [active, setActive] = useState(-1)
   const dropdown = useRef(null)
   const root = useRef(null)
@@ -84,16 +110,22 @@ export function SiteSearch({ open, initialQuery = '', inputRef, languageSwitcher
   // Keep the dropdown inside the visible area, including above a phone's on-screen keyboard.
   useEffect(() => {
     if (!open) return undefined
+    const viewport = window.visualViewport
+    const mobile = window.matchMedia('(max-width: 865px)')
     const fit = () => {
       const element = dropdown.current
-      if (!element) return
-      const viewport = window.visualViewport
-      const bottom = viewport ? viewport.offsetTop + viewport.height : window.innerHeight
-      const room = bottom - element.getBoundingClientRect().top - 12
-      element.style.setProperty('--hs-room', `${Math.max(180, Math.floor(room))}px`)
+      const bar = root.current
+      if (!element || !bar) return
+      const height = viewport?.height ?? window.innerHeight
+      const offset = viewport?.offsetTop ?? 0
+      // A mobile keyboard may pan the visual viewport. Anchor the controls to
+      // its top edge and measure the bar independently of the sheet animation.
+      const room = mobile.matches ? height - bar.offsetHeight : height + offset - element.getBoundingClientRect().top - 12
+      bar.style.setProperty('--hs-offset', `${offset}px`)
+      element.style.setProperty('--hs-room', `${Math.max(0, Math.floor(room))}px`)
+      element.toggleAttribute('data-short', room < (mobile.matches ? 200 : 150))
     }
     const frame = requestAnimationFrame(fit)
-    const viewport = window.visualViewport
     viewport?.addEventListener('resize', fit)
     viewport?.addEventListener('scroll', fit)
     window.addEventListener('resize', fit)
@@ -105,13 +137,6 @@ export function SiteSearch({ open, initialQuery = '', inputRef, languageSwitcher
     }
   }, [open])
 
-  // On phones the page behind the search should not scroll under the visitor's finger.
-  useEffect(() => {
-    if (!open || !window.matchMedia('(max-width: 865px)').matches) return undefined
-    document.documentElement.classList.add('search-open')
-    return () => document.documentElement.classList.remove('search-open')
-  }, [open])
-
   useEffect(() => {
     if (active < 0) return
     document.getElementById(optionId(active))?.scrollIntoView({ block: 'nearest' })
@@ -119,6 +144,7 @@ export function SiteSearch({ open, initialQuery = '', inputRef, languageSwitcher
   }, [active])
 
   function change(value) {
+    if (dropdown.current) dropdown.current.scrollTop = 0
     setQuery(value)
     setActive(-1)
   }
@@ -190,7 +216,7 @@ export function SiteSearch({ open, initialQuery = '', inputRef, languageSwitcher
               aria-activedescendant={active >= 0 ? optionId(active) : undefined}
               onChange={(event) => change(event.target.value)} />
             {query && (
-              <button className="hs-clear" type="button" aria-label={t('Clear search', 'खोज मिटाएँ')}
+              <button className="hs-clear" type="button" aria-label={t('Clear search', 'खोज हटाएँ')}
                 onClick={() => { change(''); inputRef.current?.focus() }}>
                 <X size={16} strokeWidth={1.8} aria-hidden="true" />
               </button>
@@ -201,7 +227,6 @@ export function SiteSearch({ open, initialQuery = '', inputRef, languageSwitcher
           </form>
 
           <div className="hs-dropdown" ref={dropdown}>
-            {languageSwitcher && <div className="hs-language">{languageSwitcher}</div>}
             <p className="visually-hidden" role="status" aria-live="polite">{status}</p>
 
             {hasOptions && (
@@ -211,14 +236,14 @@ export function SiteSearch({ open, initialQuery = '', inputRef, languageSwitcher
                   {suggestions.map((product, index) => (
                     <li role="presentation" key={product.slug}>
                       <SiteLink className="hs-option" role="option" id={optionId(index)} href={product.url} tabIndex={-1} onClick={() => onClose(false)}
-                        aria-selected={active === index} onMouseMove={() => active !== index && setActive(index)}>
+                        aria-selected={active === index} onPointerMove={(event) => {
+                          if (event.pointerType === 'mouse' && active !== index) setActive(index)
+                        }}>
                         <Thumb product={product} />
                         <span className="hs-copy">
-                          <span className="hs-name">{searchHighlightParts(product.name, term).map(({ text, hit }, index) => (
-                            hit ? <mark className="hs-hit" key={index}>{text}</mark> : text
-                          ))}</span>
+                          <span className="hs-name"><Highlight text={product.name} term={term} /></span>
                           <span className="hs-meta">
-                            {product.category}{product.material && <> <i aria-hidden="true">·</i> {product.material}</>}
+                            <SuggestionDetail product={product} term={term} />
                             {!product.available && <em>{t('Unavailable', 'उपलब्ध नहीं')}</em>}
                             {product.sample && <em>{t('Sample', 'नमूना')}</em>}
                           </span>
@@ -233,12 +258,14 @@ export function SiteSearch({ open, initialQuery = '', inputRef, languageSwitcher
                   <li role="presentation">
                     <SiteLink className="hs-all" role="option" id={optionId(suggestions.length)} href={allHref} tabIndex={-1}
                       aria-selected={active === suggestions.length} onClick={followAll}
-                      onMouseMove={() => active !== suggestions.length && setActive(suggestions.length)}>
+                      onPointerMove={(event) => {
+                        if (event.pointerType === 'mouse' && active !== suggestions.length) setActive(suggestions.length)
+                      }}>
                       <Search size={16} strokeWidth={1.7} aria-hidden="true" />
                       <span className="hs-all-text">
                         {total > SUGGESTION_LIMIT
                           ? t(`See all ${total} results for “${term}”`, `“${term}” के सभी ${total} नतीजे देखें`)
-                          : t(`Show in the catalogue for “${term}”`, `“${term}” के नतीजे कैटलॉग में देखें`)}
+                          : t(`View “${term}” in the catalogue`, `“${term}” को कैटलॉग में देखें`)}
                       </span>
                       <kbd className="hs-kbd" aria-hidden="true"><CornerDownLeft size={13} strokeWidth={1.8} /></kbd>
                       <ArrowRight className="hs-all-arrow" size={16} strokeWidth={1.6} aria-hidden="true" />
@@ -252,8 +279,8 @@ export function SiteSearch({ open, initialQuery = '', inputRef, languageSwitcher
               <div className="hs-empty">
                 <SearchX size={30} strokeWidth={1.25} aria-hidden="true" />
                 <p className="hs-empty-title">{t(`No fabrics match “${term}”`, `“${term}” के लिए कोई कपड़ा नहीं मिला`)}</p>
-                <p className="hs-empty-hint">{t('Check the spelling, or try a shorter word such as a colour or material.', 'वर्तनी जाँचें या कपड़े का रंग या किस्म लिखकर देखें।')}</p>
-                <p className="hs-label hs-label--centered">{t('Or browse a category', 'या कोई श्रेणी देखें')}</p>
+                <p className="hs-empty-hint">{t('Check the spelling or try a colour or fabric name.', 'स्पेलिंग जाँचें या रंग या कपड़े का नाम लिखकर देखें।')}</p>
+                <p className="hs-label hs-label--centered">{t('Or browse a category', 'या कोई कलेक्शन देखें')}</p>
                 <CategoryChips onNavigate={() => onClose(false)} />
                 <SiteLink className="hs-browse" href="/catalogue/" onClick={() => onClose(false)}>{t('Browse the full catalogue', 'पूरा कैटलॉग देखें')} <ArrowRight size={15} strokeWidth={1.7} aria-hidden="true" /></SiteLink>
               </div>
@@ -261,13 +288,13 @@ export function SiteSearch({ open, initialQuery = '', inputRef, languageSwitcher
 
             {!term && (
               <div className="hs-start">
-                <p className="hs-label">{t('Browse by category', 'श्रेणी के हिसाब से देखें')}</p>
+                <p className="hs-label">{t('Browse by category', 'कलेक्शन देखें')}</p>
                 <CategoryChips onNavigate={() => onClose(false)} />
-                {popularSearches.length > 0 && (
+                {popular.length > 0 && (
                   <>
                     <p className="hs-label">{t('Popular searches', 'अक्सर खोजे जाने वाले कपड़े')}</p>
                     <ul className="hs-chips">
-                      {popularSearches.map((label) => {
+                      {popular.map((label) => {
                         const localizedLabel = localizeSearchSuggestion(label, language)
                         return <li key={label}><button type="button" onClick={() => pick(localizedLabel)}>{localizedLabel}</button></li>
                       })}

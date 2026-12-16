@@ -4,24 +4,23 @@
   "published": true,
   "available": true,
   "brand": "Siyaram’s",
-  "shownColours": ["Pink", "Cream", "Pale Green", "Pale Blue", "Charcoal"],
+  "shirtStyle": "plain",
+  "shirtShades": ["Pink", "Cream", "Pale Green", "Light Blue"],
+  "pantStyle": "plain",
+  "pantShades": ["Dark"],
   "description": "A red Siyaram’s gift box with fabric for tailoring a shirt and pants.",
   "shirtLength": "2.25 m",
   "shirtWidth": "90 cm",
   "pantLength": "1.2 m",
   "pantWidth": "1.47 m",
-  "colourDescription": "The styling examples show pink, cream, pale green and light blue shirts with dark pants. Contact the shop for available fabric colours.",
   "pricing": {
     "wholesale": 550,
     "retailMrp": 1188
   },
   "phoneEnquiry": true,
-  "imageNote": "Images are for illustration only. Actual shirt and pant fabric colours may vary.",
   "hi": {
     "name": "Siyaram’s शर्ट और पैंट के कपड़े का गिफ्ट बॉक्स",
     "description": "Siyaram’s का लाल गिफ्ट बॉक्स, जिसमें शर्ट और पैंट सिलवाने का कपड़ा है।",
-    "colourDescription": "तस्वीरों में गहरे रंग की पैंट के साथ गुलाबी, क्रीम, हल्की हरी या हल्की नीली शर्ट दिखाई गई हैं। कपड़ों के मौजूद रंग जानने के लिए दुकान से संपर्क करें।",
-    "imageNote": "तस्वीरें सिर्फ़ नमूने के लिए हैं। असली कपड़ों के रंग अलग हो सकते हैं।",
     "searchAliases": ["सियाराम", "सियाराम्स"]
   },
   "imageDir": "/images/siyarams-gifting-set/",

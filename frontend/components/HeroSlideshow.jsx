@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, Pause, Play } from 'lucide-react'
 import { SiteLink } from './SiteLink.jsx'
 import { Photo } from './Photo.jsx'
@@ -8,26 +8,46 @@ import { useIsoLayoutEffect } from '../lib/useIsoLayoutEffect.js'
 
 export function HeroSlideshow({ images }) {
   const { t } = useI18n()
+  const [desktop, setDesktop] = useState(false)
+  const [loadSlides, setLoadSlides] = useState(false)
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false)
   const [requestedPlayback, setRequestedPlayback] = useState(null)
   const [readingLink, setReadingLink] = useState(false)
   const [{ active, previous }, setFrame] = useState({ active: 0, previous: null })
   const slideImages = useRef([])
-  const playing = requestedPlayback ?? !prefersReducedMotion
+  const playing = desktop && (requestedPlayback ?? !prefersReducedMotion)
 
   useIsoLayoutEffect(() => {
     if (images.length < 2) return undefined
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const wide = window.matchMedia('(min-width: 866px)')
     function updatePreference() {
+      setDesktop(wide.matches)
+      if (!wide.matches) {
+        setFrame({ active: 0, previous: null })
+        setReadingLink(false)
+        setLoadSlides(false)
+      }
       setPrefersReducedMotion(reducedMotion.matches)
       if (reducedMotion.matches) setRequestedPlayback((requested) => requested === true ? null : requested)
     }
 
     updatePreference()
     reducedMotion.addEventListener('change', updatePreference)
-    return () => reducedMotion.removeEventListener('change', updatePreference)
+    wide.addEventListener('change', updatePreference)
+    return () => {
+      reducedMotion.removeEventListener('change', updatePreference)
+      wide.removeEventListener('change', updatePreference)
+    }
   }, [images.length])
+
+  // Keep subsequent slides out of the prerendered HTML and off phones entirely.
+  useEffect(() => {
+    if (!playing || loadSlides) return
+    const timer = window.setTimeout(() => setLoadSlides(true), 1500)
+    return () => window.clearTimeout(timer)
+  }, [playing, loadSlides])
 
   useIsoLayoutEffect(() => {
     if (!playing || readingLink || images.length < 2) return undefined
@@ -75,18 +95,20 @@ export function HeroSlideshow({ images }) {
   const current = images[active]
 
   return (
-    <div className="hero-slideshow" role="group" aria-label={t('Homepage slideshow', 'होम पेज की तस्वीरें')} data-fading={previous !== null}>
-      {images.map((photo, index) => (
+    <div className="hero-slideshow" role={desktop ? 'group' : undefined}
+      aria-label={desktop ? t('Homepage slideshow', 'होम पेज की तस्वीरें') : undefined} data-fading={previous !== null}>
+      {(loadSlides ? images : images.slice(0, 1)).map((photo, index) => (
         <picture key={photo.url}>
           {photo.avifSrcSet && <source type="image/avif" sizes={imageSizes.hero} srcSet={photo.avifSrcSet} />}
           <img alt={photo.alt} className="hero-slide" data-fit={photo.fit}
             data-slide={index === active ? 'active' : index === previous ? 'previous' : undefined}
-            aria-hidden={index !== active || undefined} fetchpriority={index === 0 ? 'high' : 'low'} decoding="async"
+            aria-hidden={index !== active || undefined} fetchpriority={index === 0 ? 'high' : 'low'}
+            loading={index === 0 ? 'eager' : 'lazy'} decoding="async"
             sizes={photo.srcSet ? imageSizes.hero : undefined} srcSet={photo.srcSet} src={photo.url}
             ref={(image) => { slideImages.current[index] = image }} />
         </picture>
       ))}
-      <div className="hero-controls">
+      {desktop && <div className="hero-controls">
         <button type="button" className="button button-light hero-slide-control" onClick={() => setRequestedPlayback(!playing)}
           title={playing ? t('Pause slideshow', 'तस्वीरें रोकें') : t('Play slideshow', 'तस्वीरें चलाएँ')}
           aria-label={playing ? t('Pause homepage slideshow', 'होम पेज की तस्वीरें रोकें') : t('Play homepage slideshow', 'होम पेज की तस्वीरें चलाएँ')}>
@@ -100,7 +122,7 @@ export function HeroSlideshow({ images }) {
             {t(current.label, current.labelHi)} <ArrowRight size={16} aria-hidden="true" />
           </SiteLink>
         )}
-      </div>
+      </div>}
     </div>
   )
 }

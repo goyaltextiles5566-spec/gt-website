@@ -18,6 +18,20 @@ export function productPhoto({ file, url, ...photo }, imageDir) {
   return { ...photo, url: typeof url === 'string' && url.trim() ? url.trim() : localUrl }
 }
 
+// Calculate the diagram's proportions before the display units are translated.
+function centimetres(value) {
+  const match = /^(\d+(?:\.\d+)?)\s*(m|cm)$/i.exec(String(value ?? '').trim())
+  if (!match) return null
+  return Number(match[1]) * (match[2].toLowerCase() === 'm' ? 100 : 1)
+}
+
+function fabricCut(piece, name, length, width) {
+  const lengthCm = centimetres(length)
+  const widthCm = centimetres(width)
+  const aspectRatio = lengthCm && widthCm ? widthCm / lengthCm : null
+  return { piece, name, length, width, aspectRatio }
+}
+
 function shapeProduct(record, category, imageVariants) {
   const recordImages = (record.images ?? []).map((photo) => withResponsiveSources(productPhoto(photo, record.imageDir), imageVariants))
   const box = recordImages.find((photo) => photo.packagingRole === 'box')
@@ -28,8 +42,8 @@ function shapeProduct(record, category, imageVariants) {
     ? [...packagingPhotos, ...recordImages.filter((photo) => !packagingPhotos.includes(photo))]
     : recordImages
   const measurements = [
-    { name: 'Shirt fabric', length: record.shirtLength, width: record.shirtWidth },
-    { name: 'Pant fabric', length: record.pantLength, width: record.pantWidth },
+    fabricCut('shirt', 'Shirt fabric', record.shirtLength, record.shirtWidth),
+    fabricCut('pant', 'Pant fabric', record.pantLength, record.pantWidth),
   ].filter(({ length, width }) => length || width)
   const specs = Object.fromEntries([
     ['Material', record.material],
@@ -44,6 +58,10 @@ function shapeProduct(record, category, imageVariants) {
     festival: false,
     sample: false,
     ...record,
+    // The catalogue filter and search share the shades shown on the box page.
+    shownColours: record.shirtShades || record.pantShades
+      ? [...new Set([...(record.shirtShades ?? []), ...(record.pantShades ?? [])])]
+      : record.shownColours,
     category: category.name,
     categoryHi: category.hi?.name,
     categoryUrl: category.url,

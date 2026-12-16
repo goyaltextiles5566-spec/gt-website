@@ -19,5 +19,6 @@ __pycache__/
 frontend/generated/image-variants.json
 public/images/**/*.w240.webp
 public/images/**/*.w800.webp
+public/images/**/*.w1200.webp
 public/images/**/*.w1600.webp
 public/images/**/*.w[0-9]*.avif

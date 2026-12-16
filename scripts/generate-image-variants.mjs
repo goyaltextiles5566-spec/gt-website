@@ -6,7 +6,7 @@ import sharp from 'sharp'
 
 const imagesRoot = fileURLToPath(new URL('../public/images/', import.meta.url))
 const manifestPath = fileURLToPath(new URL('../frontend/generated/image-variants.json', import.meta.url))
-const variants = [{ width: 240, quality: 82 }, { width: 800, quality: 88 }, { width: 1600, quality: 90 }]
+const variants = [{ width: 240, quality: 82 }, { width: 800, quality: 88 }, { width: 1200, quality: 84 }, { width: 1600, quality: 90 }]
 const maxDisplayWidth = variants.at(-1).width
 const budget = 300 * 1024
 const avif = { quality: 60, thumbnailQuality: 52, effort: 4 }
@@ -66,7 +66,7 @@ async function makeAvifSet(file, original, originalWidth, widths) {
 }
 
 const originalFiles = (await readdir(imagesRoot, { withFileTypes: true, recursive: true }))
-  .filter((entry) => entry.isFile() && /\.webp$/i.test(entry.name) && !/\.w(?:240|800|1600)\.webp$/i.test(entry.name))
+  .filter((entry) => entry.isFile() && /\.webp$/i.test(entry.name) && !/\.w\d+\.webp$/i.test(entry.name))
   .map((entry) => join(entry.parentPath, entry.name))
   .sort()
 

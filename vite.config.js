@@ -9,6 +9,7 @@ import categoryData from './frontend/data/categories.json' with { type: 'json' }
 import { createCatalogue, isListed, productPhoto } from './frontend/lib/catalogueModel.js'
 import { createPageMetadata } from './frontend/lib/pageMetadata.js'
 import { pageHeadTags, siteSettings } from './frontend/lib/pageHead.js'
+import { imageSizes, withResponsiveSources } from './frontend/lib/responsiveImages.js'
 
 const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }
 const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (character) => entities[character])
@@ -19,9 +20,24 @@ function renderHeadTag([tag, attributes, content]) {
 }
 
 // Let Vite resolve and fingerprint the font URLs before choosing each page's preloads.
-function localizedPreloads(html, language) {
-  return html.replace(/<link\b[^>]*data-font-locale="(en|hi)"[^>]*>/gi,
+function localizedPreloads(html, path) {
+  const language = languageForPath(path)
+  const page = html.replace(/<link\b[^>]*data-font-locale="(en|hi)"[^>]*>/gi,
     (link, locale) => locale === language ? link : '')
+  const hero = store.heroSlides?.[0] ?? store.heroImage
+  if (!hero?.url || !/^\/(?:hi\/?)?$/.test(path)) return page
+
+  // Match the first <picture> exactly. An unconditional WebP href would also
+  // fetch the original on some browsers that choose an AVIF or smaller source.
+  const manifest = new URL('./frontend/generated/image-variants.json', import.meta.url)
+  const variants = existsSync(manifest) ? JSON.parse(readFileSync(manifest, 'utf8')).photos : null
+  const photo = withResponsiveSources(hero, variants)
+  const sources = photo.avifSrcSet || photo.srcSet
+  const preload = renderHeadTag(['link', {
+    rel: 'preload', as: 'image', fetchpriority: 'high',
+    ...(sources ? { type: photo.avifSrcSet ? 'image/avif' : 'image/webp', imagesrcset: sources, imagesizes: imageSizes.hero } : { href: photo.url }),
+  }])
+  return page.replace('</head>', () => `${preload}\n  </head>`)
 }
 
 const productsDirectory = normalizePath(fileURLToPath(new URL('./frontend/data/products', import.meta.url)))
@@ -113,6 +129,14 @@ function productProblems(record, publicFiles) {
   for (const field of ['shownColours', 'occasions']) {
     if (record[field] !== undefined && (!Array.isArray(record[field]) || !record[field].every(isText))) {
       problems.push(`"${field}" must be an array of labels.`)
+    }
+  }
+  if (record.categorySlug === 'gifting-boxes' && !record.sample) {
+    for (const fabric of ['shirt', 'pant']) {
+      const style = record[`${fabric}Style`]
+      const shades = record[`${fabric}Shades`]
+      if (!['plain', 'checked', 'patterned'].includes(style)) problems.push(`"${fabric}Style" must be plain, checked or patterned.`)
+      if (!Array.isArray(shades) || !shades.length || !shades.every(isText)) problems.push(`"${fabric}Shades" needs at least one shade.`)
     }
   }
   if (record.pricing != null && (!isRecord(record.pricing) || !isPrice(record.pricing.wholesale)
@@ -212,10 +236,10 @@ export default defineConfig(({ command, mode }) => {
 
   return {
     plugins: [publishedCatalogue(getProducts), {
-      name: 'dev-font-preloads',
+      name: 'dev-page-preloads',
       apply: 'serve',
       transformIndexHtml(html, context) {
-        return localizedPreloads(html, languageForPath(context.originalUrl || context.path))
+        return localizedPreloads(html, (context.originalUrl || context.path).split('?')[0])
       },
     }],
     esbuild: { jsx: 'automatic' },
@@ -226,7 +250,7 @@ export default defineConfig(({ command, mode }) => {
       onBeforePageRender(path, html) {
         const page = (buildMetadata ?? getMetadata()).pageMetadata(path)
         const tags = pageHeadTags(page, store, settings).map(renderHeadTag).join('\n    ')
-        return localizedPreloads(html, page.language)
+        return localizedPreloads(html, page.path)
           .replace(/(<html\b[^>]*\blang=")[^"]*"/, (_, opening) => `${opening}${page.language}-IN"`)
           .replace(/<title>[^<]*<\/title>/, () => `<title>${escapeHtml(page.title)}</title>\n    ${tags}`)
       },

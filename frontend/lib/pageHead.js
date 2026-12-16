@@ -58,7 +58,7 @@ export function pageHeadTags(page, store, { origin, indexingEnabled }) {
     meta('description', page.description),
     meta('og:title', page.title),
     meta('og:description', page.description),
-    meta('og:type', 'website'),
+    meta('og:type', page.product && !page.product.sample ? 'product' : 'website'),
     meta('og:locale', page.language === 'hi' ? 'hi_IN' : 'en_IN'),
     meta('og:locale:alternate', page.language === 'hi' ? 'en_IN' : 'hi_IN'),
     meta('og:image', origin ? new URL(image, origin).href : image),
@@ -76,6 +76,7 @@ export function pageHeadTags(page, store, { origin, indexingEnabled }) {
   if (!indexingEnabled || page.noindex) tags.push(meta('robots', 'noindex,follow'))
   if (page.showStore || (page.product && !page.product.sample)) {
     const data = page.showStore ? storeStructuredData(store, origin) : productStructuredData(page, store, origin)
+    if (page.showStore && page.language === 'hi' && store.hi?.tagline) data.description = store.hi.tagline
     const json = JSON.stringify(data).replace(/</g, '\\u003c')
     tags.push(['script', { type: 'application/ld+json' }, json])
   }

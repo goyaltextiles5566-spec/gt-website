@@ -1,15 +1,17 @@
 // These estimates match the image slots and breakpoints in content.css and responsive.css.
 export const imageSizes = {
   // The desktop hero crops to fill a tall panel, so allow for the width of the cropped image.
-  hero: '(max-width: 780px) 100vw, clamp(46.5rem, 62.4vw, 62.5rem)',
-  product: '(max-width: 780px) 43vw, (max-width: 1050px) 28vw, min(21vw, 20rem)',
-  collection: '(max-width: 780px) 55vw, min(30vw, 27rem)',
+  hero: '(max-width: 520px) min(100vw, 400px), (max-width: 865px) min(100vw, 600px), clamp(46.5rem, 62.4vw, 62.5rem)',
+  product: '(max-width: 865px) 44vw, (max-width: 1050px) 28vw, min(21vw, 20rem)',
+  boxCard: '(max-width: 649px) 37vw, (max-width: 865px) 44vw, (max-width: 1050px) 28vw, min(21vw, 20rem)',
+  rail: '(max-width: 865px) min(75vw, 17rem), (max-width: 1140px) 44vw, min(21vw, 20rem)',
+  collection: '(max-width: 865px) 46vw, min(30vw, 27rem)',
   collectionFeature: '(max-width: 780px) 55vw, min(45vw, 40rem)',
   collectionWide: '(max-width: 780px) 90vw, min(30vw, 27rem)',
-  festival: '(max-width: 640px) 89vw, clamp(24rem, 38vw, 34rem)',
-  detail: '(max-width: 780px) 87vw, min(41vw, 39rem)',
-  comparison: '(max-width: 780px) 38vw, min(18vw, 17rem)',
-  story: '(max-width: 780px) 89vw, min(42vw, 36rem)',
+  festival: '(max-width: 520px) min(91vw, 400px), (max-width: 865px) min(91vw, 600px), clamp(24rem, 38vw, 34rem)',
+  detail: '(max-width: 649px) min(87vw, 27rem), (max-width: 865px) 42vw, min(41vw, 39rem)',
+  comparison: '(max-width: 649px) min(42vw, 13rem), min(18vw, 17rem)',
+  story: '(max-width: 520px) min(91vw, 400px), (max-width: 865px) min(91vw, 600px), min(42vw, 36rem)',
   galleryThumb: '4rem',
   searchThumb: '(max-width: 865px) 3.25rem, 3.5rem',
 }

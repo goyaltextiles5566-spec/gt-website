@@ -1,12 +1,19 @@
-/* Visits */
-.visit-title, .visit-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem 1.4rem; }
-.visit-actions { gap: .65rem; margin-top: 1.35rem; }
+/* Visiting the shop */
+.hours-range time, .contact-panel bdi { white-space: nowrap; }
+.visit-title, .visit-actions, .visit-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem 1.2rem;
+}
+.visit-actions { gap: .65rem; margin-top: 1.25rem; }
 .visit-actions:empty { display: none; }
+.visit-call-number { display: none; }
 .shop-status {
   display: inline-flex;
   align-items: center;
-  gap: .5rem;
-  min-inline-size: 7.5rem;
+  gap: .45rem;
+  min-inline-size: 6.5rem;
   min-block-size: 1.6rem;
   color: var(--muted);
   font-size: .95rem;
@@ -14,102 +21,118 @@
 }
 .shop-status[data-open]::before {
   content: '';
-  width: .56rem;
-  height: .56rem;
+  width: .55rem;
+  height: .55rem;
   border-radius: 50%;
   background: currentColor;
 }
 .shop-status[data-open="true"] { color: #20634c; }
-.visit-layout .contact-panel { min-width: 0; }
-.visit-layout .contact-panel h2, html:lang(hi) .visit-layout .contact-panel h2 { font-size: clamp(2rem, 3.1vw, 2.9rem); }
-.visit-layout .contact-item { overflow-wrap: anywhere; }
-.visit-layout .contact-item .text-link { margin-top: .4rem; }
+.visit-layout { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
 .shop-map-frame { position: relative; }
-.shop-map-illustration { position: absolute; inset: 0; pointer-events: none; }
-.visit-prep > .photo--story { grid-column: 1 / -1; grid-row: 1; max-width: 42rem; justify-self: center; }
-.visit-prep > .photo--story img { object-fit: contain; background: var(--surface); }
-.shop-photos, .customer-quotes > div {
+.visit-layout .contact-panel {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--muted);
+  line-height: 1.65;
+}
+.visit-layout .contact-panel h2 {
+  margin-bottom: .65rem;
+  font-size: clamp(2rem, 3vw, 2.85rem);
+}
+.visit-layout address { font-style: normal; max-width: 37ch; }
+.visit-hours { margin-block: 1rem; padding-block: 1rem; border-block: 1px solid var(--line); }
+.visit-hours h3 { font-size: 1rem; margin-bottom: .25rem; }
+.visit-hours ul { list-style: none; margin: 0; padding: 0; }
+.visit-links { gap: 0 1.25rem; margin-top: .35rem; }
+.visit-layout > .photo--story.has-photo { grid-column: 1 / -1; aspect-ratio: 3 / 1; }
+.visit-layout > .photo--story img { object-fit: contain; background: var(--surface); }
+
+:is(.visit-links, .story-preview-copy, .policy-links, .festival-categories) .text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  min-height: 44px;
+  max-width: 100%;
+}
+.visit-links .text-link svg { flex-shrink: 0; }
+
+/* Family history and visit invitation */
+.story-photos { display: grid; gap: 1rem; }
+.story-opening .story-preview-copy:only-child { grid-column: 1 / -1; }
+.story-opening .story-preview-copy .text-link { margin-top: .7rem; }
+@media (min-width: 866px) and (min-height: 40rem) {
+  .story-photos:has(> :only-child) { position: sticky; top: calc(var(--header-height, 5rem) + 1rem); }
+  .story-photos > .photo--story:only-child { max-height: 70vh; }
+}
+.invitation-inner > div { flex: 1 1 26rem; max-width: 42rem; }
+.customer-quotes > div {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
   gap: 1.25rem;
   margin-top: 1.75rem;
 }
 .customer-quotes { padding-block-end: clamp(3rem, 6vw, 5rem); }
-.customer-quotes figure { margin: 0; padding-inline-start: 1.25rem; border-inline-start: 2px solid var(--gold); }
+.customer-quotes figure { margin: 0; padding-inline-start: 1.25rem; border-inline-start: 2px solid var(--line); }
 .customer-quotes blockquote { margin: 0; font-size: 1.1rem; line-height: 1.65; color: var(--navy); }
 .customer-quotes figcaption { margin-top: .65rem; color: var(--muted); font-weight: 600; }
-.visit-prep {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: minmax(0, .7fr) repeat(2, minmax(0, 1fr));
-  gap: 1rem clamp(1.25rem, 4vw, 3rem);
-  padding-top: clamp(1.5rem, 3vw, 2.5rem);
-  border-top: 1px solid var(--line);
-}
-.visit-prep h2, .festival-occasions h2 { font: 600 clamp(2rem, 3.3vw, 3rem)/1.05 var(--serif); letter-spacing: -.025em; }
-html:lang(hi) :is(.visit-prep, .festival-occasions) h2 { font-size: clamp(1.55rem, 2.5vw, 2.3rem); }
-.visit-prep p, .festival-occasions p, .story-timeline p { color: var(--muted); line-height: 1.7; }
-
-/* Family history */
-.story-timeline { list-style: none; margin: 1.6rem 0 0; padding: 0; }
-.story-timeline li { position: relative; padding-inline-start: 1.4rem; }
-.story-timeline li:not(:last-child) { padding-bottom: 1.5rem; }
-.story-timeline li::before {
-  content: '';
-  position: absolute;
-  inset-inline-start: 0;
-  top: .45rem;
-  width: .65rem;
-  height: .65rem;
-  background: var(--gold);
-  border-radius: 50%;
-}
-.story-timeline li:not(:last-child)::after {
-  content: '';
-  position: absolute;
-  inset-inline-start: .325rem;
-  top: 1.1rem;
-  bottom: -.45rem;
-  width: 1px;
-  background: var(--gold);
-}
-.story-timeline strong { color: var(--ochre); }
-.story-timeline p { margin-top: .65rem; }
-.story-quote {
-  margin: 1.15rem 0 0;
-  color: var(--navy);
-  font: 600 clamp(1.6rem, 2.3vw, 2.15rem)/1.18 var(--serif);
-  text-wrap: pretty;
-}
-html:lang(hi) .story-quote { font-size: clamp(1.25rem, 1.8vw, 1.7rem); line-height: 1.45; }
-.story-chapter .story-quote { padding-inline-start: 1rem; border-inline-start: 3px solid var(--gold); }
-@media (min-width: 781px) and (min-height: 40rem) {
-  .story-opening .photo--story { position: sticky; top: 6.5rem; }
-}
 
 /* Festival collection */
-.festival-intro-inner:has(.photo--festival) { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
-.festival-intro-inner .photo--festival { min-height: 17rem; border-radius: var(--radius-panel); }
-.festival-occasions {
+.festival-intro-inner:has(.photo--festival) {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 2rem clamp(2rem, 6vw, 6rem);
-}
-.festival-occasions > div { display: flex; flex-direction: column; align-items: start; gap: .85rem; }
-.festival-occasions > div::before { content: ''; height: 2px; width: 3rem; background: var(--gold); }
-.festival-occasions > div > .text-link { margin-top: auto; }
-.festival-categories {
-  grid-column: 1 / -1;
-  display: flex;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: clamp(1.5rem, 5vw, 4rem);
   align-items: center;
-  flex-wrap: wrap;
-  gap: .9rem 1.7rem;
-  border-top: 1px solid var(--line);
-  padding-top: 1.5rem;
 }
+.festival-intro-inner .button-row { margin-top: 1.25rem; }
+.festival-intro-inner .photo--festival { min-height: 17rem; border-radius: var(--radius-panel); }
+.festival-categories { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; padding-block: 1.25rem; }
 
-@media (max-width: 780px) {
-  .visit-prep, .festival-intro-inner:has(.photo--festival), .festival-occasions { grid-template-columns: minmax(0, 1fr); }
-  .festival-intro-inner .photo--festival { min-height: 0; block-size: clamp(11rem, 46vw, 21rem); margin-top: .5rem; }
-  .visit-actions .button { flex: 1 1 7.5rem; padding-inline: .6rem; }
+@media (max-width: 865px) {
+  .story-opening, .visit-layout, .festival-intro-inner:has(.photo--festival) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+  .visit-layout.section, .story-opening.section, .section:has(> .policy-content) { padding-top: 1.25rem; }
+
+  /* Put the address and hours within reach even if the map never loads. */
+  .visit-title { gap: .35rem .85rem; justify-content: space-between; }
+  .visit-actions { gap: .5rem; margin-top: 1rem; }
+  .visit-actions .button { flex: 1 1 auto; min-height: 46px; padding-inline: .5rem; gap: .35rem; }
+  .visit-call-label, .visit-phone-note { display: none; }
+  .visit-call-number { display: inline; white-space: nowrap; }
+  .visit-layout { reading-flow: grid-rows; }
+  .visit-layout .contact-panel { grid-row: 1; line-height: 1.55; }
+  .visit-layout .contact-panel h2 { font-size: 1.8rem; margin-bottom: .4rem; }
+  .visit-layout address { color: var(--black); text-wrap: pretty; }
+  .visit-hours { margin-block: .85rem .35rem; padding-block: .75rem; }
+  .visit-hours li { text-wrap: balance; }
+  .shop-map-frame { height: clamp(14rem, 66vw, 21rem); }
+  .visit-layout > .photo--story.has-photo { aspect-ratio: 4 / 3; }
+  .visit-invitation .invitation-inner { gap: 1rem; padding-block: 2rem; }
+  .invitation-inner > .button { justify-self: start; }
+
+  /* Keep the first paragraph close to the photo, including with two shop photos. */
+  .story-photos { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: .65rem; }
+  .story-photos .photo--story:only-child { aspect-ratio: 1.85; max-height: 18rem; }
+  .story-opening h2 { font-size: clamp(1.85rem, 7vw, 2.45rem); }
+  html:lang(hi) .story-opening h2 { font-size: clamp(1.4rem, 5vw, 1.85rem); }
+  .story-opening .story-preview-copy > p:not(.eyebrow) { margin-top: .75rem; font-size: 1rem; line-height: 1.6; }
+
+  .festival-intro-inner .button-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 1rem;
+  }
+  .festival-intro-inner .button { min-height: 46px; padding-inline: .5rem; }
+  .festival-intro-inner .photo--festival { min-height: 0; block-size: clamp(8.5rem, 38vw, 16rem); }
+  .festival-categories { justify-content: space-evenly; gap: 0 1rem; padding-block: .4rem; }
+  .festival-categories + .featured { padding-top: 1.25rem; }
+
+  .policy-content h2 { font-size: 1.55rem; }
+  html:lang(hi) .policy-content h2 { font-size: 1.3rem; }
+  .policy-content section + section { margin-top: 1rem; padding-top: 1rem; }
+  .policy-links { gap: 0 1rem; }
+  .not-found h1 { font-size: clamp(2.2rem, 8vw, 3rem); }
+  html:lang(hi) .not-found h1 { font-size: clamp(1.75rem, 6vw, 2.4rem); }
+  .not-found .button { width: min(100%, 22rem); margin-top: .4rem; }
 }
